@@ -1882,4 +1882,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get syncReconnectHint => '点按“立即同步”以重新连接 Google 云端硬盘。';
+
+  @override
+  String get privacyPolicyTitle => '隐私政策';
+
+  @override
+  String get termsOfServiceTitle => '服务条款';
 }

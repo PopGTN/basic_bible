@@ -1990,4 +1990,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get syncReconnectHint =>
       'Toca Sincronizar ahora para volver a conectar Google Drive.';
+
+  @override
+  String get privacyPolicyTitle => 'Política de privacidad';
+
+  @override
+  String get termsOfServiceTitle => 'Términos del servicio';
 }

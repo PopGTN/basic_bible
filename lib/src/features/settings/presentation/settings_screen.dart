@@ -11,6 +11,7 @@ import 'package:basic_bible/src/features/sync/presentation/notes_backup_tiles.da
 import 'package:basic_bible/src/features/sync/presentation/sync_settings_section.dart';
 import 'package:basic_bible/src/widgets/app_back_button.dart';
 import 'package:basic_bible/src/widgets/horizontal_mouse_scroll_list.dart';
+import 'package:basic_bible/src/widgets/legal_links.dart';
 import 'package:basic_bible/src/widgets/theme_preview_card.dart';
 import 'package:basic_bible/src/widgets/app_about.dart';
 import 'package:flutter/material.dart';
@@ -356,6 +357,20 @@ class SettingsScreen extends ConsumerWidget {
               subtitle: Text(AppLocalizations.of(context)!.legalSubtitle),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/home/settings/legal'),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.privacy_tip_outlined),
+              title: Text(l10n.privacyPolicyTitle),
+              trailing: const Icon(Icons.open_in_new),
+              onTap: () => openPrivacyPolicy(context),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.article_outlined),
+              title: Text(l10n.termsOfServiceTitle),
+              trailing: const Icon(Icons.open_in_new),
+              onTap: () => openTermsOfService(context),
             ),
           ],
         ),

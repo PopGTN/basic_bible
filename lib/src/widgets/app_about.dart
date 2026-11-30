@@ -1,4 +1,5 @@
 import 'package:basic_bible/l10n/app_localizations.dart';
+import 'package:basic_bible/src/widgets/legal_links.dart';
 import 'package:flutter/material.dart';
 
 const String _appName = 'Basic Bible';
@@ -20,7 +21,12 @@ void showAppAbout(BuildContext context) {
     applicationName: _appName,
     applicationIcon: _appIcon(),
     applicationLegalese: _legalese,
-    children: [const SizedBox(height: 16), Text(t.aboutDescription)],
+    children: [
+      const SizedBox(height: 16),
+      Text(t.aboutDescription),
+      const SizedBox(height: 8),
+      const LegalLinks(),
+    ],
   );
 }
 

@@ -1,4 +1,5 @@
 import 'package:basic_bible/l10n/app_localizations.dart';
+import 'package:basic_bible/src/widgets/legal_links.dart';
 import 'package:flutter/material.dart';
 
 import 'report_options.dart';
@@ -23,6 +24,7 @@ class LegalTakedownScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
+          const LegalLinks(),
           heading(t.legalBundledHeading),
           Text(t.legalBundledBody),
           heading(t.legalThirdPartyHeading),

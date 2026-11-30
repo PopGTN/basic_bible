@@ -3373,6 +3373,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap Sync now to reconnect Google Drive.'**
   String get syncReconnectHint;
+
+  /// No description provided for @privacyPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicyTitle;
+
+  /// No description provided for @termsOfServiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of service'**
+  String get termsOfServiceTitle;
 }
 
 class _AppLocalizationsDelegate

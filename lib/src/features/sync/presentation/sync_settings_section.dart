@@ -1,5 +1,6 @@
 import 'package:basic_bible/l10n/app_localizations.dart';
 import 'package:basic_bible/src/features/sync/application/view_models/sync_view_models.dart';
+import 'package:basic_bible/src/widgets/legal_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -63,6 +64,15 @@ class SyncSettingsSection extends ConsumerWidget {
           title: Text(l10n.syncSignInTitle),
           subtitle: Text(l10n.syncSignInSubtitle),
           onTap: sync.isSyncing ? null : controller.signIn,
+        ),
+      );
+      children.add(
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton(
+            onPressed: () => openPrivacyPolicy(context),
+            child: Text(l10n.privacyPolicyTitle),
+          ),
         ),
       );
     } else {

@@ -1,19 +1,9 @@
-import 'package:basic_bible/l10n/app_localizations.dart';
+import 'package:basic_bible/src/widgets/external_link.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// Opens one of the public guides (bible-data/docs) in the browser.
-Future<void> openHymnGuide(BuildContext context, String url) async {
-  final opened = await launchUrl(
-    Uri.parse(url),
-    mode: LaunchMode.externalApplication,
-  );
-  if (!opened && context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context)!.linkOpenFailed)),
-    );
-  }
-}
+Future<void> openHymnGuide(BuildContext context, String url) =>
+    openExternalLink(context, url);
 
 /// A help button that opens [url].
 class HymnGuideLink extends StatelessWidget {
