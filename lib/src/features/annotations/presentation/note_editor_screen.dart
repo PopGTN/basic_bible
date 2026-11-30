@@ -217,7 +217,9 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.existingAnnotation == null ? 'New Note' : 'Edit Note',
+          widget.existingAnnotation == null
+              ? AppLocalizations.of(context)!.newNoteTitle
+              : AppLocalizations.of(context)!.editNoteTitle,
         ),
         actions: [
           TextButton(
@@ -275,8 +277,10 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                         AppLocalizations.of(context)!.removeVerseTitle,
                       ),
                       content: Text(
-                        '${displayBookNameForReference(allBooks, link.bookId)} '
-                        '${link.chapter}:${link.verse} will be unlinked from this note.',
+                        AppLocalizations.of(context)!.removeVerseDescription(
+                          '${displayBookNameForReference(allBooks, link.bookId)} '
+                          '${link.chapter}:${link.verse}',
+                        ),
                       ),
                       actions: [
                         TextButton(

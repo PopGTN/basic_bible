@@ -67,7 +67,7 @@ extension AppBibleRepositoryNetwork on AppBibleRepository {
     );
     if (artifact == null) {
       throw Exception(
-        'No supported download artifact is available for ${translation.name}.',
+        AppStrings.current.noDownloadArtifactMessage(translation.name),
       );
     }
 
@@ -159,7 +159,7 @@ extension AppBibleRepositoryNetwork on AppBibleRepository {
     );
     if (artifact == null) {
       throw Exception(
-        'Session read is not available for ${translation.name} yet. Download it first instead.',
+        AppStrings.current.sessionReadUnavailableMessage(translation.name),
       );
     }
 
@@ -172,7 +172,7 @@ extension AppBibleRepositoryNetwork on AppBibleRepository {
     );
     if (books.isEmpty) {
       throw Exception(
-        'The remote translation ${translation.name} did not contain any Bible books.',
+        AppStrings.current.remoteNoBooksMessage(translation.name),
       );
     }
 
@@ -240,7 +240,7 @@ extension AppBibleRepositoryNetwork on AppBibleRepository {
         final books = await translationDb.getBible();
         if (books.isEmpty) {
           throw Exception(
-            'Downloaded SQLite translation $translationId did not contain any Bible books.',
+            AppStrings.current.downloadedSqliteNoBooksMessage(translationId),
           );
         }
         return books;

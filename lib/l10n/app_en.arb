@@ -688,5 +688,404 @@
   "hymnTextSmaller": "Smaller text",
   "hymnTextLarger": "Larger text",
   "hymnOpenOnNumber": "Open a hymn when you type its number",
-  "hymnOpenOnNumberSubtitle": "Typing 122 in the search box opens hymn 122. If longer numbers start the same way (12 → 120–129), it opens after a short pause."
+  "hymnOpenOnNumberSubtitle": "Typing 122 in the search box opens hymn 122. If longer numbers start the same way (12 → 120–129), it opens after a short pause.",
+  "settingsAppStartup": "App Startup",
+  "settingsOpenBibleTabTitle": "Open Bible Tab By Default",
+  "settingsOpenBibleTabSubtitle": "Start on the Bible page instead of the Home tab when the app opens.",
+  "settingsRequireDummyLoginTitle": "Require Dummy Login",
+  "settingsRequireDummyLoginSubtitle": "Keep the sample login screen turned on before entering the app.",
+  "settingsBibleViewerSection": "Bible Viewer",
+  "settingsShowIntroductionsTitle": "Show Introductions",
+  "settingsShowIntroductionsSubtitle": "Show book introductions and front-matter blocks when they exist.",
+  "settingsBoldDivineNameTitle": "Bold Divine Name (LORD)",
+  "settingsBoldDivineNameSubtitle": "Display the divine name (LORD / Yahweh) in bold. Off by default — turn on if your translation marks it.",
+  "settingsUnderlineProperNamesTitle": "Underline Proper Names",
+  "settingsUnderlineProperNamesSubtitle": "Underline proper nouns when the source marks them.",
+  "settingsHighlightStrongsTitle": "Highlight Strong's Words",
+  "settingsHighlightStrongsSubtitle": "Underline and colour words the source links to Strong's numbers or other word tags. Off by default.",
+  "settingsBracketAdditionsTitle": "Bracket Translator Additions",
+  "settingsBracketAdditionsSubtitle": "Show translator-supplied words in [brackets]. Turn this off if you prefer italic-only rendering.",
+  "settingsSourceBoldTitle": "Use Source Bold Styling",
+  "settingsSourceBoldSubtitle": "Respect bold-style emphasis from the source format for tags such as keywords and explicit bold spans.",
+  "settingsSourceDetailsTitle": "Show Source Details",
+  "settingsSourceDetailsSubtitle": "Show study metadata such as Strong's numbers, lemmas, morphology, and quote speakers in the verse details sheet. Off by default.",
+  "settingsVerseSelectorTitle": "Enable Verse Selector",
+  "settingsVerseSelectorSubtitle": "Allow the reference picker to drill into verse selection instead of only picking chapters. Off by default.",
+  "settingsNotesSection": "Notes",
+  "settingsConfirmUnlinkTitle": "Confirm Before Removing Linked Verses",
+  "settingsConfirmUnlinkSubtitle": "Show a confirmation dialog before unlinking a verse from a note.",
+  "showNotesAcrossTranslationsSubtitle": "Show notes and highlights on a verse even if they were saved while reading a different translation. Off by default.",
+  "settingsAdvancedTitle": "Advanced",
+  "settingsAdvancedSubtitle": "Developer tools — export translation databases",
+  "advancedWarning": "These tools are intended for development and debugging. Exported database files contain parsed Bible content — verify you have the right to redistribute a translation before sharing it.",
+  "advancedCatalogUrlSaved": "Translation catalog URL saved.",
+  "advancedCatalogUrlReset": "Translation catalog URL reset to default.",
+  "advancedCouldNotSaveCatalog": "Could not save catalog URL: {error}",
+  "@advancedCouldNotSaveCatalog": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "advancedCouldNotResetCatalog": "Could not reset catalog URL: {error}",
+  "@advancedCouldNotResetCatalog": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "advancedExportHeading": "Export Translation Databases",
+  "advancedWebExportNotice": "Browser builds can read and cache translations, but exporting cached database files is not available on web yet.",
+  "advancedFailedToLoadTranslations": "Failed to load translations: {error}",
+  "@advancedFailedToLoadTranslations": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "advancedCatalogTitle": "Translation Catalog URL",
+  "advancedCatalogDescription": "Override the remote JSON catalog used to load available translations. Leave blank or tap Reset to go back to the built-in default source.",
+  "advancedCatalogUrlLabel": "Catalog URL",
+  "advancedCatalogUsingDefault": "Using built-in default catalog endpoint.",
+  "advancedCatalogUsingCustom": "Using custom catalog endpoint override.",
+  "advancedCatalogDefaultLabel": "Default: {url}",
+  "@advancedCatalogDefaultLabel": {
+    "placeholders": {
+      "url": {}
+    }
+  },
+  "advancedResetToDefault": "Reset To Default",
+  "advancedCatalogUrlInvalid": "Enter a full URL like https://example.com/catalog.json",
+  "advancedCatalogUrlNeedsHttps": "Catalog URLs must use https:// (http:// is only allowed for localhost).",
+  "advancedExportCompleted": "Export completed for {name}.",
+  "@advancedExportCompleted": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "advancedExportFailed": "Export failed: {error}",
+  "@advancedExportFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "exportAction": "Export",
+  "syncTitle": "Sync",
+  "syncUnavailableOnWeb": "Google sync is not available in the browser",
+  "syncUnavailableOnWebHint": "Use the mobile or desktop app to sync notes.",
+  "syncNotConfigured": "Google sync is not configured for this build",
+  "syncNotConfiguredHint": "OAuth client ids are missing — see docs/google_sync_setup.md.",
+  "syncSignInTitle": "Sign in with Google",
+  "syncSignInSubtitle": "Back up notes and highlights to your own Google Drive and sync them across your devices.",
+  "syncModeTitle": "Sync mode",
+  "syncModeDescription": "Automatic syncs after note changes and on app resume. Manual sync only runs when you tap Sync now.",
+  "syncModeAutomatic": "Automatic",
+  "syncModeManual": "Manual",
+  "syncSyncing": "Syncing…",
+  "syncNotSyncedYet": "Not synced yet",
+  "syncLastSynced": "Last synced {when}",
+  "@syncLastSynced": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "syncJustNow": "just now",
+  "syncMinutesAgo": "{count} min ago",
+  "@syncMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncHoursAgo": "{count} h ago",
+  "@syncHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncNowAction": "Sync now",
+  "signOutAction": "Sign out",
+  "noteStorageTitle": "Note storage",
+  "noteStorageCalculating": "Calculating local note database size…",
+  "noteStorageCounts": "{active} active • {deleted} deleted tombstones",
+  "@noteStorageCounts": {
+    "placeholders": {
+      "active": {
+        "type": "int"
+      },
+      "deleted": {
+        "type": "int"
+      }
+    }
+  },
+  "purgeDeletedNotesTitle": "Delete old deleted notes",
+  "purgeDeletedNotesSubtitle": "Removes tombstones older than 30 days so storage stays tidy without deleting active notes.",
+  "resetNotesTitle": "Reset all saved notes",
+  "resetNotesSubtitle": "Clears every note and highlight from this device.",
+  "exportNotesTitle": "Export Notes",
+  "exportNotesSubtitle": "Save all notes and highlights as a SQLite backup file.",
+  "importNotesTitle": "Import Notes",
+  "importNotesSubtitle": "Merge notes from a backup file. Never overwrites newer local edits.",
+  "notAvailableInBrowser": "Not available in the browser.",
+  "notesExportedMessage": "Notes exported.",
+  "notesExportFailedMessage": "Export failed: {error}",
+  "@notesExportFailedMessage": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "notesImportAllUpToDate": "Import finished — all {total} notes were already up to date.",
+  "@notesImportAllUpToDate": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "notesImportApplied": "Imported {applied} of {total} notes.",
+  "@notesImportApplied": {
+    "placeholders": {
+      "applied": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "notesImportAppliedWithUpToDate": "Imported {applied} of {total} notes ({upToDate} already up to date).",
+  "@notesImportAppliedWithUpToDate": {
+    "placeholders": {
+      "applied": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "upToDate": {
+        "type": "int"
+      }
+    }
+  },
+  "notesCleanupRemoved": "Removed {count} old deleted notes.",
+  "@notesCleanupRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notesCleanupNothing": "No old deleted notes needed cleanup yet.",
+  "notesCleanupFailed": "Cleanup failed: {error}",
+  "@notesCleanupFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "notesResetDialogTitle": "Reset all notes?",
+  "notesResetDialogSignedIn": "This removes every saved note and highlight from this device only. Notes synced to Google Drive will download again on the next sync — sign out first to keep this device empty.",
+  "notesResetDialogLocal": "This permanently deletes every saved note and highlight on this device.",
+  "deleteAllAction": "Delete all",
+  "notesAllDeletedMessage": "All notes deleted from this device.",
+  "notesResetFailed": "Reset failed: {error}",
+  "@notesResetFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeSoft": "Soft",
+  "themeBlack": "Black",
+  "themeWhite": "White",
+  "themeBlue": "Blue",
+  "themeRed": "Red",
+  "bibleLoadErrorParse": "There was an error parsing the Bible file. Please try a different translation or contact support.",
+  "bibleLoadErrorOpenForSession": "There was an error opening the Bible file for this session.",
+  "bibleLoadErrorImport": "There was an error importing the Bible file. Please make sure the selected file is a valid XML Bible or exported SQLite translation database.",
+  "bibleLoadErrorLoad": "There was an error loading the Bible. Please try a different translation or contact support.",
+  "readerSortAlphabeticallyTooltip": "Sort alphabetically",
+  "readerSortCanonicalTooltip": "Show canonical order",
+  "pickChapterPrompt": "Pick a chapter.",
+  "pickChapterOrVersePrompt": "Pick a chapter and optionally a verse.",
+  "savedAnnotationsTitle": "{count, plural, =1{Saved Annotation} other{Saved Annotations}}",
+  "@savedAnnotationsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "savedHighlightLabel": "Saved highlight",
+  "versesSelectedLabel": "{count, plural, =1{1 verse selected} other{{count} verses selected}}",
+  "@versesSelectedLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "savedNoteBadge": "saved note",
+  "savedHighlightBadge": "saved highlight",
+  "verseCopiedMessage": "Verse copied.",
+  "highlightSavedMessage": "{count, plural, =1{Highlight saved.} other{Highlights saved for {count} verses.}}",
+  "@highlightSavedMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "highlightRemovedMessage": "{count, plural, =1{Highlight removed.} other{Highlights removed.}}",
+  "@highlightRemovedMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "introductionLabel": "Introduction",
+  "strongsLabel": "Strong's",
+  "settingsBookNamesTitle": "Book names",
+  "settingsBookNamesSubtitle": "Choose where the names of the Bible books come from.",
+  "bookNamesFromTranslation": "From the translation",
+  "bookNamesAppLanguage": "App language",
+  "bookNamesBoth": "Both",
+  "noteDetailsTitle": "Note Details",
+  "highlightDetailsTitle": "Highlight Details",
+  "openInReaderAction": "Open in Reader",
+  "newNoteTitle": "New Note",
+  "editNoteTitle": "Edit Note",
+  "removeVerseDescription": "{reference} will be unlinked from this note.",
+  "@removeVerseDescription": {
+    "placeholders": {
+      "reference": {}
+    }
+  },
+  "translationNotInstalledOpeningIn": "\"{translation}\" is not installed. Opening in {fallback}.",
+  "@translationNotInstalledOpeningIn": {
+    "placeholders": {
+      "translation": {},
+      "fallback": {}
+    }
+  },
+  "translationNotInstalledOpeningCurrent": "\"{translation}\" is not installed. Opening in the current translation.",
+  "@translationNotInstalledOpeningCurrent": {
+    "placeholders": {
+      "translation": {}
+    }
+  },
+  "couldNotOpenReferenceMessage": "Failed to open reference.",
+  "notesEmptyMessage": "No saved notes or highlights yet. Select a verse in the reader to create one.",
+  "notesNoMatchMessage": "No notes match your search or filters.",
+  "clearFiltersAction": "Clear filters",
+  "deleteNoteDescription": "This note and all its linked verses will be permanently removed.",
+  "failedToDeleteNote": "Failed to delete note.",
+  "failedToLoadNotes": "Failed to load notes: {error}",
+  "@failedToLoadNotes": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "notesTitle": "Notes",
+  "searchNotesTooltip": "Search notes",
+  "searchNotesHint": "Search notes, tags, or a verse like John 3:16",
+  "filterTypeLabel": "Type",
+  "filterTranslationLabel": "Translation",
+  "filterTagsLabel": "Tags",
+  "downloadOnlyHttps": "Downloads must use https:// (got \"{scheme}://\").",
+  "@downloadOnlyHttps": {
+    "placeholders": {
+      "scheme": {}
+    }
+  },
+  "downloadTooLarge": "The file is larger than the {limit} MB download limit.",
+  "@downloadTooLarge": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadExceededLimit": "The download exceeded the {limit} MB limit and was aborted.",
+  "@downloadExceededLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadTimedOut": "Timed out. Please check your internet connection and try again.",
+  "downloadRequestFailed": "The request failed: {error}",
+  "@downloadRequestFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "downloadIntegrityFailed": "The downloaded file failed its integrity check (SHA-256 mismatch). It may have been corrupted or tampered with — please try again.",
+  "translationNotFoundMessage": "Translation {id} not found.",
+  "@translationNotFoundMessage": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "onlyImportedCanBeDeleted": "Only imported translations can be deleted.",
+  "importedMustBeDeleted": "Imported translations must be deleted, not removed as downloads.",
+  "bundledCannotBeRemoved": "Bundled translations cannot be removed.",
+  "importFileMissing": "Selected Bible file does not exist.",
+  "importNoBooks": "The selected file did not contain any Bible books.",
+  "importInvalidAbbreviation": "Please enter a valid abbreviation.",
+  "importSqliteNoBooks": "The selected SQLite database did not contain any Bible books.",
+  "importAbbreviationExists": "A translation with the abbreviation {abbreviation} already exists.",
+  "@importAbbreviationExists": {
+    "placeholders": {
+      "abbreviation": {}
+    }
+  },
+  "archiveTooLarge": "This ZIP file declares more uncompressed data than the app allows and was rejected.",
+  "archiveInvalid": "This ZIP file could not be opened. The archive appears to be invalid or corrupted.",
+  "archiveNotText": "This file could not be decoded as Bible text.",
+  "archiveUsfmUnsupported": "This ZIP contains USFM files, but USFM import is not connected yet. Please use a USFX ZIP or XML translation instead.",
+  "archiveNoXml": "This ZIP file did not contain a supported Bible XML file.",
+  "noDownloadArtifactMessage": "No supported download is available for {name}.",
+  "@noDownloadArtifactMessage": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "sessionReadUnavailableMessage": "Opening {name} for this session is not available yet. Download it first instead.",
+  "@sessionReadUnavailableMessage": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "remoteNoBooksMessage": "The translation {name} did not contain any Bible books.",
+  "@remoteNoBooksMessage": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "downloadedSqliteNoBooksMessage": "The downloaded translation {id} did not contain any Bible books.",
+  "@downloadedSqliteNoBooksMessage": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "menuPrayerList": "Prayer List",
+  "menuVersesOfTheDay": "Verses of the Day",
+  "menuHelp": "Help",
+  "menuDonate": "Donate",
+  "menuGitHubRepository": "GitHub Repository",
+  "comingSoonFeatureFallback": "Feature",
+  "comingSoonTitle": "{title} is not built yet.",
+  "@comingSoonTitle": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "comingSoonBody": "This menu entry is now routed intentionally instead of pointing to a missing screen.",
+  "openSettingsAction": "Open Settings",
+  "otherPageTitle": "Other Page",
+  "otherPageBody": "This page is not part of the bottom tabs"
 }

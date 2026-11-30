@@ -217,7 +217,7 @@ class _VerseSelectionBar extends StatelessWidget {
     final referenceLabel = references.length == 1
         ? '${displayBookNameForReference(books, firstReference.bookId)} '
               '${firstReference.chapter}:${firstReference.verse ?? ''}'
-        : '${references.length} verses selected';
+        : AppLocalizations.of(context)!.versesSelectedLabel(references.length);
     final hasSavedNote = existingAnnotations.any(
       (annotation) => annotation.hasNoteText,
     );
@@ -264,8 +264,10 @@ class _VerseSelectionBar extends StatelessWidget {
                 if (hasSavedNote || hasHighlight)
                   Text(
                     [
-                      if (hasSavedNote) 'saved note',
-                      if (hasHighlight) 'saved highlight',
+                      if (hasSavedNote)
+                        AppLocalizations.of(context)!.savedNoteBadge,
+                      if (hasHighlight)
+                        AppLocalizations.of(context)!.savedHighlightBadge,
                     ].join(' • '),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.secondary,

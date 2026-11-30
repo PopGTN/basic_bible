@@ -107,7 +107,9 @@ class _LinkedVersesSectionState extends State<LinkedVersesSection> {
                   label: Text(labelFor(range)),
                   onDeleted: () => onDeleteLink(range.first),
                   deleteIcon: const Icon(Icons.close, size: 16),
-                  deleteButtonTooltipMessage: 'Remove',
+                  deleteButtonTooltipMessage: AppLocalizations.of(
+                    context,
+                  )!.removeAction,
                 )
               else
                 ActionChip(

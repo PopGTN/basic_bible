@@ -4,6 +4,8 @@ import 'package:basic_bible/src/features/hymns/presentation/hymn_display_setting
 import 'package:basic_bible/src/features/reader/application/view_models/reader_preferences_view_models.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/split_view_view_models.dart';
 import 'package:basic_bible/src/features/settings/application/view_models/app_launch_preferences_view_models.dart';
+import 'package:basic_bible/src/features/settings/application/view_models/book_name_view_models.dart';
+import 'package:basic_bible/src/utils/reference_utils.dart';
 import 'package:basic_bible/src/features/settings/application/view_models/reader_display_preferences_view_models.dart';
 import 'package:basic_bible/src/features/sync/presentation/notes_backup_tiles.dart';
 import 'package:basic_bible/src/features/sync/presentation/sync_settings_section.dart';
@@ -43,13 +45,17 @@ class SettingsScreen extends ConsumerWidget {
     final showSourceDetails = ref.watch(showSourceDetailsProvider);
     final openBibleTabByDefault = ref.watch(openBibleTabByDefaultProvider);
     final requireDummyLogin = ref.watch(requireDummyLoginProvider);
+    final bookNameMode = ref.watch(bookNameModeProvider);
     final colors = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
 
-    final languages = {
+    // Each language is named in its own language so people can find theirs.
+    const languages = {
       'en': 'English',
-      'es': 'Spanish',
-      'fr': 'French',
-      'de': 'German',
+      'es': 'Español',
+      'fr': 'Français',
+      'de': 'Deutsch',
+      'zh': '中文',
     };
 
     return Scaffold(
@@ -111,16 +117,14 @@ class SettingsScreen extends ConsumerWidget {
             const SizedBox(height: 20),
 
             Text(
-              'App Startup',
+              l10n.settingsAppStartup,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Open Bible Tab By Default'),
-              subtitle: const Text(
-                'Start on the Bible page instead of the Home tab when the app opens.',
-              ),
+              title: Text(l10n.settingsOpenBibleTabTitle),
+              subtitle: Text(l10n.settingsOpenBibleTabSubtitle),
               value: openBibleTabByDefault,
               onChanged: (value) {
                 ref
@@ -130,10 +134,8 @@ class SettingsScreen extends ConsumerWidget {
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Require Dummy Login'),
-              subtitle: const Text(
-                'Keep the sample login screen turned on before entering the app.',
-              ),
+              title: Text(l10n.settingsRequireDummyLoginTitle),
+              subtitle: Text(l10n.settingsRequireDummyLoginSubtitle),
               value: requireDummyLogin,
               onChanged: (value) {
                 ref.read(requireDummyLoginProvider.notifier).setEnabled(value);
@@ -142,16 +144,37 @@ class SettingsScreen extends ConsumerWidget {
             const SizedBox(height: 20),
 
             Text(
-              'Bible Viewer',
+              l10n.settingsBibleViewerSection,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.settingsBookNamesTitle),
+              subtitle: Text(l10n.settingsBookNamesSubtitle),
+            ),
+            Wrap(
+              spacing: 12,
+              children: [
+                for (final (mode, label) in [
+                  (BookNameMode.translation, l10n.bookNamesFromTranslation),
+                  (BookNameMode.appLanguage, l10n.bookNamesAppLanguage),
+                  (BookNameMode.both, l10n.bookNamesBoth),
+                ])
+                  _SettingsChoiceChip(
+                    label: label,
+                    isSelected: bookNameMode == mode,
+                    colors: colors,
+                    onSelected: () =>
+                        ref.read(bookNameModeProvider.notifier).setMode(mode),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Show Introductions'),
-              subtitle: const Text(
-                'Show book introductions and front-matter blocks when they exist.',
-              ),
+              title: Text(l10n.settingsShowIntroductionsTitle),
+              subtitle: Text(l10n.settingsShowIntroductionsSubtitle),
               value: showBookIntroductions,
               onChanged: (value) {
                 ref
@@ -161,10 +184,8 @@ class SettingsScreen extends ConsumerWidget {
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Bold Divine Name (LORD)'),
-              subtitle: const Text(
-                'Display the divine name (LORD / Yahweh) in bold. Off by default — turn on if your translation marks it.',
-              ),
+              title: Text(l10n.settingsBoldDivineNameTitle),
+              subtitle: Text(l10n.settingsBoldDivineNameSubtitle),
               value: boldDivineName,
               onChanged: (value) {
                 ref.read(boldDivineNameProvider.notifier).setEnabled(value);
@@ -183,10 +204,8 @@ class SettingsScreen extends ConsumerWidget {
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Underline Proper Names'),
-              subtitle: const Text(
-                'Underline proper nouns when the source marks them.',
-              ),
+              title: Text(l10n.settingsUnderlineProperNamesTitle),
+              subtitle: Text(l10n.settingsUnderlineProperNamesSubtitle),
               value: underlineProperNames,
               onChanged: (value) {
                 ref
@@ -196,10 +215,8 @@ class SettingsScreen extends ConsumerWidget {
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Highlight Strong\'s Words'),
-              subtitle: const Text(
-                'Underline and colour words the source links to Strong\'s numbers or other word tags. Off by default.',
-              ),
+              title: Text(l10n.settingsHighlightStrongsTitle),
+              subtitle: Text(l10n.settingsHighlightStrongsSubtitle),
               value: underlineWordMetadata,
               onChanged: (value) {
                 ref
@@ -209,10 +226,8 @@ class SettingsScreen extends ConsumerWidget {
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Bracket Translator Additions'),
-              subtitle: const Text(
-                'Show translator-supplied words in [brackets]. Turn this off if you prefer italic-only rendering.',
-              ),
+              title: Text(l10n.settingsBracketAdditionsTitle),
+              subtitle: Text(l10n.settingsBracketAdditionsSubtitle),
               value: bracketTranslatorAdditions,
               onChanged: (value) {
                 ref
@@ -222,10 +237,8 @@ class SettingsScreen extends ConsumerWidget {
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Use Source Bold Styling'),
-              subtitle: const Text(
-                'Respect bold-style emphasis from the source format for tags such as keywords and explicit bold spans.',
-              ),
+              title: Text(l10n.settingsSourceBoldTitle),
+              subtitle: Text(l10n.settingsSourceBoldSubtitle),
               value: useSourceBoldStyling,
               onChanged: (value) {
                 ref
@@ -235,10 +248,8 @@ class SettingsScreen extends ConsumerWidget {
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Show Source Details'),
-              subtitle: const Text(
-                'Show study metadata such as Strong\'s numbers, lemmas, morphology, and quote speakers in the verse details sheet. Off by default.',
-              ),
+              title: Text(l10n.settingsSourceDetailsTitle),
+              subtitle: Text(l10n.settingsSourceDetailsSubtitle),
               value: showSourceDetails,
               onChanged: (value) {
                 ref.read(showSourceDetailsProvider.notifier).setEnabled(value);
@@ -246,10 +257,8 @@ class SettingsScreen extends ConsumerWidget {
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Enable Verse Selector'),
-              subtitle: const Text(
-                'Allow the reference picker to drill into verse selection instead of only picking chapters. Off by default.',
-              ),
+              title: Text(l10n.settingsVerseSelectorTitle),
+              subtitle: Text(l10n.settingsVerseSelectorSubtitle),
               value: showVerseSelector,
               onChanged: (value) {
                 ref.read(showVerseSelectorProvider.notifier).setEnabled(value);
@@ -269,16 +278,14 @@ class SettingsScreen extends ConsumerWidget {
             const SizedBox(height: 20),
 
             Text(
-              'Notes',
+              l10n.settingsNotesSection,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Confirm Before Removing Linked Verses'),
-              subtitle: const Text(
-                'Show a confirmation dialog before unlinking a verse from a note.',
-              ),
+              title: Text(l10n.settingsConfirmUnlinkTitle),
+              subtitle: Text(l10n.settingsConfirmUnlinkSubtitle),
               value: confirmRemoveLinkedVerse,
               onChanged: (value) {
                 ref
@@ -288,11 +295,8 @@ class SettingsScreen extends ConsumerWidget {
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Show Notes On Other Translations'),
-              subtitle: const Text(
-                'Show notes and highlights on a verse even if they were saved '
-                'while reading a different translation. Off by default.',
-              ),
+              title: Text(l10n.showNotesAcrossTranslationsTitle),
+              subtitle: Text(l10n.showNotesAcrossTranslationsSubtitle),
               value: showNotesAcrossTranslations,
               onChanged: (value) {
                 ref
@@ -328,10 +332,8 @@ class SettingsScreen extends ConsumerWidget {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.developer_mode_outlined),
-              title: const Text('Advanced'),
-              subtitle: const Text(
-                'Developer tools — export translation databases',
-              ),
+              title: Text(l10n.settingsAdvancedTitle),
+              subtitle: Text(l10n.settingsAdvancedSubtitle),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/home/settings/advanced'),
             ),

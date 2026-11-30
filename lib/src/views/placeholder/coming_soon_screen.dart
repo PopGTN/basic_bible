@@ -1,3 +1,4 @@
+import 'package:basic_bible/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:basic_bible/src/widgets/app_back_button.dart';
 
@@ -6,20 +7,23 @@ class ComingSoonScreen extends StatelessWidget {
 
   const ComingSoonScreen({super.key, required this.featureKey});
 
-  static const Map<String, String> _featureTitles = {
-    'notes': 'Notes',
-    'prayer': 'Prayer List',
-    'verses': 'Verses of the Day',
-    'about': 'About',
-    'donate': 'Donate',
-    'help': 'Help',
-    'language': 'Language',
-  };
+  String _titleFor(AppLocalizations t) {
+    return switch (featureKey.toLowerCase()) {
+      'notes' => t.notesTitle,
+      'prayer' => t.menuPrayerList,
+      'verses' => t.menuVersesOfTheDay,
+      'about' => t.about,
+      'donate' => t.menuDonate,
+      'help' => t.menuHelp,
+      'language' => t.language,
+      _ => _humanize(t),
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
-    final title =
-        _featureTitles[featureKey.toLowerCase()] ?? _humanize(featureKey);
+    final t = AppLocalizations.of(context)!;
+    final title = _titleFor(t);
 
     return Scaffold(
       appBar: AppBar(leading: const AppBackButton(), title: Text(title)),
@@ -32,13 +36,13 @@ class ComingSoonScreen extends StatelessWidget {
               const Icon(Icons.construction_outlined, size: 56),
               const SizedBox(height: 16),
               Text(
-                '$title is not built yet.',
+                t.comingSoonTitle(title),
                 style: Theme.of(context).textTheme.headlineSmall,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),
               Text(
-                'This menu entry is now routed intentionally instead of pointing to a missing screen.',
+                t.comingSoonBody,
                 style: Theme.of(context).textTheme.bodyMedium,
                 textAlign: TextAlign.center,
               ),
@@ -49,8 +53,9 @@ class ComingSoonScreen extends StatelessWidget {
     );
   }
 
-  String _humanize(String value) {
-    if (value.isEmpty) return 'Feature';
+  String _humanize(AppLocalizations t) {
+    final value = featureKey;
+    if (value.isEmpty) return t.comingSoonFeatureFallback;
     final normalized = value.replaceAll('-', ' ').replaceAll('_', ' ');
     return normalized[0].toUpperCase() + normalized.substring(1);
   }
