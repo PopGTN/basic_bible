@@ -1099,5 +1099,16 @@
   "downloadConnectionFailed": "Could not connect. Please check your internet connection and try again.",
   "syncReconnectHint": "Tap Sync now to reconnect Google Drive.",
   "privacyPolicyTitle": "Privacy policy",
-  "termsOfServiceTitle": "Terms of service"
+  "termsOfServiceTitle": "Terms of service",
+  "webSyncIntroTitle": "Keep your notes safe?",
+  "webSyncIntroWhy": "Sign in with Google to back up your notes and highlights and keep them the same on all your devices. In the web app this matters most: notes are stored in this browser, so clearing its browsing data would delete them.",
+  "webSyncIntroPrivacy": "They are saved only in a private app folder in your own Google Drive. The app can't see your other files, and there is no Basic Bible server.",
+  "webSyncIntroLater": "You can turn this on any time in Settings → Sync.",
+  "notNowAction": "Not now",
+  "syncSignedInAs": "Signed in as {email}. Your notes will sync.",
+  "@syncSignedInAs": {
+    "placeholders": {
+      "email": {}
+    }
+  }
 }

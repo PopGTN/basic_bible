@@ -2002,4 +2002,27 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get termsOfServiceTitle => 'Conditions d\'utilisation';
+
+  @override
+  String get webSyncIntroTitle => 'Protéger vos notes ?';
+
+  @override
+  String get webSyncIntroWhy =>
+      'Connectez-vous avec Google pour sauvegarder vos notes et surlignages et les garder identiques sur tous vos appareils. Dans l\'application web, c\'est d\'autant plus important : les notes sont enregistrées dans ce navigateur, et effacer ses données de navigation les supprimerait.';
+
+  @override
+  String get webSyncIntroPrivacy =>
+      'Elles sont enregistrées uniquement dans un dossier privé de l\'application, dans votre propre Google Drive. L\'application ne peut pas voir vos autres fichiers, et il n\'existe aucun serveur Basic Bible.';
+
+  @override
+  String get webSyncIntroLater =>
+      'Vous pouvez l\'activer à tout moment dans Paramètres → Synchronisation.';
+
+  @override
+  String get notNowAction => 'Plus tard';
+
+  @override
+  String syncSignedInAs(Object email) {
+    return 'Connecté en tant que $email. Vos notes seront synchronisées.';
+  }
 }

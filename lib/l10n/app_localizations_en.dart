@@ -1975,4 +1975,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get termsOfServiceTitle => 'Terms of service';
+
+  @override
+  String get webSyncIntroTitle => 'Keep your notes safe?';
+
+  @override
+  String get webSyncIntroWhy =>
+      'Sign in with Google to back up your notes and highlights and keep them the same on all your devices. In the web app this matters most: notes are stored in this browser, so clearing its browsing data would delete them.';
+
+  @override
+  String get webSyncIntroPrivacy =>
+      'They are saved only in a private app folder in your own Google Drive. The app can\'t see your other files, and there is no Basic Bible server.';
+
+  @override
+  String get webSyncIntroLater =>
+      'You can turn this on any time in Settings → Sync.';
+
+  @override
+  String get notNowAction => 'Not now';
+
+  @override
+  String syncSignedInAs(Object email) {
+    return 'Signed in as $email. Your notes will sync.';
+  }
 }

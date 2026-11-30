@@ -17,6 +17,7 @@ import 'package:basic_bible/src/features/reader/application/view_models/reader_p
 import 'package:basic_bible/src/features/reader/application/view_models/reader_session_view_models.dart';
 import 'package:basic_bible/src/features/reader/presentation/reader_view/bible_viewer_tab.dart';
 import 'package:basic_bible/src/features/settings/application/view_models/theme_view_model.dart';
+import 'package:basic_bible/src/features/sync/presentation/web_sync_intro.dart';
 import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:basic_bible/src/services/font_size_service.dart';
 import 'package:basic_bible/src/services/line_spacing_service.dart';
@@ -83,6 +84,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       // Warm the current translation metadata from the shell provider so
       // navigation and chapter pickers are ready without hydrating all verses.
       ref.read(bibleBooksShellProvider.notifier).preloadCurrentTranslation();
+      maybeOfferWebSync(context, ref);
     });
   }
 

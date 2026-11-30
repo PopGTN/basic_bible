@@ -2000,4 +2000,27 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get termsOfServiceTitle => 'Nutzungsbedingungen';
+
+  @override
+  String get webSyncIntroTitle => 'Notizen sichern?';
+
+  @override
+  String get webSyncIntroWhy =>
+      'Melden Sie sich mit Google an, um Ihre Notizen und Markierungen zu sichern und auf allen Geräten gleich zu halten. In der Web-App ist das besonders wichtig: Notizen werden in diesem Browser gespeichert, und das Löschen der Browserdaten würde sie entfernen.';
+
+  @override
+  String get webSyncIntroPrivacy =>
+      'Sie werden nur in einem privaten App-Ordner in Ihrem eigenen Google Drive gespeichert. Die App kann Ihre anderen Dateien nicht sehen, und es gibt keinen Basic-Bible-Server.';
+
+  @override
+  String get webSyncIntroLater =>
+      'Sie können das jederzeit unter Einstellungen → Synchronisierung einschalten.';
+
+  @override
+  String get notNowAction => 'Nicht jetzt';
+
+  @override
+  String syncSignedInAs(Object email) {
+    return 'Angemeldet als $email. Ihre Notizen werden synchronisiert.';
+  }
 }

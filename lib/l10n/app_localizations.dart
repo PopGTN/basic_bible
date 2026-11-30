@@ -3385,6 +3385,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Terms of service'**
   String get termsOfServiceTitle;
+
+  /// No description provided for @webSyncIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your notes safe?'**
+  String get webSyncIntroTitle;
+
+  /// No description provided for @webSyncIntroWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google to back up your notes and highlights and keep them the same on all your devices. In the web app this matters most: notes are stored in this browser, so clearing its browsing data would delete them.'**
+  String get webSyncIntroWhy;
+
+  /// No description provided for @webSyncIntroPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'They are saved only in a private app folder in your own Google Drive. The app can\'t see your other files, and there is no Basic Bible server.'**
+  String get webSyncIntroPrivacy;
+
+  /// No description provided for @webSyncIntroLater.
+  ///
+  /// In en, this message translates to:
+  /// **'You can turn this on any time in Settings → Sync.'**
+  String get webSyncIntroLater;
+
+  /// No description provided for @notNowAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNowAction;
+
+  /// No description provided for @syncSignedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {email}. Your notes will sync.'**
+  String syncSignedInAs(Object email);
 }
 
 class _AppLocalizationsDelegate

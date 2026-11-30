@@ -566,5 +566,11 @@
   "downloadConnectionFailed": "Connexion impossible. Vérifiez votre connexion Internet et réessayez.",
   "syncReconnectHint": "Touchez Synchroniser maintenant pour reconnecter Google Drive.",
   "privacyPolicyTitle": "Politique de confidentialité",
-  "termsOfServiceTitle": "Conditions d'utilisation"
+  "termsOfServiceTitle": "Conditions d'utilisation",
+  "webSyncIntroTitle": "Protéger vos notes ?",
+  "webSyncIntroWhy": "Connectez-vous avec Google pour sauvegarder vos notes et surlignages et les garder identiques sur tous vos appareils. Dans l'application web, c'est d'autant plus important : les notes sont enregistrées dans ce navigateur, et effacer ses données de navigation les supprimerait.",
+  "webSyncIntroPrivacy": "Elles sont enregistrées uniquement dans un dossier privé de l'application, dans votre propre Google Drive. L'application ne peut pas voir vos autres fichiers, et il n'existe aucun serveur Basic Bible.",
+  "webSyncIntroLater": "Vous pouvez l'activer à tout moment dans Paramètres → Synchronisation.",
+  "notNowAction": "Plus tard",
+  "syncSignedInAs": "Connecté en tant que {email}. Vos notes seront synchronisées."
 }

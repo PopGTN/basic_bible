@@ -566,5 +566,11 @@
   "downloadConnectionFailed": "无法连接。请检查您的网络连接后重试。",
   "syncReconnectHint": "点按“立即同步”以重新连接 Google 云端硬盘。",
   "privacyPolicyTitle": "隐私政策",
-  "termsOfServiceTitle": "服务条款"
+  "termsOfServiceTitle": "服务条款",
+  "webSyncIntroTitle": "保护您的笔记？",
+  "webSyncIntroWhy": "使用 Google 登录，即可备份您的笔记和高亮，并在所有设备上保持一致。在网页版中这一点尤其重要：笔记保存在此浏览器中，清除浏览数据会将其删除。",
+  "webSyncIntroPrivacy": "笔记只保存在您自己的 Google 云端硬盘中的私有应用文件夹里。应用无法查看您的其他文件，也没有 Basic Bible 服务器。",
+  "webSyncIntroLater": "您可以随时在“设置 → 同步”中开启。",
+  "notNowAction": "以后再说",
+  "syncSignedInAs": "已登录为 {email}。您的笔记将会同步。"
 }

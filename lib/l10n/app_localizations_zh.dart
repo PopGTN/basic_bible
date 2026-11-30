@@ -1888,4 +1888,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get termsOfServiceTitle => '服务条款';
+
+  @override
+  String get webSyncIntroTitle => '保护您的笔记？';
+
+  @override
+  String get webSyncIntroWhy =>
+      '使用 Google 登录，即可备份您的笔记和高亮，并在所有设备上保持一致。在网页版中这一点尤其重要：笔记保存在此浏览器中，清除浏览数据会将其删除。';
+
+  @override
+  String get webSyncIntroPrivacy =>
+      '笔记只保存在您自己的 Google 云端硬盘中的私有应用文件夹里。应用无法查看您的其他文件，也没有 Basic Bible 服务器。';
+
+  @override
+  String get webSyncIntroLater => '您可以随时在“设置 → 同步”中开启。';
+
+  @override
+  String get notNowAction => '以后再说';
+
+  @override
+  String syncSignedInAs(Object email) {
+    return '已登录为 $email。您的笔记将会同步。';
+  }
 }

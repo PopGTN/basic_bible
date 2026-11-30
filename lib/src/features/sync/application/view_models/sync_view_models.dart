@@ -126,6 +126,11 @@ class SyncController extends StateNotifier<SyncState> {
 
   bool get _hasLocalChanges => _prefs.getBool(_dirtyKey) ?? true;
 
+  /// Whether this install has signed in to sync, even if access has lapsed
+  /// since. Read from storage, so it is right before [_restore] finishes.
+  bool get hasSignedIn =>
+      _prefs.getBool(_signedInKey) ?? _prefs.containsKey(_lastSyncKey);
+
   Future<void> _restore() async {
     final lastRaw = _prefs.getString(_lastSyncKey);
     final last = lastRaw == null ? null : DateTime.tryParse(lastRaw);
@@ -137,9 +142,7 @@ class SyncController extends StateNotifier<SyncState> {
     // and wakes Play Services on every cold start.
     // Installs that signed in before this flag existed have a last-sync
     // timestamp instead.
-    final wasSignedIn =
-        _prefs.getBool(_signedInKey) ?? _prefs.containsKey(_lastSyncKey);
-    if (!wasSignedIn) return;
+    if (!hasSignedIn) return;
     if (!_auth.isSupported || !_auth.isConfigured) return;
     try {
       final account = await _auth.restoreExistingSignIn();
