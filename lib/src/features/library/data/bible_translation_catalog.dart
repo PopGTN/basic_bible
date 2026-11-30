@@ -150,7 +150,13 @@ BibleTranslation mergeCatalogTranslation({
     languageName: remote.languageName,
     description: remote.description,
     githubUrl: remote.githubUrl ?? builtIn.githubUrl,
-    format: remote.format == BibleFormat.auto ? builtIn.format : remote.format,
+    // A bundled translation's format describes the file shipped with the
+    // app, which the catalog knows nothing about.
+    format:
+        builtIn.sourceType == BibleSourceType.asset ||
+            remote.format == BibleFormat.auto
+        ? builtIn.format
+        : remote.format,
     bundledByDefault: remote.bundledByDefault || builtIn.bundledByDefault,
     displayOrder: remote.displayOrder,
     artifacts: remote.artifacts.isEmpty ? builtIn.artifacts : remote.artifacts,
@@ -190,7 +196,14 @@ BibleTranslation mergeStoredTranslation({
     isLocal: stored.isLocal,
     filePath: resolvedFilePath,
     githubUrl: stored.githubUrl ?? base.githubUrl,
-    format: stored.format == BibleFormat.auto ? base.format : stored.format,
+    // The format must match filePath. For a bundled translation both come
+    // from the code: a row saved by an older version (KJV used to ship as
+    // USFX) would otherwise send kjv.sqlite.gz to the XML parser.
+    format:
+        effectiveSourceType == BibleSourceType.asset ||
+            stored.format == BibleFormat.auto
+        ? base.format
+        : stored.format,
     sourceType: effectiveSourceType,
     bundledByDefault: base.bundledByDefault,
     displayOrder: base.displayOrder,
