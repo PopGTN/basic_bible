@@ -1,3 +1,4 @@
+import 'package:basic_bible/src/utils/app_strings.dart';
 import 'package:basic_bible/src/features/library/data/bible_parser_worker.dart';
 import 'package:basic_bible/src/features/library/data/bible_archive_support.dart';
 import 'package:basic_bible/src/features/library/data/bible_source_parser.dart';
@@ -82,12 +83,10 @@ class AppBibleImportService {
   /// Does not persist anything — that happens in [importPreparedBible].
   Future<BibleImportDraft> prepareBibleImport(String filePath) async {
     if (!supportsDirectFileImport) {
-      throw Exception(
-        'Importing local Bible files is not available on web yet.',
-      );
+      throw Exception(AppStrings.current.importNotAvailableOnWeb);
     }
     if (!await pathExists(filePath)) {
-      throw Exception('Selected Bible file does not exist.');
+      throw Exception(AppStrings.current.importFileMissing);
     }
 
     late final BibleFormat detectedFormat;
@@ -103,7 +102,7 @@ class AppBibleImportService {
     }
 
     if (importedBooks.isEmpty) {
-      throw Exception('The selected file did not contain any Bible books.');
+      throw Exception(AppStrings.current.importNoBooks);
     }
 
     final translation = await _buildImportedTranslation(
@@ -129,12 +128,12 @@ class AppBibleImportService {
   Future<({BibleTranslation translation, List<BibleBook> books})>
   importPreparedBible(BibleImportRequest request) async {
     if (request.importedBooks.isEmpty) {
-      throw Exception('The selected file did not contain any Bible books.');
+      throw Exception(AppStrings.current.importNoBooks);
     }
 
     final normalizedId = _sanitizeTranslationId(request.id);
     if (normalizedId.isEmpty) {
-      throw Exception('Please enter a valid abbreviation.');
+      throw Exception(AppStrings.current.importInvalidAbbreviation);
     }
     await _ensureTranslationIdAvailable(normalizedId);
 
@@ -215,12 +214,10 @@ class AppBibleImportService {
     required String translationId,
   }) async {
     if (!supportsDirectFileImport) {
-      throw Exception(
-        'Importing local Bible files is not available on web yet.',
-      );
+      throw Exception(AppStrings.current.importNotAvailableOnWeb);
     }
     if (!await pathExists(originalPath)) {
-      throw Exception('Selected Bible file does not exist.');
+      throw Exception(AppStrings.current.importFileMissing);
     }
     final destinationPath =
         await TranslationDatabaseManager.pathForImportedSource(
@@ -251,7 +248,7 @@ class AppBibleImportService {
     required String translationId,
   }) async {
     if (!await pathExists(sourcePath)) {
-      throw Exception('Selected Bible file does not exist.');
+      throw Exception(AppStrings.current.importFileMissing);
     }
     await _dbManager.close(translationId);
     await deleteSqliteDatabaseFiles(destinationPath);
@@ -263,9 +260,7 @@ class AppBibleImportService {
     try {
       final books = await translationDb.getBible();
       if (books.isEmpty) {
-        throw Exception(
-          'The selected SQLite database did not contain any Bible books.',
-        );
+        throw Exception(AppStrings.current.importSqliteNoBooks);
       }
       return books;
     } catch (error) {
@@ -311,7 +306,7 @@ class AppBibleImportService {
       ..addAll(kBuiltInTranslations.map((t) => t.id));
     if (storedIds.contains(candidateId)) {
       throw Exception(
-        'A translation with the abbreviation ${candidateId.toUpperCase()} already exists.',
+        AppStrings.current.importAbbreviationExists(candidateId.toUpperCase()),
       );
     }
   }

@@ -1,3 +1,4 @@
+import 'package:basic_bible/src/utils/app_strings.dart';
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
@@ -141,10 +142,12 @@ class AppBibleRepository {
     final stored = await _db.getInstalledTranslations();
     final translation = stored.firstWhere(
       (t) => t.id == translationId,
-      orElse: () => throw Exception('Translation $translationId not found.'),
+      orElse: () => throw Exception(
+        AppStrings.current.translationNotFoundMessage(translationId),
+      ),
     );
     if (translation.sourceType != BibleSourceType.import) {
-      throw Exception('Only imported translations can be deleted.');
+      throw Exception(AppStrings.current.onlyImportedCanBeDeleted);
     }
     await _invalidateCache(translationId);
     await _importService.deleteSourceFile(translation);
@@ -156,7 +159,9 @@ class AppBibleRepository {
     final stored = await _db.getInstalledTranslations();
     final storedTranslation = stored.firstWhere(
       (t) => t.id == translationId,
-      orElse: () => throw Exception('Translation $translationId not found.'),
+      orElse: () => throw Exception(
+        AppStrings.current.translationNotFoundMessage(translationId),
+      ),
     );
 
     BibleTranslation? catalogTranslation;
@@ -172,13 +177,11 @@ class AppBibleRepository {
     final effectiveTranslation = catalogTranslation ?? storedTranslation;
     if (effectiveTranslation.sourceType == BibleSourceType.import ||
         storedTranslation.sourceType == BibleSourceType.import) {
-      throw Exception(
-        'Imported translations must be deleted, not removed as downloads.',
-      );
+      throw Exception(AppStrings.current.importedMustBeDeleted);
     }
     if (effectiveTranslation.sourceType == BibleSourceType.asset ||
         effectiveTranslation.bundledByDefault) {
-      throw Exception('Bundled translations cannot be removed.');
+      throw Exception(AppStrings.current.bundledCannotBeRemoved);
     }
 
     await _invalidateCache(translationId);

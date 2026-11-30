@@ -65,8 +65,7 @@ import 'app_localizations_zh.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -74,8 +73,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations);
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -87,13 +85,12 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
@@ -101,7 +98,7 @@ abstract class AppLocalizations {
     Locale('en'),
     Locale('es'),
     Locale('fr'),
-    Locale('zh'),
+    Locale('zh')
   ];
 
   /// No description provided for @home.
@@ -3019,10 +3016,345 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Both'**
   String get bookNamesBoth;
+
+  /// No description provided for @noteDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Note Details'**
+  String get noteDetailsTitle;
+
+  /// No description provided for @highlightDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight Details'**
+  String get highlightDetailsTitle;
+
+  /// No description provided for @openInReaderAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Reader'**
+  String get openInReaderAction;
+
+  /// No description provided for @newNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Note'**
+  String get newNoteTitle;
+
+  /// No description provided for @editNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Note'**
+  String get editNoteTitle;
+
+  /// No description provided for @removeVerseDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'{reference} will be unlinked from this note.'**
+  String removeVerseDescription(Object reference);
+
+  /// No description provided for @translationNotInstalledOpeningIn.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{translation}\" is not installed. Opening in {fallback}.'**
+  String translationNotInstalledOpeningIn(Object translation, Object fallback);
+
+  /// No description provided for @translationNotInstalledOpeningCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{translation}\" is not installed. Opening in the current translation.'**
+  String translationNotInstalledOpeningCurrent(Object translation);
+
+  /// No description provided for @couldNotOpenReferenceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to open reference.'**
+  String get couldNotOpenReferenceMessage;
+
+  /// No description provided for @notesEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved notes or highlights yet. Select a verse in the reader to create one.'**
+  String get notesEmptyMessage;
+
+  /// No description provided for @notesNoMatchMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes match your search or filters.'**
+  String get notesNoMatchMessage;
+
+  /// No description provided for @clearFiltersAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFiltersAction;
+
+  /// No description provided for @deleteNoteDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This note and all its linked verses will be permanently removed.'**
+  String get deleteNoteDescription;
+
+  /// No description provided for @failedToDeleteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete note.'**
+  String get failedToDeleteNote;
+
+  /// No description provided for @failedToLoadNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load notes: {error}'**
+  String failedToLoadNotes(Object error);
+
+  /// No description provided for @notesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notesTitle;
+
+  /// No description provided for @searchNotesTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Search notes'**
+  String get searchNotesTooltip;
+
+  /// No description provided for @searchNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search notes, tags, or a verse like John 3:16'**
+  String get searchNotesHint;
+
+  /// No description provided for @filterTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get filterTypeLabel;
+
+  /// No description provided for @filterTranslationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation'**
+  String get filterTranslationLabel;
+
+  /// No description provided for @filterTagsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get filterTagsLabel;
+
+  /// No description provided for @downloadOnlyHttps.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads must use https:// (got \"{scheme}://\").'**
+  String downloadOnlyHttps(Object scheme);
+
+  /// No description provided for @downloadTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is larger than the {limit} MB download limit.'**
+  String downloadTooLarge(int limit);
+
+  /// No description provided for @downloadExceededLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The download exceeded the {limit} MB limit and was aborted.'**
+  String downloadExceededLimit(int limit);
+
+  /// No description provided for @downloadTimedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed out. Please check your internet connection and try again.'**
+  String get downloadTimedOut;
+
+  /// No description provided for @downloadRequestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The request failed: {error}'**
+  String downloadRequestFailed(Object error);
+
+  /// No description provided for @downloadIntegrityFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file failed its integrity check (SHA-256 mismatch). It may have been corrupted or tampered with — please try again.'**
+  String get downloadIntegrityFailed;
+
+  /// No description provided for @translationNotFoundMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation {id} not found.'**
+  String translationNotFoundMessage(Object id);
+
+  /// No description provided for @onlyImportedCanBeDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Only imported translations can be deleted.'**
+  String get onlyImportedCanBeDeleted;
+
+  /// No description provided for @importedMustBeDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported translations must be deleted, not removed as downloads.'**
+  String get importedMustBeDeleted;
+
+  /// No description provided for @bundledCannotBeRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Bundled translations cannot be removed.'**
+  String get bundledCannotBeRemoved;
+
+  /// No description provided for @importFileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected Bible file does not exist.'**
+  String get importFileMissing;
+
+  /// No description provided for @importNoBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected file did not contain any Bible books.'**
+  String get importNoBooks;
+
+  /// No description provided for @importInvalidAbbreviation.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid abbreviation.'**
+  String get importInvalidAbbreviation;
+
+  /// No description provided for @importSqliteNoBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected SQLite database did not contain any Bible books.'**
+  String get importSqliteNoBooks;
+
+  /// No description provided for @importAbbreviationExists.
+  ///
+  /// In en, this message translates to:
+  /// **'A translation with the abbreviation {abbreviation} already exists.'**
+  String importAbbreviationExists(Object abbreviation);
+
+  /// No description provided for @archiveTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This ZIP file declares more uncompressed data than the app allows and was rejected.'**
+  String get archiveTooLarge;
+
+  /// No description provided for @archiveInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This ZIP file could not be opened. The archive appears to be invalid or corrupted.'**
+  String get archiveInvalid;
+
+  /// No description provided for @archiveNotText.
+  ///
+  /// In en, this message translates to:
+  /// **'This file could not be decoded as Bible text.'**
+  String get archiveNotText;
+
+  /// No description provided for @archiveUsfmUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This ZIP contains USFM files, but USFM import is not connected yet. Please use a USFX ZIP or XML translation instead.'**
+  String get archiveUsfmUnsupported;
+
+  /// No description provided for @archiveNoXml.
+  ///
+  /// In en, this message translates to:
+  /// **'This ZIP file did not contain a supported Bible XML file.'**
+  String get archiveNoXml;
+
+  /// No description provided for @noDownloadArtifactMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No supported download is available for {name}.'**
+  String noDownloadArtifactMessage(Object name);
+
+  /// No description provided for @sessionReadUnavailableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening {name} for this session is not available yet. Download it first instead.'**
+  String sessionReadUnavailableMessage(Object name);
+
+  /// No description provided for @remoteNoBooksMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The translation {name} did not contain any Bible books.'**
+  String remoteNoBooksMessage(Object name);
+
+  /// No description provided for @downloadedSqliteNoBooksMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded translation {id} did not contain any Bible books.'**
+  String downloadedSqliteNoBooksMessage(Object id);
+
+  /// No description provided for @menuPrayerList.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer List'**
+  String get menuPrayerList;
+
+  /// No description provided for @menuVersesOfTheDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Verses of the Day'**
+  String get menuVersesOfTheDay;
+
+  /// No description provided for @menuHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get menuHelp;
+
+  /// No description provided for @menuDonate.
+  ///
+  /// In en, this message translates to:
+  /// **'Donate'**
+  String get menuDonate;
+
+  /// No description provided for @menuGitHubRepository.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub Repository'**
+  String get menuGitHubRepository;
+
+  /// No description provided for @comingSoonFeatureFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Feature'**
+  String get comingSoonFeatureFallback;
+
+  /// No description provided for @comingSoonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} is not built yet.'**
+  String comingSoonTitle(Object title);
+
+  /// No description provided for @comingSoonBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This menu entry is now routed intentionally instead of pointing to a missing screen.'**
+  String get comingSoonBody;
+
+  /// No description provided for @openSettingsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get openSettingsAction;
+
+  /// No description provided for @otherPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Other Page'**
+  String get otherPageTitle;
+
+  /// No description provided for @otherPageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This page is not part of the bottom tabs'**
+  String get otherPageBody;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -3031,32 +3363,28 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['de', 'en', 'es', 'fr', 'zh'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['de', 'en', 'es', 'fr', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'de':
-      return AppLocalizationsDe();
-    case 'en':
-      return AppLocalizationsEn();
-    case 'es':
-      return AppLocalizationsEs();
-    case 'fr':
-      return AppLocalizationsFr();
-    case 'zh':
-      return AppLocalizationsZh();
+    case 'de': return AppLocalizationsDe();
+    case 'en': return AppLocalizationsEn();
+    case 'es': return AppLocalizationsEs();
+    case 'fr': return AppLocalizationsFr();
+    case 'zh': return AppLocalizationsZh();
   }
 
   throw FlutterError(
     'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
+    'that was used.'
   );
 }

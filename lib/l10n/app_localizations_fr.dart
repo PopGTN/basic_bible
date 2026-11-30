@@ -27,8 +27,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get goToOther => 'Aller à l\'autre page';
 
   @override
-  String get aboutDescription =>
-      'Cette application Bible est un projet gratuit de PopGTN. C\'est un projet pratique pour apprendre Flutter et Dart. L\'application permet de lire la Bible, de prendre des notes, de bénéficier du support TTS, et plus encore. Elle est inspirée d\'applications comme YouVersion Bible mais avec des fonctionnalités supplémentaires et une interface améliorée.';
+  String get aboutDescription => 'Cette application Bible est un projet gratuit de PopGTN. C\'est un projet pratique pour apprendre Flutter et Dart. L\'application permet de lire la Bible, de prendre des notes, de bénéficier du support TTS, et plus encore. Elle est inspirée d\'applications comme YouVersion Bible mais avec des fonctionnalités supplémentaires et une interface améliorée.';
 
   @override
   String get language => 'Langue';
@@ -55,8 +54,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get menu => 'Menu';
 
   @override
-  String get readerFootnotesTooltip =>
-      'Voir les notes de bas de page et les références';
+  String get readerFootnotesTooltip => 'Voir les notes de bas de page et les références';
 
   @override
   String get readerNotesTooltip => 'Voir les notes personnelles';
@@ -89,8 +87,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get clearTranslationCacheTitle => 'Vider le cache des traductions ?';
 
   @override
-  String get clearTranslationCacheDescription =>
-      'Cela supprime du stockage local de l\'application les fichiers de traductions téléchargées, les copies de sources importées et les entrées obsolètes du registre des traductions. Les traductions intégrées resteront disponibles.';
+  String get clearTranslationCacheDescription => 'Cela supprime du stockage local de l\'application les fichiers de traductions téléchargées, les copies de sources importées et les entrées obsolètes du registre des traductions. Les traductions intégrées resteront disponibles.';
 
   @override
   String get clearCacheAction => 'Vider le cache';
@@ -132,8 +129,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get deleteImportedTranslationDescription =>
-      'Cela supprime la Bible importée de la bibliothèque et du cache de l\'application. Le fichier d\'origine sur le disque ne sera pas supprimé.';
+  String get deleteImportedTranslationDescription => 'Cela supprime la Bible importée de la bibliothèque et du cache de l\'application. Le fichier d\'origine sur le disque ne sera pas supprimé.';
 
   @override
   String get cancelAction => 'Annuler';
@@ -157,8 +153,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get removeDownloadedTranslationDescription =>
-      'Cela supprime la Bible téléchargée du stockage local de l\'application. Elle restera dans la bibliothèque comme option téléchargeable afin que vous puissiez la retélécharger plus tard.';
+  String get removeDownloadedTranslationDescription => 'Cela supprime la Bible téléchargée du stockage local de l\'application. Elle restera dans la bibliothèque comme option téléchargeable afin que vous puissiez la retélécharger plus tard.';
 
   @override
   String get removeAction => 'Retirer';
@@ -215,8 +210,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get translationDetailsTitle => 'Détails de la traduction';
 
   @override
-  String get translationDetailsDescription =>
-      'Définissez le nom, l\'abréviation, le code de langue et la description avant d\'enregistrer l\'importation.';
+  String get translationDetailsDescription => 'Définissez le nom, l\'abréviation, le code de langue et la description avant d\'enregistrer l\'importation.';
 
   @override
   String get translationNameLabel => 'Nom';
@@ -234,15 +228,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get translationAbbreviationHint => 'WEB';
 
   @override
-  String get translationAbbreviationHelp =>
-      'Utilisée de la même façon que les abréviations intégrées comme KJV et ASV.';
+  String get translationAbbreviationHelp => 'Utilisée de la même façon que les abréviations intégrées comme KJV et ASV.';
 
   @override
   String get translationAbbreviationRequired => 'Saisissez une abréviation.';
 
   @override
-  String get translationAbbreviationTaken =>
-      'Cette abréviation est déjà utilisée.';
+  String get translationAbbreviationTaken => 'Cette abréviation est déjà utilisée.';
 
   @override
   String get translationLanguageCodeLabel => 'Code de langue';
@@ -251,8 +243,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get translationLanguageCodeHint => 'fr';
 
   @override
-  String get translationLanguageCodeHelp =>
-      'Utilisez un code court comme en, es, fr ou de.';
+  String get translationLanguageCodeHelp => 'Utilisez un code court comme en, es, fr ou de.';
 
   @override
   String get translationLanguageCodeRequired => 'Saisissez un code de langue.';
@@ -261,8 +252,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get translationDescriptionLabel => 'Description';
 
   @override
-  String get translationDescriptionHint =>
-      'Importée depuis my_local_bible.xml ou my_translation.sqlite';
+  String get translationDescriptionHint => 'Importée depuis my_local_bible.xml ou my_translation.sqlite';
 
   @override
   String get importingAction => 'Importation...';
@@ -316,8 +306,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get importNotAvailableOnWeb =>
-      'Importing local Bible files is not available in the browser yet.';
+  String get importNotAvailableOnWeb => 'Importing local Bible files is not available in the browser yet.';
 
   @override
   String get languageFilterLabel => 'Langue';
@@ -364,15 +353,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get readerFontRemoveDescription =>
-      'Le fichier de police importé sera supprimé de cet appareil.';
+  String get readerFontRemoveDescription => 'Le fichier de police importé sera supprimé de cet appareil.';
 
   @override
   String get readerFontSearchHint => 'Rechercher parmi les polices installées';
 
   @override
-  String get readerFontNoInstalled =>
-      'Aucune police installée n’a été trouvée.';
+  String get readerFontNoInstalled => 'Aucune police installée n’a été trouvée.';
 
   @override
   String readerFontNoMatches(Object query) {
@@ -380,12 +367,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get readerFontScanUnsupported =>
-      'Les polices installées ne peuvent pas être listées sur cette plateforme';
+  String get readerFontScanUnsupported => 'Les polices installées ne peuvent pas être listées sur cette plateforme';
 
   @override
-  String get readerFontScanUnsupportedHint =>
-      'Importez plutôt un fichier de police.';
+  String get readerFontScanUnsupportedHint => 'Importez plutôt un fichier de police.';
 
   @override
   String readerFontImported(Object fontName) {
@@ -398,16 +383,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get readerFontUnsupportedType =>
-      'Seuls les fichiers de police .ttf et .otf peuvent être importés.';
+  String get readerFontUnsupportedType => 'Seuls les fichiers de police .ttf et .otf peuvent être importés.';
 
   @override
-  String get readerFontNotAFont =>
-      'Ce fichier ne semble pas être une police valide.';
+  String get readerFontNotAFont => 'Ce fichier ne semble pas être une police valide.';
 
   @override
-  String get readerFontUnloadable =>
-      'Impossible de charger ce fichier de police.';
+  String get readerFontUnloadable => 'Impossible de charger ce fichier de police.';
 
   @override
   String get readerFontImportFailed => 'Impossible d’importer cette police.';
@@ -418,8 +400,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get readerFontPreviewSample =>
-      'Au commencement, Dieu créa les cieux et la terre.';
+  String get readerFontPreviewSample => 'Au commencement, Dieu créa les cieux et la terre.';
 
   @override
   String get readerDecreaseTextSize => 'Réduire le texte';
@@ -467,16 +448,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get translationRightsNotesAction => 'Notes de licence complètes';
 
   @override
-  String get translationRightsDownloadNotPermitted =>
-      'Le titulaire des droits n’autorise pas le téléchargement de cette traduction dans l’application.';
+  String get translationRightsDownloadNotPermitted => 'Le titulaire des droits n’autorise pas le téléchargement de cette traduction dans l’application.';
 
   @override
-  String get translationRightsUnknown =>
-      'Aucune information de droits d’auteur ni de licence n’est disponible pour cette traduction.';
+  String get translationRightsUnknown => 'Aucune information de droits d’auteur ni de licence n’est disponible pour cette traduction.';
 
   @override
-  String get translationRightsUnknownImported =>
-      'Vous avez importé cette traduction depuis un fichier ; l’application n’a donc aucune information de droits d’auteur ni de licence. Assurez-vous d’avoir le droit de l’utiliser.';
+  String get translationRightsUnknownImported => 'Vous avez importé cette traduction depuis un fichier ; l’application n’a donc aucune information de droits d’auteur ni de licence. Assurez-vous d’avoir le droit de l’utiliser.';
 
   @override
   String get searchBibleHint => 'Rechercher dans la Bible';
@@ -485,8 +463,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get clearAction => 'Effacer';
 
   @override
-  String get searchTypePrompt =>
-      'Saisissez un mot ou une expression à rechercher.';
+  String get searchTypePrompt => 'Saisissez un mot ou une expression à rechercher.';
 
   @override
   String searchFailed(Object error) {
@@ -606,30 +583,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get boldWordsOfJesusTitle => 'Paroles de Jésus en gras';
 
   @override
-  String get boldWordsOfJesusSubtitle =>
-      'Affiche les paroles de Jésus en gras en plus du rouge. Désactivé par défaut, comme dans la plupart des Bibles à lettres rouges.';
+  String get boldWordsOfJesusSubtitle => 'Affiche les paroles de Jésus en gras en plus du rouge. Désactivé par défaut, comme dans la plupart des Bibles à lettres rouges.';
 
   @override
   String get openSourceLicensesTitle => 'Licences open source';
 
   @override
-  String get openSourceLicensesSubtitle =>
-      'Bibliothèques et code utilisés par cette application';
+  String get openSourceLicensesSubtitle => 'Bibliothèques et code utilisés par cette application';
 
   @override
-  String get exportTranslationHelp =>
-      'Exporte le fichier SQLite d\'une traduction enregistrée sur cet appareil. Téléchargez une traduction depuis Traductions pour l\'exporter.';
+  String get exportTranslationHelp => 'Exporte le fichier SQLite d\'une traduction enregistrée sur cet appareil. Téléchargez une traduction depuis Traductions pour l\'exporter.';
 
   @override
-  String get noDownloadedTranslationsToExport =>
-      'Aucune traduction téléchargée à exporter.';
+  String get noDownloadedTranslationsToExport => 'Aucune traduction téléchargée à exporter.';
 
   @override
   String get downloadNotificationChannelName => 'Téléchargements de la Bible';
 
   @override
-  String get downloadNotificationChannelDescription =>
-      'Progression des téléchargements de traductions de la Bible';
+  String get downloadNotificationChannelDescription => 'Progression des téléchargements de traductions de la Bible';
 
   @override
   String get downloadNotificationStarting => 'Démarrage…';
@@ -662,12 +634,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get playAudioTooltip => 'Lire l’audio';
 
   @override
-  String get splitFollowMainTitle =>
-      'Ouvrir la vue partagée au chapitre actuel';
+  String get splitFollowMainTitle => 'Ouvrir la vue partagée au chapitre actuel';
 
   @override
-  String get splitFollowMainSubtitle =>
-      'À chaque ouverture de la vue partagée, le second panneau commence au chapitre du lecteur principal. Désactivé par défaut : le panneau reste où vous l’avez laissé jusqu’au redémarrage de l’app.';
+  String get splitFollowMainSubtitle => 'À chaque ouverture de la vue partagée, le second panneau commence au chapitre du lecteur principal. Désactivé par défaut : le panneau reste où vous l’avez laissé jusqu’au redémarrage de l’app.';
 
   @override
   String get searchTooltip => 'Rechercher';
@@ -688,8 +658,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get documentModeTitle => 'Mode document';
 
   @override
-  String get showNotesAcrossTranslationsTitle =>
-      'Afficher les notes dans les autres traductions';
+  String get showNotesAcrossTranslationsTitle => 'Afficher les notes dans les autres traductions';
 
   @override
   String get allSettingsAction => 'Tous les paramètres';
@@ -734,8 +703,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get shareTextCopied =>
-      'Texte à partager copié. Le partage natif pourra être ajouté plus tard sans modifier vos notes.';
+  String get shareTextCopied => 'Texte à partager copié. Le partage natif pourra être ajouté plus tard sans modifier vos notes.';
 
   @override
   String get highlightAction => 'Surligner';
@@ -750,8 +718,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shareAction => 'Partager';
 
   @override
-  String get noteHighlightsEditedFromNote =>
-      'Les surlignages de note se modifient depuis la note elle-même.';
+  String get noteHighlightsEditedFromNote => 'Les surlignages de note se modifient depuis la note elle-même.';
 
   @override
   String get previewUnavailable => 'Aperçu indisponible pour cette référence.';
@@ -781,12 +748,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get translationNotAvailable => 'Traduction indisponible.';
 
   @override
-  String get currentTranslationNotAvailable =>
-      'La traduction actuelle est indisponible.';
+  String get currentTranslationNotAvailable => 'La traduction actuelle est indisponible.';
 
   @override
-  String get saveNoteFailed =>
-      'Impossible d’enregistrer la note. Veuillez réessayer.';
+  String get saveNoteFailed => 'Impossible d’enregistrer la note. Veuillez réessayer.';
 
   @override
   String get saveAction => 'Enregistrer';
@@ -813,8 +778,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noneOption => 'Aucun';
 
   @override
-  String get connectedHighlightDescription =>
-      'Cette note conservera un surlignage associé sur son verset principal.';
+  String get connectedHighlightDescription => 'Cette note conservera un surlignage associé sur son verset principal.';
 
   @override
   String get labelsFieldLabel => 'Étiquettes';
@@ -823,8 +787,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get labelsFieldHint => 'Étiquettes séparées par des virgules';
 
   @override
-  String get onlyStandaloneHighlightsRemovable =>
-      'Seuls les surlignages indépendants peuvent être retirés ici. Modifiez une note pour changer son surlignage.';
+  String get onlyStandaloneHighlightsRemovable => 'Seuls les surlignages indépendants peuvent être retirés ici. Modifiez une note pour changer son surlignage.';
 
   @override
   String noteVerseLimit(int count) {
@@ -835,12 +798,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deleteAnnotationTitle => 'Supprimer ?';
 
   @override
-  String get deleteAnnotationDescription =>
-      'Cette note ou ce surlignage sera définitivement supprimé.';
+  String get deleteAnnotationDescription => 'Cette note ou ce surlignage sera définitivement supprimé.';
 
   @override
-  String get noReferenceHistory =>
-      'Aucun historique de références pour l’instant.';
+  String get noReferenceHistory => 'Aucun historique de références pour l’instant.';
 
   @override
   String get recentReferencesTitle => 'Références récentes';
@@ -868,8 +829,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get keepOneTranslationMessage =>
-      'Au moins une traduction doit rester sur cet appareil. Téléchargez ou importez-en une autre avant de retirer celle-ci.';
+  String get keepOneTranslationMessage => 'Au moins une traduction doit rester sur cet appareil. Téléchargez ou importez-en une autre avant de retirer celle-ci.';
 
   @override
   String get hymnsTab => 'Cantiques';
@@ -899,8 +859,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hymnNoResults => 'Aucun cantique ne correspond à votre recherche.';
 
   @override
-  String get hymnNoFavorites =>
-      'Aucun favori pour l\'instant. Touchez l\'étoile d\'un cantique pour l\'ajouter.';
+  String get hymnNoFavorites => 'Aucun favori pour l\'instant. Touchez l\'étoile d\'un cantique pour l\'ajouter.';
 
   @override
   String get hymnPickHint => 'Choisissez un cantique pour le lire ici.';
@@ -945,15 +904,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hymnChorusEveryVerse => 'Afficher le refrain après chaque strophe';
 
   @override
-  String get hymnChorusEveryVerseSubtitle =>
-      'Désactivé, le refrain apparaît une fois après la strophe 1, comme dans le livre imprimé.';
+  String get hymnChorusEveryVerseSubtitle => 'Désactivé, le refrain apparaît une fois après la strophe 1, comme dans le livre imprimé.';
 
   @override
   String get hymnShowDetails => 'Afficher auteur, mètre et mélodie';
 
   @override
-  String get hymnShowOptional =>
-      'Afficher les strophes et refrains facultatifs';
+  String get hymnShowOptional => 'Afficher les strophes et refrains facultatifs';
 
   @override
   String get hymnAboutBook => 'À propos de ce recueil';
@@ -962,8 +919,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hymnReportConcern => 'Signaler un problème de droits d\'auteur';
 
   @override
-  String get hymnReportUnavailable =>
-      'Impossible d\'ouvrir la page de signalement. Réessayez plus tard.';
+  String get hymnReportUnavailable => 'Impossible d\'ouvrir la page de signalement. Réessayez plus tard.';
 
   @override
   String get hymnalPublisher => 'Éditeur';
@@ -987,8 +943,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hymnalSourceBundled => 'Inclus dans l\'application';
 
   @override
-  String get hymnalSourceImported =>
-      'Importé depuis un fichier de cet appareil';
+  String get hymnalSourceImported => 'Importé depuis un fichier de cet appareil';
 
   @override
   String hymnalSourceRepository(String source) {
@@ -1005,8 +960,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hymnalSourceRepositoryShort => 'Téléchargé';
 
   @override
-  String get hymnalThirdPartyNotice =>
-      'Ce recueil n\'est pas fourni avec l\'application. Ses droits relèvent de la personne qui l\'a fourni.';
+  String get hymnalThirdPartyNotice => 'Ce recueil n\'est pas fourni avec l\'application. Ses droits relèvent de la personne qui l\'a fourni.';
 
   @override
   String get hymnalLibraryTitle => 'Recueils';
@@ -1024,8 +978,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hymnalImportFile => 'Importer un fichier de recueil';
 
   @override
-  String get hymnalImportSubtitle =>
-      'Fichiers JSON de recueil (.json ou .json.gz)';
+  String get hymnalImportSubtitle => 'Fichiers JSON de recueil (.json ou .json.gz)';
 
   @override
   String hymnalImported(String title) {
@@ -1046,12 +999,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get hymnalDeleteMessage =>
-      'Le recueil est retiré de cet appareil. Vos favoris sont conservés si vous l\'ajoutez à nouveau.';
+  String get hymnalDeleteMessage => 'Le recueil est retiré de cet appareil. Vos favoris sont conservés si vous l\'ajoutez à nouveau.';
 
   @override
-  String get hymnalNoRepoBooks =>
-      'Vos dépôts ne proposent encore aucun recueil.';
+  String get hymnalNoRepoBooks => 'Vos dépôts ne proposent encore aucun recueil.';
 
   @override
   String get hymnalDownload => 'Télécharger';
@@ -1060,8 +1011,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hymnalDownloaded => 'Installé';
 
   @override
-  String get hymnalNotDownloadable =>
-      'Listé seulement — non proposé au téléchargement';
+  String get hymnalNotDownloadable => 'Listé seulement — non proposé au téléchargement';
 
   @override
   String hymnalDownloadFailed(String error) {
@@ -1072,15 +1022,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get manageRepositories => 'Gérer les dépôts';
 
   @override
-  String get manageRepositoriesSubtitle =>
-      'D\'où les recueils peuvent être téléchargés';
+  String get manageRepositoriesSubtitle => 'D\'où les recueils peuvent être téléchargés';
 
   @override
   String get repositoriesTitle => 'Dépôts';
 
   @override
-  String get repositoriesIntro =>
-      'Les dépôts listent les recueils téléchargeables. Le dépôt officiel est géré par les développeurs de l\'application ; les autres par des tiers.';
+  String get repositoriesIntro => 'Les dépôts listent les recueils téléchargeables. Le dépôt officiel est géré par les développeurs de l\'application ; les autres par des tiers.';
 
   @override
   String get repositoryOfficial => 'Officiel';
@@ -1116,12 +1064,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get repositoryRemoveMessage =>
-      'Les recueils téléchargés depuis ce dépôt seront aussi retirés de cet appareil.';
+  String get repositoryRemoveMessage => 'Les recueils téléchargés depuis ce dépôt seront aussi retirés de cet appareil.';
 
   @override
-  String get repositoryLoadFailed =>
-      'Impossible de charger ce dépôt pour le moment.';
+  String get repositoryLoadFailed => 'Impossible de charger ce dépôt pour le moment.';
 
   @override
   String repositoryMaintainer(String name) {
@@ -1135,47 +1081,40 @@ class AppLocalizationsFr extends AppLocalizations {
   String get repositoryDisclaimerTitle => 'Dépôt tiers';
 
   @override
-  String get repositoryDisclaimerBody =>
-      'Ce dépôt est géré par un tiers, et non par les développeurs de l\'application. Nous n\'hébergeons, ne vérifions ni ne distribuons son contenu, et ne pouvons pas confirmer que son propriétaire a le droit de le partager. Vous êtes responsable de vos téléchargements. Pour signaler un problème de droits d\'auteur, utilisez « Signaler un problème de droits d\'auteur » dans la page « À propos » du recueil, qui contacte le propriétaire du dépôt.';
+  String get repositoryDisclaimerBody => 'Ce dépôt est géré par un tiers, et non par les développeurs de l\'application. Nous n\'hébergeons, ne vérifions ni ne distribuons son contenu, et ne pouvons pas confirmer que son propriétaire a le droit de le partager. Vous êtes responsable de vos téléchargements. Pour signaler un problème de droits d\'auteur, utilisez « Signaler un problème de droits d\'auteur » dans la page « À propos » du recueil, qui contacte le propriétaire du dépôt.';
 
   @override
-  String get repositoryDisclaimerAccept =>
-      'Je comprends que ce contenu n\'est pas fourni par l\'application';
+  String get repositoryDisclaimerAccept => 'Je comprends que ce contenu n\'est pas fourni par l\'application';
 
   @override
   String get legalTitle => 'Mentions légales et demandes de retrait';
 
   @override
-  String get legalSubtitle =>
-      'Droits du contenu, sources tierces et demandes de retrait';
+  String get legalSubtitle => 'Droits du contenu, sources tierces et demandes de retrait';
 
   @override
   String get legalBundledHeading => 'Contenu inclus dans l\'application';
 
   @override
-  String get legalBundledBody =>
-      'Les recueils inclus dans l\'application sont distribués avec l\'autorisation de leurs éditeurs. Les mentions de droits et d\'autorisation figurent dans la page « À propos » de chaque recueil et accompagnent chaque cantique copié, partagé ou imprimé.';
+  String get legalBundledBody => 'Les recueils inclus dans l\'application sont distribués avec l\'autorisation de leurs éditeurs. Les mentions de droits et d\'autorisation figurent dans la page « À propos » de chaque recueil et accompagnent chaque cantique copié, partagé ou imprimé.';
 
   @override
   String get legalThirdPartyHeading => 'Dépôts tiers';
 
   @override
-  String get legalThirdPartyBody =>
-      'Les dépôts que vous ajoutez vous-même sont gérés par d\'autres personnes. Leur contenu n\'est ni hébergé, ni vérifié, ni distribué par les développeurs de l\'application, et nous ne garantissons pas que leurs propriétaires aient le droit de le partager. Les demandes concernant ce contenu doivent être adressées au propriétaire du dépôt, dont le contact figure dans la page « À propos » de chaque recueil.';
+  String get legalThirdPartyBody => 'Les dépôts que vous ajoutez vous-même sont gérés par d\'autres personnes. Leur contenu n\'est ni hébergé, ni vérifié, ni distribué par les développeurs de l\'application, et nous ne garantissons pas que leurs propriétaires aient le droit de le partager. Les demandes concernant ce contenu doivent être adressées au propriétaire du dépôt, dont le contact figure dans la page « À propos » de chaque recueil.';
 
   @override
   String get legalImportedHeading => 'Fichiers importés';
 
   @override
-  String get legalImportedBody =>
-      'Les fichiers importés restent sur votre appareil et ne sont jamais partagés par l\'application. N\'importez que des fichiers que vous avez le droit d\'utiliser.';
+  String get legalImportedBody => 'Les fichiers importés restent sur votre appareil et ne sont jamais partagés par l\'application. N\'importez que des fichiers que vous avez le droit d\'utiliser.';
 
   @override
   String get legalTakedownHeading => 'Demandes de retrait';
 
   @override
-  String get legalTakedownBody =>
-      'Si vous détenez les droits d\'un contenu inclus dans l\'application ou listé dans le dépôt officiel et souhaitez son retrait, envoyez une demande de retrait. Indiquez le recueil et les numéros de cantiques, l\'œuvre concernée et comment vous joindre. Une fois la demande confirmée, le contenu est retiré du dépôt officiel et les recueils retirés sont supprimés des appareils lors de la prochaine actualisation des dépôts.';
+  String get legalTakedownBody => 'Si vous détenez les droits d\'un contenu inclus dans l\'application ou listé dans le dépôt officiel et souhaitez son retrait, envoyez une demande de retrait. Indiquez le recueil et les numéros de cantiques, l\'œuvre concernée et comment vous joindre. Une fois la demande confirmée, le contenu est retiré du dépôt officiel et les recueils retirés sont supprimés des appareils lors de la prochaine actualisation des dépôts.';
 
   @override
   String get legalReportButton => 'Envoyer une demande de retrait';
@@ -1192,8 +1131,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get repositoryGuide =>
-      'Fonctionnement des dépôts et comment créer le vôtre';
+  String get repositoryGuide => 'Fonctionnement des dépôts et comment créer le vôtre';
 
   @override
   String get hymnalNameTitle => 'Nommer ce recueil';
@@ -1208,8 +1146,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hymnalShortNameLabel => 'Nom court (facultatif)';
 
   @override
-  String get hymnalShortNameHelper =>
-      'Affiché en haut de l\'onglet Cantiques, par ex. BHB';
+  String get hymnalShortNameHelper => 'Affiché en haut de l\'onglet Cantiques, par ex. BHB';
 
   @override
   String get hymnalImportAction => 'Importer';
@@ -1226,8 +1163,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get hymnalImportReplaces =>
-      'Ce recueil est déjà sur l\'appareil. L\'importer le remplace ; vos favoris sont conservés.';
+  String get hymnalImportReplaces => 'Ce recueil est déjà sur l\'appareil. L\'importer le remplace ; vos favoris sont conservés.';
 
   @override
   String get hymnalRename => 'Renommer';
@@ -1253,15 +1189,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get reportByEmailSubtitle =>
-      'Privé. Ouvre votre application de messagerie.';
+  String get reportByEmailSubtitle => 'Privé. Ouvre votre application de messagerie.';
 
   @override
   String get reportByGitHub => 'Ouvrir un ticket GitHub';
 
   @override
-  String get reportByGitHubSubtitle =>
-      'Public : tout le monde peut le lire. Nécessite un compte GitHub.';
+  String get reportByGitHubSubtitle => 'Public : tout le monde peut le lire. Nécessite un compte GitHub.';
 
   @override
   String reportNoEmailApp(String email) {
@@ -1278,8 +1212,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hymnOpenOnNumber => 'Ouvrir un cantique en tapant son numéro';
 
   @override
-  String get hymnOpenOnNumberSubtitle =>
-      'Taper 122 dans la recherche ouvre le cantique 122. Si des numéros plus longs commencent pareil (12 → 120–129), il s\'ouvre après une courte pause.';
+  String get hymnOpenOnNumberSubtitle => 'Taper 122 dans la recherche ouvre le cantique 122. Si des numéros plus longs commencent pareil (12 → 120–129), il s\'ouvre après une courte pause.';
 
   @override
   String get settingsAppStartup => 'Démarrage de l\'application';
@@ -1288,15 +1221,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsOpenBibleTabTitle => 'Ouvrir l\'onglet Bible par défaut';
 
   @override
-  String get settingsOpenBibleTabSubtitle =>
-      'Démarrer sur la page Bible plutôt que sur l\'onglet Accueil à l\'ouverture de l\'application.';
+  String get settingsOpenBibleTabSubtitle => 'Démarrer sur la page Bible plutôt que sur l\'onglet Accueil à l\'ouverture de l\'application.';
 
   @override
   String get settingsRequireDummyLoginTitle => 'Exiger la connexion factice';
 
   @override
-  String get settingsRequireDummyLoginSubtitle =>
-      'Garder l\'écran de connexion d\'exemple activé avant d\'entrer dans l\'application.';
+  String get settingsRequireDummyLoginSubtitle => 'Garder l\'écran de connexion d\'exemple activé avant d\'entrer dans l\'application.';
 
   @override
   String get settingsBibleViewerSection => 'Lecteur de la Bible';
@@ -1305,92 +1236,76 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsShowIntroductionsTitle => 'Afficher les introductions';
 
   @override
-  String get settingsShowIntroductionsSubtitle =>
-      'Afficher les introductions des livres et les pages liminaires lorsqu\'elles existent.';
+  String get settingsShowIntroductionsSubtitle => 'Afficher les introductions des livres et les pages liminaires lorsqu\'elles existent.';
 
   @override
   String get settingsBoldDivineNameTitle => 'Nom divin en gras (SEIGNEUR)';
 
   @override
-  String get settingsBoldDivineNameSubtitle =>
-      'Afficher le nom divin (SEIGNEUR / Yahweh) en gras. Désactivé par défaut — à activer si votre traduction le signale.';
+  String get settingsBoldDivineNameSubtitle => 'Afficher le nom divin (SEIGNEUR / Yahweh) en gras. Désactivé par défaut — à activer si votre traduction le signale.';
 
   @override
   String get settingsUnderlineProperNamesTitle => 'Souligner les noms propres';
 
   @override
-  String get settingsUnderlineProperNamesSubtitle =>
-      'Souligner les noms propres lorsque la source les signale.';
+  String get settingsUnderlineProperNamesSubtitle => 'Souligner les noms propres lorsque la source les signale.';
 
   @override
   String get settingsHighlightStrongsTitle => 'Surligner les mots Strong';
 
   @override
-  String get settingsHighlightStrongsSubtitle =>
-      'Souligner et colorer les mots que la source relie à des numéros de Strong ou à d\'autres étiquettes de mots. Désactivé par défaut.';
+  String get settingsHighlightStrongsSubtitle => 'Souligner et colorer les mots que la source relie à des numéros de Strong ou à d\'autres étiquettes de mots. Désactivé par défaut.';
 
   @override
-  String get settingsBracketAdditionsTitle =>
-      'Mettre les ajouts des traducteurs entre crochets';
+  String get settingsBracketAdditionsTitle => 'Mettre les ajouts des traducteurs entre crochets';
 
   @override
-  String get settingsBracketAdditionsSubtitle =>
-      'Afficher les mots ajoutés par les traducteurs entre [crochets]. Désactivez cette option si vous préférez l\'italique seul.';
+  String get settingsBracketAdditionsSubtitle => 'Afficher les mots ajoutés par les traducteurs entre [crochets]. Désactivez cette option si vous préférez l\'italique seul.';
 
   @override
   String get settingsSourceBoldTitle => 'Utiliser le gras de la source';
 
   @override
-  String get settingsSourceBoldSubtitle =>
-      'Respecter l\'emphase en gras du format source pour les balises comme les mots-clés et les passages explicitement en gras.';
+  String get settingsSourceBoldSubtitle => 'Respecter l\'emphase en gras du format source pour les balises comme les mots-clés et les passages explicitement en gras.';
 
   @override
   String get settingsSourceDetailsTitle => 'Afficher les détails de la source';
 
   @override
-  String get settingsSourceDetailsSubtitle =>
-      'Afficher dans la fiche du verset les données d\'étude comme les numéros de Strong, les lemmes, la morphologie et les locuteurs des citations. Désactivé par défaut.';
+  String get settingsSourceDetailsSubtitle => 'Afficher dans la fiche du verset les données d\'étude comme les numéros de Strong, les lemmes, la morphologie et les locuteurs des citations. Désactivé par défaut.';
 
   @override
   String get settingsVerseSelectorTitle => 'Activer le sélecteur de versets';
 
   @override
-  String get settingsVerseSelectorSubtitle =>
-      'Permettre au sélecteur de références d\'aller jusqu\'au choix du verset, et pas seulement du chapitre. Désactivé par défaut.';
+  String get settingsVerseSelectorSubtitle => 'Permettre au sélecteur de références d\'aller jusqu\'au choix du verset, et pas seulement du chapitre. Désactivé par défaut.';
 
   @override
   String get settingsNotesSection => 'Notes';
 
   @override
-  String get settingsConfirmUnlinkTitle =>
-      'Confirmer avant de retirer des versets liés';
+  String get settingsConfirmUnlinkTitle => 'Confirmer avant de retirer des versets liés';
 
   @override
-  String get settingsConfirmUnlinkSubtitle =>
-      'Afficher une boîte de dialogue de confirmation avant de détacher un verset d\'une note.';
+  String get settingsConfirmUnlinkSubtitle => 'Afficher une boîte de dialogue de confirmation avant de détacher un verset d\'une note.';
 
   @override
-  String get showNotesAcrossTranslationsSubtitle =>
-      'Afficher les notes et surlignages d\'un verset même s\'ils ont été enregistrés dans une autre traduction. Désactivé par défaut.';
+  String get showNotesAcrossTranslationsSubtitle => 'Afficher les notes et surlignages d\'un verset même s\'ils ont été enregistrés dans une autre traduction. Désactivé par défaut.';
 
   @override
   String get settingsAdvancedTitle => 'Avancé';
 
   @override
-  String get settingsAdvancedSubtitle =>
-      'Outils de développement — exporter les bases de données des traductions';
+  String get settingsAdvancedSubtitle => 'Outils de développement — exporter les bases de données des traductions';
 
   @override
-  String get advancedWarning =>
-      'Ces outils sont destinés au développement et au débogage. Les fichiers de base de données exportés contiennent le contenu analysé de la Bible — vérifiez que vous avez le droit de redistribuer une traduction avant de la partager.';
+  String get advancedWarning => 'Ces outils sont destinés au développement et au débogage. Les fichiers de base de données exportés contiennent le contenu analysé de la Bible — vérifiez que vous avez le droit de redistribuer une traduction avant de la partager.';
 
   @override
-  String get advancedCatalogUrlSaved =>
-      'URL du catalogue des traductions enregistrée.';
+  String get advancedCatalogUrlSaved => 'URL du catalogue des traductions enregistrée.';
 
   @override
-  String get advancedCatalogUrlReset =>
-      'URL du catalogue des traductions rétablie par défaut.';
+  String get advancedCatalogUrlReset => 'URL du catalogue des traductions rétablie par défaut.';
 
   @override
   String advancedCouldNotSaveCatalog(Object error) {
@@ -1403,12 +1318,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get advancedExportHeading =>
-      'Exporter les bases de données des traductions';
+  String get advancedExportHeading => 'Exporter les bases de données des traductions';
 
   @override
-  String get advancedWebExportNotice =>
-      'Les versions pour navigateur peuvent lire et mettre en cache des traductions, mais l\'export des fichiers de base de données en cache n\'est pas encore disponible sur le web.';
+  String get advancedWebExportNotice => 'Les versions pour navigateur peuvent lire et mettre en cache des traductions, mais l\'export des fichiers de base de données en cache n\'est pas encore disponible sur le web.';
 
   @override
   String advancedFailedToLoadTranslations(Object error) {
@@ -1419,19 +1332,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get advancedCatalogTitle => 'URL du catalogue des traductions';
 
   @override
-  String get advancedCatalogDescription =>
-      'Remplacez le catalogue JSON distant utilisé pour charger les traductions disponibles. Laissez vide ou touchez Réinitialiser pour revenir à la source par défaut intégrée.';
+  String get advancedCatalogDescription => 'Remplacez le catalogue JSON distant utilisé pour charger les traductions disponibles. Laissez vide ou touchez Réinitialiser pour revenir à la source par défaut intégrée.';
 
   @override
   String get advancedCatalogUrlLabel => 'URL du catalogue';
 
   @override
-  String get advancedCatalogUsingDefault =>
-      'Utilisation du point d\'accès au catalogue par défaut intégré.';
+  String get advancedCatalogUsingDefault => 'Utilisation du point d\'accès au catalogue par défaut intégré.';
 
   @override
-  String get advancedCatalogUsingCustom =>
-      'Utilisation d\'un point d\'accès au catalogue personnalisé.';
+  String get advancedCatalogUsingCustom => 'Utilisation d\'un point d\'accès au catalogue personnalisé.';
 
   @override
   String advancedCatalogDefaultLabel(Object url) {
@@ -1442,12 +1352,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get advancedResetToDefault => 'Rétablir par défaut';
 
   @override
-  String get advancedCatalogUrlInvalid =>
-      'Saisissez une URL complète, par exemple https://example.com/catalog.json';
+  String get advancedCatalogUrlInvalid => 'Saisissez une URL complète, par exemple https://example.com/catalog.json';
 
   @override
-  String get advancedCatalogUrlNeedsHttps =>
-      'Les URL de catalogue doivent utiliser https:// (http:// n\'est autorisé que pour localhost).';
+  String get advancedCatalogUrlNeedsHttps => 'Les URL de catalogue doivent utiliser https:// (http:// n\'est autorisé que pour localhost).';
 
   @override
   String advancedExportCompleted(Object name) {
@@ -1466,34 +1374,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String get syncTitle => 'Synchronisation';
 
   @override
-  String get syncUnavailableOnWeb =>
-      'La synchronisation Google n\'est pas disponible dans le navigateur';
+  String get syncUnavailableOnWeb => 'La synchronisation Google n\'est pas disponible dans le navigateur';
 
   @override
-  String get syncUnavailableOnWebHint =>
-      'Utilisez l\'application mobile ou de bureau pour synchroniser les notes.';
+  String get syncUnavailableOnWebHint => 'Utilisez l\'application mobile ou de bureau pour synchroniser les notes.';
 
   @override
-  String get syncNotConfigured =>
-      'La synchronisation Google n\'est pas configurée pour cette version';
+  String get syncNotConfigured => 'La synchronisation Google n\'est pas configurée pour cette version';
 
   @override
-  String get syncNotConfiguredHint =>
-      'Les identifiants client OAuth sont manquants — voir docs/google_sync_setup.md.';
+  String get syncNotConfiguredHint => 'Les identifiants client OAuth sont manquants — voir docs/google_sync_setup.md.';
 
   @override
   String get syncSignInTitle => 'Se connecter avec Google';
 
   @override
-  String get syncSignInSubtitle =>
-      'Sauvegardez vos notes et surlignages sur votre propre Google Drive et synchronisez-les entre vos appareils.';
+  String get syncSignInSubtitle => 'Sauvegardez vos notes et surlignages sur votre propre Google Drive et synchronisez-les entre vos appareils.';
 
   @override
   String get syncModeTitle => 'Mode de synchronisation';
 
   @override
-  String get syncModeDescription =>
-      'Le mode automatique synchronise après chaque modification de note et à la reprise de l\'application. Le mode manuel ne synchronise que lorsque vous touchez Synchroniser maintenant.';
+  String get syncModeDescription => 'Le mode automatique synchronise après chaque modification de note et à la reprise de l\'application. Le mode manuel ne synchronise que lorsque vous touchez Synchroniser maintenant.';
 
   @override
   String get syncModeAutomatic => 'Automatique';
@@ -1535,8 +1437,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noteStorageTitle => 'Stockage des notes';
 
   @override
-  String get noteStorageCalculating =>
-      'Calcul de la taille de la base de notes locale…';
+  String get noteStorageCalculating => 'Calcul de la taille de la base de notes locale…';
 
   @override
   String noteStorageCounts(int active, int deleted) {
@@ -1547,29 +1448,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get purgeDeletedNotesTitle => 'Supprimer les anciennes notes effacées';
 
   @override
-  String get purgeDeletedNotesSubtitle =>
-      'Supprime les marques de suppression de plus de 30 jours afin de garder le stockage propre sans effacer les notes actives.';
+  String get purgeDeletedNotesSubtitle => 'Supprime les marques de suppression de plus de 30 jours afin de garder le stockage propre sans effacer les notes actives.';
 
   @override
   String get resetNotesTitle => 'Réinitialiser toutes les notes enregistrées';
 
   @override
-  String get resetNotesSubtitle =>
-      'Efface toutes les notes et tous les surlignages de cet appareil.';
+  String get resetNotesSubtitle => 'Efface toutes les notes et tous les surlignages de cet appareil.';
 
   @override
   String get exportNotesTitle => 'Exporter les notes';
 
   @override
-  String get exportNotesSubtitle =>
-      'Enregistrez toutes les notes et tous les surlignages dans un fichier de sauvegarde SQLite.';
+  String get exportNotesSubtitle => 'Enregistrez toutes les notes et tous les surlignages dans un fichier de sauvegarde SQLite.';
 
   @override
   String get importNotesTitle => 'Importer des notes';
 
   @override
-  String get importNotesSubtitle =>
-      'Fusionnez les notes d\'un fichier de sauvegarde. N\'écrase jamais les modifications locales plus récentes.';
+  String get importNotesSubtitle => 'Fusionnez les notes d\'un fichier de sauvegarde. N\'écrase jamais les modifications locales plus récentes.';
 
   @override
   String get notAvailableInBrowser => 'Non disponible dans le navigateur.';
@@ -1603,8 +1500,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get notesCleanupNothing =>
-      'Aucune ancienne note effacée à nettoyer pour l\'instant.';
+  String get notesCleanupNothing => 'Aucune ancienne note effacée à nettoyer pour l\'instant.';
 
   @override
   String notesCleanupFailed(Object error) {
@@ -1615,19 +1511,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notesResetDialogTitle => 'Réinitialiser toutes les notes ?';
 
   @override
-  String get notesResetDialogSignedIn =>
-      'Cela supprime toutes les notes et tous les surlignages enregistrés de cet appareil uniquement. Les notes synchronisées avec Google Drive seront téléchargées à nouveau lors de la prochaine synchronisation — déconnectez-vous d\'abord pour garder cet appareil vide.';
+  String get notesResetDialogSignedIn => 'Cela supprime toutes les notes et tous les surlignages enregistrés de cet appareil uniquement. Les notes synchronisées avec Google Drive seront téléchargées à nouveau lors de la prochaine synchronisation — déconnectez-vous d\'abord pour garder cet appareil vide.';
 
   @override
-  String get notesResetDialogLocal =>
-      'Cela supprime définitivement toutes les notes et tous les surlignages enregistrés sur cet appareil.';
+  String get notesResetDialogLocal => 'Cela supprime définitivement toutes les notes et tous les surlignages enregistrés sur cet appareil.';
 
   @override
   String get deleteAllAction => 'Tout supprimer';
 
   @override
-  String get notesAllDeletedMessage =>
-      'Toutes les notes ont été supprimées de cet appareil.';
+  String get notesAllDeletedMessage => 'Toutes les notes ont été supprimées de cet appareil.';
 
   @override
   String notesResetFailed(Object error) {
@@ -1659,20 +1552,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get themeRed => 'Rouge';
 
   @override
-  String get bibleLoadErrorParse =>
-      'Une erreur s\'est produite lors de l\'analyse du fichier de la Bible. Essayez une autre traduction ou contactez l\'assistance.';
+  String get bibleLoadErrorParse => 'Une erreur s\'est produite lors de l\'analyse du fichier de la Bible. Essayez une autre traduction ou contactez l\'assistance.';
 
   @override
-  String get bibleLoadErrorOpenForSession =>
-      'Une erreur s\'est produite lors de l\'ouverture du fichier de la Bible pour cette session.';
+  String get bibleLoadErrorOpenForSession => 'Une erreur s\'est produite lors de l\'ouverture du fichier de la Bible pour cette session.';
 
   @override
-  String get bibleLoadErrorImport =>
-      'Une erreur s\'est produite lors de l\'importation du fichier de la Bible. Vérifiez que le fichier sélectionné est une Bible XML valide ou une base de données de traduction SQLite exportée.';
+  String get bibleLoadErrorImport => 'Une erreur s\'est produite lors de l\'importation du fichier de la Bible. Vérifiez que le fichier sélectionné est une Bible XML valide ou une base de données de traduction SQLite exportée.';
 
   @override
-  String get bibleLoadErrorLoad =>
-      'Une erreur s\'est produite lors du chargement de la Bible. Essayez une autre traduction ou contactez l\'assistance.';
+  String get bibleLoadErrorLoad => 'Une erreur s\'est produite lors du chargement de la Bible. Essayez une autre traduction ou contactez l\'assistance.';
 
   @override
   String get readerSortAlphabeticallyTooltip => 'Trier par ordre alphabétique';
@@ -1684,8 +1573,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pickChapterPrompt => 'Choisissez un chapitre.';
 
   @override
-  String get pickChapterOrVersePrompt =>
-      'Choisissez un chapitre et, si vous le souhaitez, un verset.';
+  String get pickChapterOrVersePrompt => 'Choisissez un chapitre et, si vous le souhaitez, un verset.';
 
   @override
   String savedAnnotationsTitle(int count) {
@@ -1753,8 +1641,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsBookNamesTitle => 'Noms des livres';
 
   @override
-  String get settingsBookNamesSubtitle =>
-      'Choisissez d\'où viennent les noms des livres de la Bible.';
+  String get settingsBookNamesSubtitle => 'Choisissez d\'où viennent les noms des livres de la Bible.';
 
   @override
   String get bookNamesFromTranslation => 'De la traduction';
@@ -1764,4 +1651,202 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get bookNamesBoth => 'Les deux';
+
+  @override
+  String get noteDetailsTitle => 'Détails de la note';
+
+  @override
+  String get highlightDetailsTitle => 'Détails du surlignage';
+
+  @override
+  String get openInReaderAction => 'Ouvrir dans le lecteur';
+
+  @override
+  String get newNoteTitle => 'Nouvelle note';
+
+  @override
+  String get editNoteTitle => 'Modifier la note';
+
+  @override
+  String removeVerseDescription(Object reference) {
+    return '$reference sera détaché de cette note.';
+  }
+
+  @override
+  String translationNotInstalledOpeningIn(Object translation, Object fallback) {
+    return '« $translation » n\'est pas installée. Ouverture dans $fallback.';
+  }
+
+  @override
+  String translationNotInstalledOpeningCurrent(Object translation) {
+    return '« $translation » n\'est pas installée. Ouverture dans la traduction actuelle.';
+  }
+
+  @override
+  String get couldNotOpenReferenceMessage => 'Impossible d\'ouvrir la référence.';
+
+  @override
+  String get notesEmptyMessage => 'Aucune note ni aucun surlignage enregistré pour l\'instant. Sélectionnez un verset dans le lecteur pour en créer un.';
+
+  @override
+  String get notesNoMatchMessage => 'Aucune note ne correspond à votre recherche ou à vos filtres.';
+
+  @override
+  String get clearFiltersAction => 'Effacer les filtres';
+
+  @override
+  String get deleteNoteDescription => 'Cette note et tous ses versets liés seront supprimés définitivement.';
+
+  @override
+  String get failedToDeleteNote => 'Impossible de supprimer la note.';
+
+  @override
+  String failedToLoadNotes(Object error) {
+    return 'Impossible de charger les notes : $error';
+  }
+
+  @override
+  String get notesTitle => 'Notes';
+
+  @override
+  String get searchNotesTooltip => 'Rechercher dans les notes';
+
+  @override
+  String get searchNotesHint => 'Rechercher des notes, des étiquettes ou un verset comme Jean 3:16';
+
+  @override
+  String get filterTypeLabel => 'Type';
+
+  @override
+  String get filterTranslationLabel => 'Traduction';
+
+  @override
+  String get filterTagsLabel => 'Étiquettes';
+
+  @override
+  String downloadOnlyHttps(Object scheme) {
+    return 'Les téléchargements doivent utiliser https:// (reçu « $scheme:// »).';
+  }
+
+  @override
+  String downloadTooLarge(int limit) {
+    return 'Le fichier dépasse la limite de téléchargement de $limit Mo.';
+  }
+
+  @override
+  String downloadExceededLimit(int limit) {
+    return 'Le téléchargement a dépassé la limite de $limit Mo et a été interrompu.';
+  }
+
+  @override
+  String get downloadTimedOut => 'Délai dépassé. Vérifiez votre connexion Internet et réessayez.';
+
+  @override
+  String downloadRequestFailed(Object error) {
+    return 'La requête a échoué : $error';
+  }
+
+  @override
+  String get downloadIntegrityFailed => 'Le fichier téléchargé a échoué à la vérification d\'intégrité (SHA-256 différent). Il a peut-être été corrompu ou modifié — veuillez réessayer.';
+
+  @override
+  String translationNotFoundMessage(Object id) {
+    return 'Traduction $id introuvable.';
+  }
+
+  @override
+  String get onlyImportedCanBeDeleted => 'Seules les traductions importées peuvent être supprimées.';
+
+  @override
+  String get importedMustBeDeleted => 'Les traductions importées doivent être supprimées, et non retirées comme des téléchargements.';
+
+  @override
+  String get bundledCannotBeRemoved => 'Les traductions intégrées ne peuvent pas être retirées.';
+
+  @override
+  String get importFileMissing => 'Le fichier de Bible sélectionné n\'existe pas.';
+
+  @override
+  String get importNoBooks => 'Le fichier sélectionné ne contenait aucun livre de la Bible.';
+
+  @override
+  String get importInvalidAbbreviation => 'Veuillez saisir une abréviation valide.';
+
+  @override
+  String get importSqliteNoBooks => 'La base de données SQLite sélectionnée ne contenait aucun livre de la Bible.';
+
+  @override
+  String importAbbreviationExists(Object abbreviation) {
+    return 'Une traduction avec l\'abréviation $abbreviation existe déjà.';
+  }
+
+  @override
+  String get archiveTooLarge => 'Ce fichier ZIP déclare plus de données décompressées que l\'application n\'en autorise et a été rejeté.';
+
+  @override
+  String get archiveInvalid => 'Ce fichier ZIP n\'a pas pu être ouvert. L\'archive semble invalide ou corrompue.';
+
+  @override
+  String get archiveNotText => 'Ce fichier n\'a pas pu être décodé comme du texte biblique.';
+
+  @override
+  String get archiveUsfmUnsupported => 'Ce ZIP contient des fichiers USFM, mais l\'importation USFM n\'est pas encore disponible. Utilisez plutôt un ZIP USFX ou une traduction XML.';
+
+  @override
+  String get archiveNoXml => 'Ce fichier ZIP ne contenait aucun fichier XML de Bible pris en charge.';
+
+  @override
+  String noDownloadArtifactMessage(Object name) {
+    return 'Aucun téléchargement compatible n\'est disponible pour $name.';
+  }
+
+  @override
+  String sessionReadUnavailableMessage(Object name) {
+    return 'L\'ouverture de $name pour cette session n\'est pas encore disponible. Téléchargez-la d\'abord.';
+  }
+
+  @override
+  String remoteNoBooksMessage(Object name) {
+    return 'La traduction $name ne contenait aucun livre de la Bible.';
+  }
+
+  @override
+  String downloadedSqliteNoBooksMessage(Object id) {
+    return 'La traduction téléchargée $id ne contenait aucun livre de la Bible.';
+  }
+
+  @override
+  String get menuPrayerList => 'Liste de prières';
+
+  @override
+  String get menuVersesOfTheDay => 'Versets du jour';
+
+  @override
+  String get menuHelp => 'Aide';
+
+  @override
+  String get menuDonate => 'Faire un don';
+
+  @override
+  String get menuGitHubRepository => 'Dépôt GitHub';
+
+  @override
+  String get comingSoonFeatureFallback => 'Fonctionnalité';
+
+  @override
+  String comingSoonTitle(Object title) {
+    return '$title n\'est pas encore disponible.';
+  }
+
+  @override
+  String get comingSoonBody => 'Cette entrée de menu est désormais redirigée volontairement au lieu de pointer vers un écran inexistant.';
+
+  @override
+  String get openSettingsAction => 'Ouvrir les paramètres';
+
+  @override
+  String get otherPageTitle => 'Autre page';
+
+  @override
+  String get otherPageBody => 'Cette page ne fait pas partie des onglets du bas';
 }

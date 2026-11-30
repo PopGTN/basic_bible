@@ -951,5 +951,141 @@
   "settingsBookNamesSubtitle": "Choose where the names of the Bible books come from.",
   "bookNamesFromTranslation": "From the translation",
   "bookNamesAppLanguage": "App language",
-  "bookNamesBoth": "Both"
+  "bookNamesBoth": "Both",
+  "noteDetailsTitle": "Note Details",
+  "highlightDetailsTitle": "Highlight Details",
+  "openInReaderAction": "Open in Reader",
+  "newNoteTitle": "New Note",
+  "editNoteTitle": "Edit Note",
+  "removeVerseDescription": "{reference} will be unlinked from this note.",
+  "@removeVerseDescription": {
+    "placeholders": {
+      "reference": {}
+    }
+  },
+  "translationNotInstalledOpeningIn": "\"{translation}\" is not installed. Opening in {fallback}.",
+  "@translationNotInstalledOpeningIn": {
+    "placeholders": {
+      "translation": {},
+      "fallback": {}
+    }
+  },
+  "translationNotInstalledOpeningCurrent": "\"{translation}\" is not installed. Opening in the current translation.",
+  "@translationNotInstalledOpeningCurrent": {
+    "placeholders": {
+      "translation": {}
+    }
+  },
+  "couldNotOpenReferenceMessage": "Failed to open reference.",
+  "notesEmptyMessage": "No saved notes or highlights yet. Select a verse in the reader to create one.",
+  "notesNoMatchMessage": "No notes match your search or filters.",
+  "clearFiltersAction": "Clear filters",
+  "deleteNoteDescription": "This note and all its linked verses will be permanently removed.",
+  "failedToDeleteNote": "Failed to delete note.",
+  "failedToLoadNotes": "Failed to load notes: {error}",
+  "@failedToLoadNotes": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "notesTitle": "Notes",
+  "searchNotesTooltip": "Search notes",
+  "searchNotesHint": "Search notes, tags, or a verse like John 3:16",
+  "filterTypeLabel": "Type",
+  "filterTranslationLabel": "Translation",
+  "filterTagsLabel": "Tags",
+  "downloadOnlyHttps": "Downloads must use https:// (got \"{scheme}://\").",
+  "@downloadOnlyHttps": {
+    "placeholders": {
+      "scheme": {}
+    }
+  },
+  "downloadTooLarge": "The file is larger than the {limit} MB download limit.",
+  "@downloadTooLarge": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadExceededLimit": "The download exceeded the {limit} MB limit and was aborted.",
+  "@downloadExceededLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadTimedOut": "Timed out. Please check your internet connection and try again.",
+  "downloadRequestFailed": "The request failed: {error}",
+  "@downloadRequestFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "downloadIntegrityFailed": "The downloaded file failed its integrity check (SHA-256 mismatch). It may have been corrupted or tampered with — please try again.",
+  "translationNotFoundMessage": "Translation {id} not found.",
+  "@translationNotFoundMessage": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "onlyImportedCanBeDeleted": "Only imported translations can be deleted.",
+  "importedMustBeDeleted": "Imported translations must be deleted, not removed as downloads.",
+  "bundledCannotBeRemoved": "Bundled translations cannot be removed.",
+  "importFileMissing": "Selected Bible file does not exist.",
+  "importNoBooks": "The selected file did not contain any Bible books.",
+  "importInvalidAbbreviation": "Please enter a valid abbreviation.",
+  "importSqliteNoBooks": "The selected SQLite database did not contain any Bible books.",
+  "importAbbreviationExists": "A translation with the abbreviation {abbreviation} already exists.",
+  "@importAbbreviationExists": {
+    "placeholders": {
+      "abbreviation": {}
+    }
+  },
+  "archiveTooLarge": "This ZIP file declares more uncompressed data than the app allows and was rejected.",
+  "archiveInvalid": "This ZIP file could not be opened. The archive appears to be invalid or corrupted.",
+  "archiveNotText": "This file could not be decoded as Bible text.",
+  "archiveUsfmUnsupported": "This ZIP contains USFM files, but USFM import is not connected yet. Please use a USFX ZIP or XML translation instead.",
+  "archiveNoXml": "This ZIP file did not contain a supported Bible XML file.",
+  "noDownloadArtifactMessage": "No supported download is available for {name}.",
+  "@noDownloadArtifactMessage": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "sessionReadUnavailableMessage": "Opening {name} for this session is not available yet. Download it first instead.",
+  "@sessionReadUnavailableMessage": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "remoteNoBooksMessage": "The translation {name} did not contain any Bible books.",
+  "@remoteNoBooksMessage": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "downloadedSqliteNoBooksMessage": "The downloaded translation {id} did not contain any Bible books.",
+  "@downloadedSqliteNoBooksMessage": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "menuPrayerList": "Prayer List",
+  "menuVersesOfTheDay": "Verses of the Day",
+  "menuHelp": "Help",
+  "menuDonate": "Donate",
+  "menuGitHubRepository": "GitHub Repository",
+  "comingSoonFeatureFallback": "Feature",
+  "comingSoonTitle": "{title} is not built yet.",
+  "@comingSoonTitle": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "comingSoonBody": "This menu entry is now routed intentionally instead of pointing to a missing screen.",
+  "openSettingsAction": "Open Settings",
+  "otherPageTitle": "Other Page",
+  "otherPageBody": "This page is not part of the bottom tabs"
 }
