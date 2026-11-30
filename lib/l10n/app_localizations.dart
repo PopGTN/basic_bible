@@ -3367,6 +3367,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not connect. Please check your internet connection and try again.'**
   String get downloadConnectionFailed;
+
+  /// No description provided for @syncReconnectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Sync now to reconnect Google Drive.'**
+  String get syncReconnectHint;
 }
 
 class _AppLocalizationsDelegate

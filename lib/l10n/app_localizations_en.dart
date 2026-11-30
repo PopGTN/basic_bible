@@ -1966,4 +1966,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get downloadConnectionFailed =>
       'Could not connect. Please check your internet connection and try again.';
+
+  @override
+  String get syncReconnectHint => 'Tap Sync now to reconnect Google Drive.';
 }

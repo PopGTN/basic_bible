@@ -132,7 +132,7 @@ class DesktopGoogleAuthService implements GoogleAuthService {
   }
 
   @override
-  Future<String> getAccessToken() async {
+  Future<String> getAccessToken({bool interactive = false}) async {
     final cached = await _storage.read(key: _keyAccessToken);
     final expiryRaw = await _storage.read(key: _keyAccessExpiry);
     final expiry = expiryRaw == null ? null : DateTime.tryParse(expiryRaw);

@@ -1986,4 +1986,8 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get downloadConnectionFailed =>
       'No se pudo conectar. Comprueba tu conexión a Internet e inténtalo de nuevo.';
+
+  @override
+  String get syncReconnectHint =>
+      'Toca Sincronizar ahora para volver a conectar Google Drive.';
 }

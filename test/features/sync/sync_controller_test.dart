@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeAuth implements GoogleAuthService {
   int restoreCalls = 0;
+  int interactiveTokenCalls = 0;
 
   @override
   bool get isSupported => true;
@@ -21,7 +22,11 @@ class _FakeAuth implements GoogleAuthService {
   Future<GoogleAccount> signIn() async =>
       const GoogleAccount(email: 'test@example.com');
   @override
-  Future<String> getAccessToken() async => 'token';
+  Future<String> getAccessToken({bool interactive = false}) async {
+    if (interactive) interactiveTokenCalls++;
+    return 'token';
+  }
+
   @override
   Future<void> signOut() async {}
 }
@@ -29,10 +34,12 @@ class _FakeAuth implements GoogleAuthService {
 class _FakeRepository implements NotesSyncRepository {
   int syncCalls = 0;
   bool fail = false;
+  bool needsReconnect = false;
 
   @override
   Future<SyncSummary> syncOnce() async {
     syncCalls++;
+    if (needsReconnect) throw const GoogleReconnectRequiredException();
     if (fail) throw Exception('network down');
     return const SyncSummary(applied: 0, pushed: 0);
   }
@@ -119,5 +126,38 @@ void main() {
     await controller.requestAutoSync();
     expect(repository.syncCalls, 3);
     expect(controller.state.phase, SyncPhase.idle);
+  });
+
+  group('lapsed Drive access (web)', () {
+    test('keeps the account and pauses auto sync without an error', () async {
+      repository.needsReconnect = true;
+      final controller = await controllerWith({'googleSyncSignedIn': true});
+      expect(controller.state.isSignedIn, isTrue);
+      expect(controller.state.needsReconnect, isTrue);
+      expect(controller.state.phase, SyncPhase.idle);
+      expect(controller.state.errorMessage, isNull);
+
+      final calls = repository.syncCalls;
+      await controller.requestAutoSync();
+      expect(repository.syncCalls, calls, reason: 'auto sync waits for a tap');
+    });
+
+    test('"Sync now" reconnects interactively and clears the hint', () async {
+      repository.needsReconnect = true;
+      final controller = await controllerWith({'googleSyncSignedIn': true});
+      repository.needsReconnect = false;
+
+      await controller.triggerSync(interactive: true);
+      expect(auth.interactiveTokenCalls, 1);
+      expect(controller.state.needsReconnect, isFalse);
+      expect(controller.state.lastSyncedAt, now);
+    });
+
+    test('automatic syncs never ask for interaction', () async {
+      final controller = await controllerWith({'googleSyncSignedIn': true});
+      await controller.triggerSync();
+      expect(auth.interactiveTokenCalls, 0);
+      expect(controller.state.isSignedIn, isTrue);
+    });
   });
 }

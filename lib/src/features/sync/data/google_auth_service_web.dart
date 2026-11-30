@@ -1,95 +1,112 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'google_auth_service.dart' as api;
 import 'google_oauth_config.dart';
 
-/// Web auth uses the browser OAuth client. The browser client is different from
-/// the Android `serverClientId`, so this is a separate platform branch.
+/// Web auth through Google Identity Services' token flow.
+///
+/// Browsers get no refresh token. Drive access lasts about an hour, the
+/// plugin keeps it in memory only (so it is gone after a page reload), and
+/// renewing it opens Google's popup, which browsers allow only from a click.
+/// So:
+/// - [signIn] and a "Sync now" tap ([getAccessToken] with `interactive`) may
+///   show the popup; automatic syncs never do.
+/// - When access has lapsed, [getAccessToken] throws
+///   [api.GoogleReconnectRequiredException] and the account stays signed in.
+///
+/// No identity button is needed: granting the Drive scope signs the user in,
+/// and the account email comes from Drive's `about` endpoint, which the same
+/// scope can read.
 class WebGoogleAuthService implements api.GoogleAuthService {
-  static const _scopes = [driveAppDataScope];
-
-  bool _initialized = false;
-  GoogleSignInAccount? _account;
-
-  Future<void> _ensureInitialized() async {
-    if (_initialized) return;
-    await GoogleSignIn.instance.initialize(
-      clientId: googleWebClientId.isNotEmpty ? googleWebClientId : null,
-    );
-    _initialized = true;
+  WebGoogleAuthService({http.Client? client})
+    : _client = client ?? http.Client() {
+    // Load Google's script now, so a sign-in tap opens the popup at once:
+    // browsers drop the click's permission to open popups after a few seconds.
+    if (isConfigured) unawaited(_ensureInitialized());
   }
 
-  // google_sign_in v7 can't run authenticate() on web (it needs the
-  // rendered GIS button instead), so report unsupported until that UI exists.
+  static const _scopes = [driveAppDataScope];
+
+  /// The signed-in account's email, so a page reload still shows it.
+  static const _emailKey = 'googleSyncWebEmail';
+
+  final http.Client _client;
+  Future<void>? _initialization;
+
+  Future<void> _ensureInitialized() => _initialization ??= GoogleSignIn.instance
+      .initialize(clientId: googleWebClientId);
+
+  GoogleSignInAuthorizationClient get _authorization =>
+      GoogleSignIn.instance.authorizationClient;
+
   @override
-  bool get isSupported =>
-      googleWebClientId.isNotEmpty &&
-      GoogleSignIn.instance.supportsAuthenticate();
+  bool get isSupported => true;
 
   @override
   bool get isConfigured => googleWebClientId.isNotEmpty;
 
   @override
   Future<api.GoogleAccount?> restoreExistingSignIn() async {
-    await _ensureInitialized();
-    final attempt = GoogleSignIn.instance.attemptLightweightAuthentication();
-    final account = attempt == null ? null : await attempt;
-    if (account == null) {
-      return null;
-    }
-    _account = account;
-    return api.GoogleAccount(email: account.email);
+    final email = (await SharedPreferences.getInstance()).getString(_emailKey);
+    return email == null ? null : api.GoogleAccount(email: email);
   }
 
   @override
   Future<api.GoogleAccount> signIn() async {
     await _ensureInitialized();
-    final account = await GoogleSignIn.instance.authenticate(
-      scopeHint: _scopes,
-    );
-    _account = account;
-    await account.authorizationClient.authorizationForScopes(_scopes) ??
-        await account.authorizationClient.authorizeScopes(_scopes);
-    return api.GoogleAccount(email: account.email);
+    final authorization = await _authorization.authorizeScopes(_scopes);
+    final email = await _fetchEmail(authorization.accessToken);
+    await (await SharedPreferences.getInstance()).setString(_emailKey, email);
+    return api.GoogleAccount(email: email);
   }
 
   @override
-  Future<String> getAccessToken() async {
+  Future<String> getAccessToken({bool interactive = false}) async {
     await _ensureInitialized();
-    final account =
-        _account ??
-        await (GoogleSignIn.instance.attemptLightweightAuthentication() ??
-            Future<GoogleSignInAccount?>.value());
-    if (account == null) {
-      throw const api.GoogleSignInRequiredException();
-    }
-    _account = account;
-    // Never fall back to interactive authorizeScopes() here: this runs from
-    // automatic background syncs, which must not pop a consent dialog the
-    // user didn't ask for. Interactive consent happens only in signIn().
     try {
-      final authorization = await account.authorizationClient
-          .authorizationForScopes(_scopes);
+      final authorization =
+          await _authorization.authorizationForScopes(_scopes) ??
+          (interactive ? await _authorization.authorizeScopes(_scopes) : null);
       if (authorization == null) {
-        throw const api.GoogleSignInRequiredException(
-          'Google Drive access needs to be approved again. Please sign in.',
-        );
+        throw const api.GoogleReconnectRequiredException();
       }
       return authorization.accessToken;
-    } on GoogleSignInException catch (e) {
-      throw api.GoogleSignInRequiredException(
-        'Google authorization failed: ${e.description ?? e.code.name}',
-      );
+    } on GoogleSignInException {
+      // Popup closed or blocked: still signed in, just not reconnected.
+      throw const api.GoogleReconnectRequiredException();
     }
   }
 
   @override
   Future<void> signOut() async {
+    await (await SharedPreferences.getInstance()).remove(_emailKey);
     await _ensureInitialized();
-    _account = null;
     await GoogleSignIn.instance.signOut();
+  }
+
+  Future<String> _fetchEmail(String accessToken) async {
+    final response = await _client.get(
+      Uri.https('www.googleapis.com', '/drive/v3/about', {
+        'fields': 'user(emailAddress)',
+      }),
+      headers: {'Authorization': 'Bearer $accessToken'},
+    );
+    if (response.statusCode != 200) {
+      throw Exception(
+        'Could not read the Google account (HTTP ${response.statusCode}).',
+      );
+    }
+    final json = jsonDecode(response.body) as Map<String, dynamic>;
+    final email = (json['user'] as Map<String, dynamic>?)?['emailAddress'];
+    if (email is! String || email.isEmpty) {
+      throw Exception('Could not read the Google account.');
+    }
+    return email;
   }
 }
 

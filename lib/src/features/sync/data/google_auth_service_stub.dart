@@ -22,7 +22,7 @@ class _UnsupportedGoogleAuthService implements GoogleAuthService {
   }
 
   @override
-  Future<String> getAccessToken() {
+  Future<String> getAccessToken({bool interactive = false}) {
     throw UnsupportedError(
       'Google sync is not supported on this platform yet.',
     );

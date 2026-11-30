@@ -21,11 +21,22 @@ class GoogleSignInRequiredException implements Exception {
   String toString() => message;
 }
 
+/// Thrown when the account is still signed in but Drive access has lapsed
+/// and can only be renewed from a user's tap. Happens on the web, where
+/// access lasts about an hour and is lost on page reload, and renewing it
+/// opens a popup. Retry with `getAccessToken(interactive: true)`.
+class GoogleReconnectRequiredException implements Exception {
+  const GoogleReconnectRequiredException();
+
+  @override
+  String toString() => 'Google Drive needs to be reconnected.';
+}
+
 /// Platform-agnostic Google auth boundary for Drive notes sync.
 ///
 /// Android/iOS use the google_sign_in plugin; Linux/Windows/macOS use a
 /// hand-rolled OAuth loopback flow (google_sign_in has no Linux/Windows
-/// support); web reports unsupported until a GIS button flow exists.
+/// support); web uses Google Identity Services' token popup.
 abstract class GoogleAuthService {
   /// Whether Google sync can work on this platform at all.
   bool get isSupported;
@@ -41,8 +52,12 @@ abstract class GoogleAuthService {
 
   /// A currently valid bearer token for the Drive appdata scope, refreshing
   /// behind the scenes when needed. Throws [GoogleSignInRequiredException]
-  /// when interaction is unavoidable.
-  Future<String> getAccessToken();
+  /// when the user must sign in again, or [GoogleReconnectRequiredException]
+  /// when only a tap is needed.
+  ///
+  /// [interactive] may show Google's consent popup, so pass it only from a
+  /// user's tap. Platforms that refresh silently ignore it.
+  Future<String> getAccessToken({bool interactive = false});
 
   Future<void> signOut();
 }

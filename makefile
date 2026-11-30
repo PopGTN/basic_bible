@@ -12,6 +12,17 @@ else
 BASE_HREF := /
 endif
 
+# Browser OAuth client id for Google sync, read from the gitignored
+# dart_defines.json. A web client id is public by design, so it may ship;
+# nothing else from that file is passed to a web build (and
+# tool/check_web_build.dart fails the deploy if any other value turns up).
+GOOGLE_WEB_CLIENT_ID ?= $(shell sed -n 's/.*"GOOGLE_WEB_CLIENT_ID" *: *"\([^"]*\)".*/\1/p' dart_defines.json 2>/dev/null)
+WEB_DEFINES := --dart-define=GOOGLE_WEB_CLIENT_ID=$(GOOGLE_WEB_CLIENT_ID)
+
+# Port for `make run-web`. Must match an Authorized JavaScript origin of the
+# web OAuth client (http://localhost:<port>) for Google sign-in to work.
+WEB_PORT ?= 5000
+
 # Hymnals to bundle. Override to hold one back, e.g. while publishing
 # permission is pending:  make deploy HYMNALS=bhb
 # A book left out here must also be commented out of kBundledHymnals in
@@ -43,7 +54,7 @@ deploy:
 	(echo "Missing web/sqlite3.wasm or web/sqflite_sw.js. Run: dart run sqflite_common_ffi_web:setup"; exit 1)
 
 	@echo "Building for GitHub Pages with base href $(BASE_HREF)..."
-	flutter build web --base-href $(BASE_HREF) --release
+	flutter build web --base-href $(BASE_HREF) --release $(WEB_DEFINES)
 
 	@echo "Preparing GitHub Pages artifacts..."
 	touch build/web/.nojekyll
@@ -52,6 +63,9 @@ deploy:
 		echo "$(CUSTOM_DOMAIN)" > build/web/CNAME; \
 		echo "Configured custom domain: $(CUSTOM_DOMAIN)"; \
 	fi
+
+	@echo "Checking the build for credentials and held-back hymnals..."
+	dart run tool/check_web_build.dart build/web $(HYMNALS)
 
 	@echo "Deploying build/web to $(GITHUB_REPO)..."
 	cd build/web && \
@@ -65,4 +79,8 @@ deploy:
 	@echo "Finished deploy: $(GITHUB_REPO)"
 	@echo "Flutter web URL: https://$(GITHUB_USER).github.io/$(OUTPUT)/"
 
-.PHONY: deploy hymnals
+# Runs the web app locally with Google sync configured.
+run-web:
+	flutter run -d chrome --web-port $(WEB_PORT) $(WEB_DEFINES)
+
+.PHONY: deploy hymnals run-web

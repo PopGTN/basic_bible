@@ -58,6 +58,12 @@ Create one **OAuth client ID** per platform you ship:
 - Add the **reversed client ID** as a URL scheme in `ios/Runner/Info.plist`
   (`CFBundleURLTypes`), per the google_sign_in package README.
 
+### Web (the browser app)
+- Uses the same **Web application** client as Android.
+- Under **Authorized JavaScript origins** add every address the app is
+  served from: `https://bible.joshuamc.ca` and, for local testing,
+  `http://localhost:5000` (the port `make run-web` uses).
+
 ## 4. Run / build with the credentials
 
 Client IDs are injected at build time from a **gitignored** file (see
@@ -76,6 +82,17 @@ flutter build apk      --dart-define-from-file=dart_defines.json
 - Desktop needs `GOOGLE_DESKTOP_CLIENT_ID` and `GOOGLE_DESKTOP_CLIENT_SECRET`.
 - Android needs `GOOGLE_WEB_CLIENT_ID` (used as the server client id).
 - iOS needs `GOOGLE_IOS_CLIENT_ID`.
+- Web needs `GOOGLE_WEB_CLIENT_ID` only. **Never** build the web app with
+  `--dart-define-from-file`: that would put the desktop client secret in the
+  public JavaScript. `make run-web` and `make deploy` pass just the web client
+  id (public by design), and `make deploy` runs `tool/check_web_build.dart`,
+  which stops the deploy if any other value from `dart_defines.json` is in
+  the build.
+
+On the web, Google gives no refresh token: Drive access lasts about an hour
+and is lost on page reload, and renewing it opens a popup, which browsers
+allow only from a click. The account stays signed in; Settings → Sync shows
+"Tap Sync now to reconnect" and automatic syncs wait until then.
 
 The VS Code launch configurations already pass this flag.
 

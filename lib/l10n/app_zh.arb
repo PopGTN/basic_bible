@@ -563,5 +563,6 @@
   "otherPageTitle": "其他页面",
   "otherPageBody": "此页面不属于底部标签页",
   "downloadHttpError": "服务器返回了错误（HTTP {code}）。",
-  "downloadConnectionFailed": "无法连接。请检查您的网络连接后重试。"
+  "downloadConnectionFailed": "无法连接。请检查您的网络连接后重试。",
+  "syncReconnectHint": "点按“立即同步”以重新连接 Google 云端硬盘。"
 }

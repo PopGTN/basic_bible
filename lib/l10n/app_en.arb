@@ -1096,5 +1096,6 @@
       }
     }
   },
-  "downloadConnectionFailed": "Could not connect. Please check your internet connection and try again."
+  "downloadConnectionFailed": "Could not connect. Please check your internet connection and try again.",
+  "syncReconnectHint": "Tap Sync now to reconnect Google Drive."
 }

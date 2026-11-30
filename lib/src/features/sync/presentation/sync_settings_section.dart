@@ -99,6 +99,8 @@ class SyncSettingsSection extends ConsumerWidget {
           subtitle: Text(
             sync.isSyncing
                 ? l10n.syncSyncing
+                : sync.needsReconnect
+                ? l10n.syncReconnectHint
                 : sync.lastSyncedAt == null
                 ? l10n.syncNotSyncedYet
                 : l10n.syncLastSynced(
@@ -117,7 +119,9 @@ class SyncSettingsSection extends ConsumerWidget {
           spacing: 10,
           children: [
             FilledButton.tonal(
-              onPressed: sync.isSyncing ? null : controller.triggerSync,
+              onPressed: sync.isSyncing
+                  ? null
+                  : () => controller.triggerSync(interactive: true),
               child: Text(l10n.syncNowAction),
             ),
             TextButton(

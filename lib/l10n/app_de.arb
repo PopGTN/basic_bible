@@ -563,5 +563,6 @@
   "otherPageTitle": "Andere Seite",
   "otherPageBody": "Diese Seite gehört nicht zu den unteren Tabs",
   "downloadHttpError": "Der Server hat mit einem Fehler geantwortet (HTTP {code}).",
-  "downloadConnectionFailed": "Keine Verbindung möglich. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut."
+  "downloadConnectionFailed": "Keine Verbindung möglich. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
+  "syncReconnectHint": "Tippen Sie auf „Jetzt synchronisieren“, um Google Drive erneut zu verbinden."
 }

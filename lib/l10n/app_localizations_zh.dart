@@ -1879,4 +1879,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get downloadConnectionFailed => '无法连接。请检查您的网络连接后重试。';
+
+  @override
+  String get syncReconnectHint => '点按“立即同步”以重新连接 Google 云端硬盘。';
 }

@@ -24,7 +24,8 @@ class _FakeAuth implements GoogleAuthService {
   Future<GoogleAccount> signIn() async =>
       const GoogleAccount(email: 'test@example.com');
   @override
-  Future<String> getAccessToken() async => 'fake-token';
+  Future<String> getAccessToken({bool interactive = false}) async =>
+      'fake-token';
   @override
   Future<void> signOut() async {}
 }

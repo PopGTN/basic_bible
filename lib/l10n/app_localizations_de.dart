@@ -1990,4 +1990,8 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get downloadConnectionFailed =>
       'Keine Verbindung möglich. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.';
+
+  @override
+  String get syncReconnectHint =>
+      'Tippen Sie auf „Jetzt synchronisieren“, um Google Drive erneut zu verbinden.';
 }
