@@ -121,38 +121,38 @@ class _ReferencePickerScreenState extends ConsumerState<ReferencePickerScreen> {
   }
 
   void _filterBooks(String query) {
+    final needle = query.toLowerCase();
+    final language = ref.read(currentTranslationInfoProvider)?.language;
+    bool matches(String? text) =>
+        text != null && text.toLowerCase().contains(needle);
     setState(() {
-      if (query.isEmpty) {
-        filteredBooks = widget.books;
-      } else {
-        filteredBooks = widget.books
-            .where(
-              (book) =>
-                  preferredBookName(
-                    book,
-                  ).toLowerCase().contains(query.toLowerCase()) ||
-                  (secondaryBookName(
-                        book,
-                      )?.toLowerCase().contains(query.toLowerCase()) ??
-                      false) ||
-                  book.shortName.toLowerCase().contains(query.toLowerCase()) ||
-                  book.id.toLowerCase().contains(query.toLowerCase()),
-            )
-            .toList();
-      }
+      filteredBooks = needle.isEmpty
+          ? widget.books
+          : widget.books
+                .where(
+                  (book) =>
+                      matches(shortBookName(book)) ||
+                      matches(
+                        secondaryBookName(book, translationLanguage: language),
+                      ) ||
+                      matches(book.shortName) ||
+                      matches(book.id),
+                )
+                .toList();
     });
   }
 
   List<BibleBook> get _visibleBooks {
     final books = filteredBooks
-        .where((book) => preferredBookName(book).trim().isNotEmpty)
+        .where((book) => shortBookName(book).trim().isNotEmpty)
         .toList();
     if (_alphabeticalOrder) {
-      books.sort(
-        (a, b) => preferredBookName(
-          a,
-        ).toLowerCase().compareTo(preferredBookName(b).toLowerCase()),
-      );
+      // Lower-case each name once, not on every comparison. (No map keyed by
+      // BibleBook: its Equatable hash walks every chapter.)
+      final keyed = [
+        for (final book in books) (shortBookName(book).toLowerCase(), book),
+      ]..sort((a, b) => a.$1.compareTo(b.$1));
+      return [for (final entry in keyed) entry.$2];
     }
     return books;
   }
@@ -248,7 +248,7 @@ class _ReferencePickerScreenState extends ConsumerState<ReferencePickerScreen> {
   String _referenceLabel(BibleReference reference) {
     final book = resolveBookFromReference(widget.books, reference.bookId);
     final bookName = book != null
-        ? preferredBookName(book)
+        ? shortBookName(book)
         : humanizeBookId(reference.bookId);
     final verseSuffix = reference.verse != null ? ':${reference.verse}' : '';
     return '$bookName ${reference.chapter}$verseSuffix';
@@ -356,7 +356,7 @@ class _ReferencePickerScreenState extends ConsumerState<ReferencePickerScreen> {
                     _searchController.clear();
                     _filterBooks('');
                   },
-                  selectedBookName: preferredBookName(expandedBook),
+                  selectedBookName: shortBookName(expandedBook),
                   selectedChapter: selectedChapter,
                 ),
               ),
@@ -781,7 +781,7 @@ class _ReferenceSelectionPanel extends StatelessWidget {
       children: [
         if (!compact) ...[
           Text(
-            preferredBookName(book),
+            shortBookName(book),
             style: theme.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.w700,
             ),
@@ -828,7 +828,7 @@ class _ReferenceSelectionPanel extends StatelessWidget {
             icon: const Icon(Icons.arrow_forward, size: 18),
             label: Text(
               AppLocalizations.of(context)!.goToReference(
-                chapterReferenceLabel(preferredBookName(book), selectedChapter),
+                chapterReferenceLabel(shortBookName(book), selectedChapter),
               ),
             ),
           ),

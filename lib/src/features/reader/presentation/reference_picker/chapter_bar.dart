@@ -32,7 +32,7 @@ class ChapterBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
-    final referenceBookName = displayBookNameForReference(
+    final referenceBookName = shortBookNameForReference(
       books,
       reference.bookId,
     );

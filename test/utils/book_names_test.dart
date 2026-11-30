@@ -133,4 +133,48 @@ void main() {
     );
     expect(preferredBookName(book), 'Genesis');
   });
+
+  // KJV (sqlite): short name stored as the id, real names only in TOC labels.
+  final kjvJob = _book(
+    'JOB',
+    'Job',
+    toc: const [
+      BibleTocLabel(text: 'The Book of Job', level: 1),
+      BibleTocLabel(text: 'Job', level: 2),
+      BibleTocLabel(text: 'Job', level: 3),
+    ],
+  );
+  final kjvSong = _book(
+    'SNG',
+    'Song of Solomon',
+    toc: const [
+      BibleTocLabel(text: 'The Song of Solomon', level: 1),
+      BibleTocLabel(text: 'Song of Solomon', level: 2),
+      BibleTocLabel(text: 'Sng', level: 3),
+    ],
+  );
+
+  test('a real name that matches the book id is not a placeholder', () {
+    expect(preferredBookName(kjvJob), 'Job');
+    expect(preferredBookName(kjvSong), 'Song of Solomon');
+  });
+
+  test('no bracketed name when the translation is in the app language', () {
+    const style = BookNameStyle(mode: BookNameMode.both, languageCode: 'en');
+    for (final lang in ['en', 'en-US', 'eng']) {
+      expect(
+        secondaryBookName(kjvSong, style: style, translationLanguage: lang),
+        isNull,
+      );
+    }
+    expect(
+      secondaryBookName(kjvJob, style: style, translationLanguage: 'en'),
+      isNull,
+    );
+    const fr = BookNameStyle(mode: BookNameMode.both, languageCode: 'fr');
+    expect(
+      secondaryBookName(kjvSong, style: fr, translationLanguage: 'en'),
+      isNotNull,
+    );
+  });
 }

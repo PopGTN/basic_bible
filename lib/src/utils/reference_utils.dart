@@ -1,4 +1,5 @@
 import 'package:basic_bible/src/models/bible_models.dart';
+import 'package:basic_bible/src/utils/book_name_shortener.dart';
 import 'package:basic_bible/src/utils/book_names.dart';
 
 /// Parse a reference string like "John 3:16" into a [BibleReference].
@@ -313,26 +314,94 @@ String preferredBookName(BibleBook book, {BookNameStyle? style}) {
   return own;
 }
 
-/// The app-language name to show underneath [preferredBookName] when the
-/// setting is [BookNameMode.both], or null when there is nothing to add.
-String? secondaryBookName(BibleBook book, {BookNameStyle? style}) {
+/// [shortenBookName] of [fileBookName], worked out once per book: the
+/// reference screen formats every row on each rebuild and while scrolling.
+final _shortFileBookNames = Expando<String>('shortFileBookName');
+
+/// Just the book's name, for the reference bar and reference screen:
+/// "Solomon", not "The Song of Solomon". Spelled as in the translation's
+/// file, or the app language's standard name in [BookNameMode.appLanguage].
+String shortBookName(BibleBook book, {BookNameStyle? style}) {
   style ??= BookNameStyle.current;
-  if (style.mode != BookNameMode.both) return null;
+  if (style.mode == BookNameMode.appLanguage) {
+    final canonical = canonicalBookName(book.id, style.languageCode);
+    if (canonical != null) return canonical;
+  }
+  return _shortFileBookNames[book] ??= shortenBookName(fileBookName(book));
+}
+
+/// [shortBookName] for a reference's book id, like
+/// [displayBookNameForReference].
+String shortBookNameForReference(List<BibleBook> books, String bookId) {
+  final book = resolveBookFromReference(books, bookId);
+  return book != null
+      ? shortBookName(book)
+      : displayBookNameForReference(books, bookId);
+}
+
+/// The app-language name shown in brackets under the translation's name on
+/// the reference screen, or null when there is nothing to add.
+///
+/// With [translationLanguage] known, it is shown whenever the translation is
+/// in another language than the app (unless the setting already shows
+/// app-language names), and never when they match: KJV "Song of Solomon"
+/// gets no "(Song of Songs)" in an English app. Without it, only the
+/// [BookNameMode.both] setting adds it.
+String? secondaryBookName(
+  BibleBook book, {
+  BookNameStyle? style,
+  String? translationLanguage,
+}) {
+  style ??= BookNameStyle.current;
+  if (style.mode == BookNameMode.appLanguage) return null;
+  if (translationLanguage == null) {
+    if (style.mode != BookNameMode.both) return null;
+  } else if (_baseLanguage(translationLanguage) ==
+      _baseLanguage(style.languageCode)) {
+    return null;
+  }
   final other = canonicalBookName(book.id, style.languageCode);
   if (other == null) return null;
-  final own = fileBookName(book);
-  return other.toLowerCase() == own.toLowerCase() ? null : other;
+  final own = shortBookName(book, style: style).toLowerCase();
+  final otherLower = other.toLowerCase();
+  return otherLower == own || otherLower == fileBookName(book).toLowerCase()
+      ? null
+      : other;
+}
+
+final _languageSeparator = RegExp('[-_]');
+
+/// "en" for "en", "en-US", "en_GB", "eng"; used to compare language codes.
+String _baseLanguage(String code) {
+  final base = code.trim().toLowerCase().split(_languageSeparator).first;
+  const iso3 = {
+    'eng': 'en',
+    'spa': 'es',
+    'fra': 'fr',
+    'fre': 'fr',
+    'deu': 'de',
+    'ger': 'de',
+    'zho': 'zh',
+    'chi': 'zh',
+  };
+  return iso3[base] ?? base;
 }
 
 bool _isPlaceholderBookName(String rawName, String bookId) {
-  final normalizedName = rawName.trim().toUpperCase();
+  final name = rawName.trim();
+  final normalizedName = name.toUpperCase();
   if (normalizedName.isEmpty) return true;
 
   // Some parser/source combinations still fall back to generic placeholders
   // like "Unknown". When richer labels such as TOC entries exist, prefer
   // those over carrying the placeholder into the reader UI.
-  return normalizedName == 'UNKNOWN' ||
-      normalizedName == bookId.trim().toUpperCase();
+  if (normalizedName == 'UNKNOWN') return true;
+  // A name that is just the book id ("JOB", "SNG") is a placeholder, unless
+  // the book's real name happens to match its id: KJV's "Job" for JOB.
+  // Without this, "Job" was skipped and the long title "The Book of Job"
+  // shown instead.
+  return normalizedName == bookId.trim().toUpperCase() &&
+      name != _canonicalBookNameOrNull(bookId);
 }
 
 String displayBookNameForReference(
