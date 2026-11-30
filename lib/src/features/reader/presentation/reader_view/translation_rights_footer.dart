@@ -1,6 +1,7 @@
 import 'package:basic_bible/l10n/app_localizations.dart';
 import 'package:basic_bible/src/features/library/presentation/translation_rights_sheet.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/bible_library_view_models.dart';
+import 'package:basic_bible/src/features/reader/presentation/reader_view/reader_font_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -34,7 +35,10 @@ class TranslationRightsFooter extends ConsumerWidget {
       padding: const EdgeInsets.only(top: 24, bottom: 8),
       child: Center(
         child: TextButton.icon(
-          onPressed: () => showTranslationRightsSheet(context, translation),
+          onPressed: () => showTranslationRightsSheet(
+            ReaderFontScope.outside(context),
+            translation,
+          ),
           icon: Icon(Icons.copyright, size: 16, color: color),
           label: Text(
             label,

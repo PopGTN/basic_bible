@@ -30,6 +30,9 @@ class _VerseDetailsSheet extends ConsumerWidget {
     );
     final useSourceBoldStyling = ref.watch(useSourceBoldStylingProvider);
     final showSourceDetails = ref.watch(showSourceDetailsProvider);
+    // The verse and the footnote/reference text use the reader font; the
+    // rest of the sheet is app UI.
+    final readerFontFamily = ref.watch(readerFontFamilyProvider);
     final versePreview = _VersePreviewText(
       verse: verse,
       annotationEntries: annotationEntries,
@@ -77,6 +80,7 @@ class _VerseDetailsSheet extends ConsumerWidget {
                     height: 1.55,
                     fontSize: 18,
                     color: theme.textTheme.bodyLarge?.color,
+                    fontFamily: readerFontFamily,
                   ),
                   children: versePreview.inlineSpans(
                     colors,
@@ -98,6 +102,7 @@ class _VerseDetailsSheet extends ConsumerWidget {
               for (final entry in annotationEntries)
                 _VerseAnnotationRow(
                   entry: entry,
+                  fontFamily: readerFontFamily,
                   onReferenceTap: onReferenceTap,
                 ),
             ],
@@ -565,9 +570,16 @@ class _VersePreviewText {
 }
 
 class _VerseAnnotationRow extends StatelessWidget {
-  const _VerseAnnotationRow({required this.entry, this.onReferenceTap});
+  const _VerseAnnotationRow({
+    required this.entry,
+    this.fontFamily,
+    this.onReferenceTap,
+  });
 
   final _VerseAnnotationEntry entry;
+
+  /// The reader font, for the footnote or reference text (not its label).
+  final String? fontFamily;
   final ValueChanged<_ReferenceTarget>? onReferenceTap;
 
   @override
@@ -620,11 +632,15 @@ class _VerseAnnotationRow extends StatelessWidget {
                                   color: colors.onSurfaceVariant,
                                 ),
                               ),
-                            TextSpan(text: entry.bodyText),
+                            TextSpan(
+                              text: entry.bodyText,
+                              style: TextStyle(fontFamily: fontFamily),
+                            ),
                             if (entry.quotedText != null)
                               TextSpan(
                                 text: ' \u201c${entry.quotedText}\u201d',
-                                style: const TextStyle(
+                                style: TextStyle(
+                                  fontFamily: fontFamily,
                                   fontStyle: FontStyle.italic,
                                 ),
                               ),
@@ -637,6 +653,7 @@ class _VerseAnnotationRow extends StatelessWidget {
                           fontSize: 18,
                           fontWeight: FontWeight.w400,
                           height: 1.5,
+                          fontFamily: fontFamily,
                         ),
                       ),
                 if (entry.showTargetChips) ...[

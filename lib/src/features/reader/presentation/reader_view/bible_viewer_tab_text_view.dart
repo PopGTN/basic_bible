@@ -71,7 +71,7 @@ class _BibleTextViewState extends ConsumerState<_BibleTextView> {
   /// The user's chosen reader font, or null for the app default. Used by the
   /// RichText verse widgets, which don't inherit the theme's font.
   String? _readerFontFamily(BuildContext context) =>
-      ref.read(readerFontProvider).selected.family;
+      ref.read(readerFontFamilyProvider);
 
   // Owned here so each _BibleTextView instance has exactly one ScrollPosition.
   // Previously it was passed from the parent, causing a brief double-attach
@@ -266,7 +266,7 @@ class _BibleTextViewState extends ConsumerState<_BibleTextView> {
     // Rebuild the text when the reader font changes. Verse text is drawn with
     // RichText, which ignores the inherited theme/default text style, so the
     // family has to be passed into each span explicitly (_readerFontFamily).
-    ref.watch(readerFontProvider.select((state) => state.selected.family));
+    ref.watch(readerFontFamilyProvider);
     // Listener catches mouse-wheel scroll (PointerScrollEvent) on desktop,
     // which does not set dragDetails on ScrollStartNotification.
     return Listener(
