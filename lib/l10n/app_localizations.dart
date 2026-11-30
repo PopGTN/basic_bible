@@ -3293,6 +3293,48 @@ abstract class AppLocalizations {
   /// **'Prayer List'**
   String get menuPrayerList;
 
+  /// No description provided for @prayerAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a name, event or request'**
+  String get prayerAddHint;
+
+  /// No description provided for @prayerAddTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to prayer list'**
+  String get prayerAddTooltip;
+
+  /// No description provided for @prayerRemoveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get prayerRemoveTooltip;
+
+  /// No description provided for @prayerRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from your prayer list'**
+  String get prayerRemoved;
+
+  /// No description provided for @prayerUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get prayerUndo;
+
+  /// No description provided for @prayerEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your prayer list is empty'**
+  String get prayerEmptyTitle;
+
+  /// No description provided for @prayerEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the names of people, events or requests you want to remember in prayer. Swipe a name left, or tap the X, to remove it.'**
+  String get prayerEmptyMessage;
+
   /// No description provided for @menuVersesOfTheDay.
   ///
   /// In en, this message translates to:

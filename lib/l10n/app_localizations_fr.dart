@@ -1819,6 +1819,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get menuPrayerList => 'Liste de prières';
 
   @override
+  String get prayerAddHint => 'Ajouter un nom, un événement ou une demande';
+
+  @override
+  String get prayerAddTooltip => 'Ajouter à la liste de prière';
+
+  @override
+  String get prayerRemoveTooltip => 'Retirer';
+
+  @override
+  String get prayerRemoved => 'Retiré de votre liste de prière';
+
+  @override
+  String get prayerUndo => 'Annuler';
+
+  @override
+  String get prayerEmptyTitle => 'Votre liste de prière est vide';
+
+  @override
+  String get prayerEmptyMessage => 'Ajoutez les noms de personnes, d\'événements ou de demandes dont vous voulez vous souvenir dans la prière. Glissez un nom vers la gauche, ou touchez le X, pour le retirer.';
+
+  @override
   String get menuVersesOfTheDay => 'Versets du jour';
 
   @override

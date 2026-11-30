@@ -1073,6 +1073,13 @@
     }
   },
   "menuPrayerList": "Prayer List",
+  "prayerAddHint": "Add a name, event or request",
+  "prayerAddTooltip": "Add to prayer list",
+  "prayerRemoveTooltip": "Remove",
+  "prayerRemoved": "Removed from your prayer list",
+  "prayerUndo": "Undo",
+  "prayerEmptyTitle": "Your prayer list is empty",
+  "prayerEmptyMessage": "Add the names of people, events or requests you want to remember in prayer. Swipe a name left, or tap the X, to remove it.",
   "menuVersesOfTheDay": "Verses of the Day",
   "menuHelp": "Help",
   "menuDonate": "Donate",

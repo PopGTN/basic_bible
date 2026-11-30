@@ -20,6 +20,14 @@ Use `TODO_STATUS.md` beside this file as the execution tracker:
 - The app has translation selection for Bible data with `kjv`, `asv`, and `web` currently defined in code.
 - UI scaffolding exists for authentication, settings, themes, language selection, and menu-driven feature areas.
 - Personal notes/highlights now exist as a separate user-data feature with a reader selection bar, note editor, and Notes screen.
+- The prayer list (`lib/src/features/prayer/`) is a persistent, undoable list at `/home/prayer-list`.
+  It is stored in SharedPreferences (`PrayerListRepository`); removals are kept as
+  hidden tombstones for 60 days. When signed in with Google it syncs as ONE file,
+  `prayer_list.sync`, in the Drive appDataFolder (`PrayerSyncRepository`, merge rules
+  in `sync/data/prayer_merge_engine.dart`: newest `updatedAt` per entry wins, a removal
+  wins ties). The `.sync` suffix is deliberate: notes sync treats every `.json` file there
+  as a note. It runs inside the same `SyncController` pass as notes (same debounce,
+  throttle and backoff); an unchanged list costs one Drive request (content digest).
 - Several non-reader features are still placeholders, "coming soon" destinations, or partially scaffolded.
 - Localization support exists in code/assets for English, French, Spanish, German, and Chinese.
   - `lib/l10n/app_en.arb` is the template; `flutter gen-l10n` (via `generate: true`) writes `AppLocalizations` into `lib/l10n/`. Every key in `app_en.arb` must also be in the other four ARB files; check with `flutter gen-l10n --untranslated-messages-file=<file>`.

@@ -1812,6 +1812,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get menuPrayerList => '祷告清单';
 
   @override
+  String get prayerAddHint => '添加姓名、事件或请求';
+
+  @override
+  String get prayerAddTooltip => '添加到祷告清单';
+
+  @override
+  String get prayerRemoveTooltip => '移除';
+
+  @override
+  String get prayerRemoved => '已从祷告清单中移除';
+
+  @override
+  String get prayerUndo => '撤销';
+
+  @override
+  String get prayerEmptyTitle => '你的祷告清单是空的';
+
+  @override
+  String get prayerEmptyMessage => '添加你想在祷告中记念的人、事件或请求。向左滑动某一项，或点按 X，即可将其移除。';
+
+  @override
   String get menuVersesOfTheDay => '每日经文';
 
   @override

@@ -1819,6 +1819,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get menuPrayerList => 'Lista de oración';
 
   @override
+  String get prayerAddHint => 'Añade un nombre, un evento o una petición';
+
+  @override
+  String get prayerAddTooltip => 'Añadir a la lista de oración';
+
+  @override
+  String get prayerRemoveTooltip => 'Quitar';
+
+  @override
+  String get prayerRemoved => 'Quitado de tu lista de oración';
+
+  @override
+  String get prayerUndo => 'Deshacer';
+
+  @override
+  String get prayerEmptyTitle => 'Tu lista de oración está vacía';
+
+  @override
+  String get prayerEmptyMessage => 'Añade los nombres de personas, eventos o peticiones que quieras recordar en oración. Desliza un nombre hacia la izquierda, o toca la X, para quitarlo.';
+
+  @override
   String get menuVersesOfTheDay => 'Versículos del día';
 
   @override

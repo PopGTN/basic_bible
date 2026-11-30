@@ -18,6 +18,7 @@ import 'features/hymns/presentation/manage_repos_screen.dart';
 import 'features/reader/models/reader_deep_link.dart';
 import 'features/library/presentation/versions_screen.dart';
 import 'features/annotations/presentation/notes_screen.dart';
+import 'features/prayer/presentation/prayer_list_screen.dart';
 import 'features/settings/application/view_models/app_launch_preferences_view_models.dart';
 import 'views/placeholder/other_screen.dart';
 import 'features/settings/presentation/settings_screen.dart';
@@ -164,6 +165,10 @@ class _MyAppState extends ConsumerState<MyApp> {
           builder: (context, state) => const HomeScreen(),
           routes: [
             GoRoute(path: 'other', builder: (context, state) => OtherScreen()),
+            GoRoute(
+              path: 'prayer-list',
+              builder: (context, state) => const PrayerListScreen(),
+            ),
             GoRoute(
               path: 'translations',
               builder: (context, state) => const VersionsScreen(),

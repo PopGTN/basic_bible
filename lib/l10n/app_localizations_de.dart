@@ -1819,6 +1819,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String get menuPrayerList => 'Gebetsliste';
 
   @override
+  String get prayerAddHint => 'Einen Namen, ein Ereignis oder ein Anliegen hinzufügen';
+
+  @override
+  String get prayerAddTooltip => 'Zur Gebetsliste hinzufügen';
+
+  @override
+  String get prayerRemoveTooltip => 'Entfernen';
+
+  @override
+  String get prayerRemoved => 'Aus deiner Gebetsliste entfernt';
+
+  @override
+  String get prayerUndo => 'Rückgängig';
+
+  @override
+  String get prayerEmptyTitle => 'Deine Gebetsliste ist leer';
+
+  @override
+  String get prayerEmptyMessage => 'Füge die Namen von Menschen, Ereignisse oder Anliegen hinzu, an die du im Gebet denken möchtest. Wische einen Namen nach links oder tippe auf das X, um ihn zu entfernen.';
+
+  @override
   String get menuVersesOfTheDay => 'Verse des Tages';
 
   @override
