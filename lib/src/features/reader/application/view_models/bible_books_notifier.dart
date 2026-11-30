@@ -16,6 +16,30 @@ import 'package:flutter_riverpod/legacy.dart';
 ///
 /// Uses [_loadGeneration] to discard stale async results when the requested
 /// translation changes while a load is in progress.
+/// Why a Bible failed to load. Kept as data (not a pre-written English
+/// sentence) so the reader can show the message in the app's language.
+enum BibleLoadFailure { parse, openForSession, importFile, load }
+
+/// Error stored in the books state when loading fails for a known reason.
+/// [toString] stays English for logs; the UI localizes by [kind].
+class BibleLoadError implements Exception {
+  const BibleLoadError(this.kind);
+
+  final BibleLoadFailure kind;
+
+  @override
+  String toString() => switch (kind) {
+    BibleLoadFailure.parse =>
+      'There was an error parsing the Bible file. Please try a different translation or contact support.',
+    BibleLoadFailure.openForSession =>
+      'There was an error opening the Bible file for this session.',
+    BibleLoadFailure.importFile =>
+      'There was an error importing the Bible file. Please make sure the selected file is a valid XML Bible or exported SQLite translation database.',
+    BibleLoadFailure.load =>
+      'There was an error loading the Bible. Please try a different translation or contact support.',
+  };
+}
+
 class BibleBooksNotifier extends StateNotifier<AsyncValue<List<BibleBook>>> {
   BibleBooksNotifier(
     this.repository,
@@ -48,7 +72,7 @@ class BibleBooksNotifier extends StateNotifier<AsyncValue<List<BibleBook>>> {
       } on BibleParserException catch (e, st) {
         if (mounted && loadGeneration == _loadGeneration) {
           state = AsyncValue.error(
-            'There was an error parsing the Bible file. Please try a different translation or contact support.',
+            const BibleLoadError(BibleLoadFailure.parse),
             st,
           );
         }
@@ -73,7 +97,7 @@ class BibleBooksNotifier extends StateNotifier<AsyncValue<List<BibleBook>>> {
     } on BibleParserException catch (e, st) {
       if (mounted && loadGeneration == _loadGeneration) {
         state = AsyncValue.error(
-          'There was an error parsing the Bible file. Please try a different translation or contact support.',
+          const BibleLoadError(BibleLoadFailure.parse),
           st,
         );
       }
@@ -141,7 +165,7 @@ class BibleBooksNotifier extends StateNotifier<AsyncValue<List<BibleBook>>> {
     } on BibleParserException catch (e, st) {
       if (mounted && loadGeneration == _loadGeneration) {
         state = AsyncValue.error(
-          'There was an error opening the Bible file for this session.',
+          const BibleLoadError(BibleLoadFailure.openForSession),
           st,
         );
       }
@@ -168,7 +192,7 @@ class BibleBooksNotifier extends StateNotifier<AsyncValue<List<BibleBook>>> {
     } on BibleParserException catch (e, st) {
       if (mounted && loadGeneration == _loadGeneration) {
         state = AsyncValue.error(
-          'There was an error importing the Bible file. Please make sure the selected file is a valid XML Bible or exported SQLite translation database.',
+          const BibleLoadError(BibleLoadFailure.importFile),
           st,
         );
       }
@@ -202,7 +226,7 @@ class BibleBooksNotifier extends StateNotifier<AsyncValue<List<BibleBook>>> {
     } on BibleParserException catch (e, st) {
       if (mounted && loadGeneration == _loadGeneration) {
         state = AsyncValue.error(
-          'There was an error importing the Bible file. Please make sure the selected file is a valid XML Bible or exported SQLite translation database.',
+          const BibleLoadError(BibleLoadFailure.importFile),
           st,
         );
       }

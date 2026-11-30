@@ -65,8 +65,7 @@ import 'app_localizations_zh.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -74,8 +73,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations);
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -87,13 +85,12 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
@@ -101,7 +98,7 @@ abstract class AppLocalizations {
     Locale('en'),
     Locale('es'),
     Locale('fr'),
-    Locale('zh'),
+    Locale('zh')
   ];
 
   /// No description provided for @home.
@@ -2881,10 +2878,117 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Red'**
   String get themeRed;
+
+  /// No description provided for @bibleLoadErrorParse.
+  ///
+  /// In en, this message translates to:
+  /// **'There was an error parsing the Bible file. Please try a different translation or contact support.'**
+  String get bibleLoadErrorParse;
+
+  /// No description provided for @bibleLoadErrorOpenForSession.
+  ///
+  /// In en, this message translates to:
+  /// **'There was an error opening the Bible file for this session.'**
+  String get bibleLoadErrorOpenForSession;
+
+  /// No description provided for @bibleLoadErrorImport.
+  ///
+  /// In en, this message translates to:
+  /// **'There was an error importing the Bible file. Please make sure the selected file is a valid XML Bible or exported SQLite translation database.'**
+  String get bibleLoadErrorImport;
+
+  /// No description provided for @bibleLoadErrorLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'There was an error loading the Bible. Please try a different translation or contact support.'**
+  String get bibleLoadErrorLoad;
+
+  /// No description provided for @readerSortAlphabeticallyTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort alphabetically'**
+  String get readerSortAlphabeticallyTooltip;
+
+  /// No description provided for @readerSortCanonicalTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Show canonical order'**
+  String get readerSortCanonicalTooltip;
+
+  /// No description provided for @pickChapterPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a chapter.'**
+  String get pickChapterPrompt;
+
+  /// No description provided for @pickChapterOrVersePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a chapter and optionally a verse.'**
+  String get pickChapterOrVersePrompt;
+
+  /// No description provided for @savedAnnotationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Saved Annotation} other{Saved Annotations}}'**
+  String savedAnnotationsTitle(int count);
+
+  /// No description provided for @savedHighlightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved highlight'**
+  String get savedHighlightLabel;
+
+  /// No description provided for @versesSelectedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 verse selected} other{{count} verses selected}}'**
+  String versesSelectedLabel(int count);
+
+  /// No description provided for @savedNoteBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'saved note'**
+  String get savedNoteBadge;
+
+  /// No description provided for @savedHighlightBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'saved highlight'**
+  String get savedHighlightBadge;
+
+  /// No description provided for @verseCopiedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Verse copied.'**
+  String get verseCopiedMessage;
+
+  /// No description provided for @highlightSavedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Highlight saved.} other{Highlights saved for {count} verses.}}'**
+  String highlightSavedMessage(int count);
+
+  /// No description provided for @highlightRemovedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Highlight removed.} other{Highlights removed.}}'**
+  String highlightRemovedMessage(int count);
+
+  /// No description provided for @introductionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Introduction'**
+  String get introductionLabel;
+
+  /// No description provided for @strongsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong\'s'**
+  String get strongsLabel;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -2893,32 +2997,28 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['de', 'en', 'es', 'fr', 'zh'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['de', 'en', 'es', 'fr', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'de':
-      return AppLocalizationsDe();
-    case 'en':
-      return AppLocalizationsEn();
-    case 'es':
-      return AppLocalizationsEs();
-    case 'fr':
-      return AppLocalizationsFr();
-    case 'zh':
-      return AppLocalizationsZh();
+    case 'de': return AppLocalizationsDe();
+    case 'en': return AppLocalizationsEn();
+    case 'es': return AppLocalizationsEs();
+    case 'fr': return AppLocalizationsFr();
+    case 'zh': return AppLocalizationsZh();
   }
 
   throw FlutterError(
     'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
+    'that was used.'
   );
 }

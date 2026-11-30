@@ -900,5 +900,51 @@
   "themeBlack": "Black",
   "themeWhite": "White",
   "themeBlue": "Blue",
-  "themeRed": "Red"
+  "themeRed": "Red",
+  "bibleLoadErrorParse": "There was an error parsing the Bible file. Please try a different translation or contact support.",
+  "bibleLoadErrorOpenForSession": "There was an error opening the Bible file for this session.",
+  "bibleLoadErrorImport": "There was an error importing the Bible file. Please make sure the selected file is a valid XML Bible or exported SQLite translation database.",
+  "bibleLoadErrorLoad": "There was an error loading the Bible. Please try a different translation or contact support.",
+  "readerSortAlphabeticallyTooltip": "Sort alphabetically",
+  "readerSortCanonicalTooltip": "Show canonical order",
+  "pickChapterPrompt": "Pick a chapter.",
+  "pickChapterOrVersePrompt": "Pick a chapter and optionally a verse.",
+  "savedAnnotationsTitle": "{count, plural, =1{Saved Annotation} other{Saved Annotations}}",
+  "@savedAnnotationsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "savedHighlightLabel": "Saved highlight",
+  "versesSelectedLabel": "{count, plural, =1{1 verse selected} other{{count} verses selected}}",
+  "@versesSelectedLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "savedNoteBadge": "saved note",
+  "savedHighlightBadge": "saved highlight",
+  "verseCopiedMessage": "Verse copied.",
+  "highlightSavedMessage": "{count, plural, =1{Highlight saved.} other{Highlights saved for {count} verses.}}",
+  "@highlightSavedMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "highlightRemovedMessage": "{count, plural, =1{Highlight removed.} other{Highlights removed.}}",
+  "@highlightRemovedMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "introductionLabel": "Introduction",
+  "strongsLabel": "Strong's"
 }

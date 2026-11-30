@@ -232,7 +232,7 @@ class _VerseMetadataSection extends StatelessWidget {
             ),
           if (summary.strongs.isNotEmpty)
             _VerseMetadataGroup(
-              label: "Strong's",
+              label: AppLocalizations.of(context)!.strongsLabel,
               values: summary.strongs,
               icon: Icons.tag_outlined,
             ),

@@ -305,8 +305,8 @@ class _ReferencePickerScreenState extends ConsumerState<ReferencePickerScreen> {
         actions: [
           IconButton(
             tooltip: _alphabeticalOrder
-                ? 'Show canonical order'
-                : 'Sort alphabetically',
+                ? AppLocalizations.of(context)!.readerSortCanonicalTooltip
+                : AppLocalizations.of(context)!.readerSortAlphabeticallyTooltip,
             onPressed: () {
               setState(() {
                 _alphabeticalOrder = !_alphabeticalOrder;
@@ -780,7 +780,9 @@ class _ReferenceSelectionPanel extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Pick a chapter${showVerseSelector ? ' and optionally a verse' : ''}.',
+            showVerseSelector
+                ? AppLocalizations.of(context)!.pickChapterOrVersePrompt
+                : AppLocalizations.of(context)!.pickChapterPrompt,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colors.onSurfaceVariant,
             ),

@@ -74,9 +74,9 @@ class _PersonalNotesSheet extends StatelessWidget {
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  annotations.length == 1
-                      ? 'Saved Annotation'
-                      : 'Saved Annotations',
+                  AppLocalizations.of(
+                    context,
+                  )!.savedAnnotationsTitle(annotations.length),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -211,7 +211,7 @@ class _PersonalNoteCard extends StatelessWidget {
                   child: Text(
                     annotation.noteText?.trim().isNotEmpty == true
                         ? annotation.noteText!.trim()
-                        : 'Saved highlight',
+                        : AppLocalizations.of(context)!.savedHighlightLabel,
                     style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,

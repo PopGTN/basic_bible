@@ -1,4 +1,6 @@
 import 'package:basic_bible/l10n/app_localizations.dart';
+import 'package:basic_bible/src/utils/localized_labels.dart';
+import 'package:basic_bible/src/features/reader/application/view_models/bible_books_notifier.dart';
 import 'package:basic_bible/src/features/annotations/application/view_models/annotation_data_view_models.dart';
 import 'package:basic_bible/src/features/annotations/application/view_models/annotation_selection_view_models.dart';
 import 'package:basic_bible/src/features/annotations/data/user_annotation_repository.dart';
@@ -355,7 +357,11 @@ class _BibleViewerTabState extends ConsumerState<BibleViewerTab> {
           ),
           loading: () => const _LoadingView(),
           error: (error, stack) => _ErrorView(
-            message: AppLocalizations.of(context)!.failedToLoadBible('$error'),
+            message: AppLocalizations.of(context)!.failedToLoadBible(
+              error is BibleLoadError
+                  ? error.localizedMessage(AppLocalizations.of(context)!)
+                  : '$error',
+            ),
           ),
         );
       },
@@ -490,8 +496,10 @@ class _BibleViewerTabState extends ConsumerState<BibleViewerTab> {
             onHighlightSelected: _handleHighlightColorSelected,
             onClearHighlightPressed: _handleClearHighlightPressed,
             onNotePressed: _handleNotePressed,
-            onCopyPressed: () =>
-                _handleSelectionCopy(books, copiedMessage: 'Verse copied.'),
+            onCopyPressed: () => _handleSelectionCopy(
+              books,
+              copiedMessage: AppLocalizations.of(context)!.verseCopiedMessage,
+            ),
             onSharePressed: () => _handleSelectionCopy(
               books,
               copiedMessage: AppLocalizations.of(context)!.shareTextCopied,
