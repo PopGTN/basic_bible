@@ -1,6 +1,7 @@
 import 'package:basic_bible/l10n/app_localizations.dart';
 import 'package:basic_bible/src/features/library/data/app_bible_repository.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/bible_library_view_models.dart';
+import 'package:basic_bible/src/features/settings/application/view_models/reader_font_view_models.dart';
 import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:basic_bible/src/utils/reference_utils.dart';
 import 'package:flutter/material.dart';
@@ -242,7 +243,7 @@ class _ReferencePreviewSheetState extends ConsumerState<ReferencePreviewSheet> {
                             ),
                           ),
                           const SizedBox(height: 14),
-                          _PassageText(
+                          PassageText(
                             preview: preview,
                             style: theme.textTheme.bodyLarge?.copyWith(
                               height: 1.55,
@@ -296,8 +297,8 @@ class _ReferencePreviewSheetState extends ConsumerState<ReferencePreviewSheet> {
 /// Verse text for a preview. A single verse renders as plain text; a passage
 /// prefixes each verse with its number (and `chapter:verse` when the passage
 /// crosses a chapter boundary) so the reader can tell where verses start.
-class _PassageText extends StatelessWidget {
-  const _PassageText({
+class PassageText extends ConsumerWidget {
+  const PassageText({
     required this.preview,
     required this.style,
     required this.numberStyle,
@@ -308,9 +309,14 @@ class _PassageText extends StatelessWidget {
   final TextStyle? numberStyle;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Only the verse text uses the reader font; verse numbers stay app UI.
+    final readerFontFamily = ref.watch(
+      readerFontProvider.select((state) => state.selected.family),
+    );
+    final verseStyle = style?.copyWith(fontFamily: readerFontFamily);
     if (!preview.isPassage) {
-      return Text(preview.verses.single.verse.text, style: style);
+      return Text(preview.verses.single.verse.text, style: verseStyle);
     }
 
     final crossesChapters =
@@ -327,7 +333,10 @@ class _PassageText extends StatelessWidget {
                   '${entry.verse.number}\u00a0',
               style: numberStyle,
             ),
-            TextSpan(text: entry.verse.text),
+            TextSpan(
+              text: entry.verse.text,
+              style: TextStyle(fontFamily: readerFontFamily),
+            ),
           ],
         ],
       ),

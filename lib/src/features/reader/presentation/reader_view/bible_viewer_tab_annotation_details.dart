@@ -30,6 +30,10 @@ class _VerseDetailsSheet extends ConsumerWidget {
     );
     final useSourceBoldStyling = ref.watch(useSourceBoldStylingProvider);
     final showSourceDetails = ref.watch(showSourceDetailsProvider);
+    // Only the verse uses the reader font; the rest of the sheet is app UI.
+    final readerFontFamily = ref.watch(
+      readerFontProvider.select((state) => state.selected.family),
+    );
     final versePreview = _VersePreviewText(
       verse: verse,
       annotationEntries: annotationEntries,
@@ -77,6 +81,7 @@ class _VerseDetailsSheet extends ConsumerWidget {
                     height: 1.55,
                     fontSize: 18,
                     color: theme.textTheme.bodyLarge?.color,
+                    fontFamily: readerFontFamily,
                   ),
                   children: versePreview.inlineSpans(
                     colors,

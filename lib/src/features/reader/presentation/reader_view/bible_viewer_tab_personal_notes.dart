@@ -67,9 +67,19 @@ class _PersonalNotesSheet extends StatelessWidget {
                     ),
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Text(
-                    verseText,
-                    style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
+                  // Only the verse uses the reader font; the rest is app UI.
+                  child: Consumer(
+                    builder: (context, ref, _) => Text(
+                      verseText,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        height: 1.5,
+                        fontFamily: ref.watch(
+                          readerFontProvider.select(
+                            (state) => state.selected.family,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 18),
