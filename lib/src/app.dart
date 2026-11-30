@@ -18,6 +18,7 @@ import 'features/hymns/presentation/manage_repos_screen.dart';
 import 'features/reader/models/reader_deep_link.dart';
 import 'features/library/presentation/versions_screen.dart';
 import 'features/annotations/presentation/notes_screen.dart';
+import 'features/verse_of_day/presentation/verse_of_day_screen.dart';
 import 'features/settings/application/view_models/app_launch_preferences_view_models.dart';
 import 'views/placeholder/other_screen.dart';
 import 'features/settings/presentation/settings_screen.dart';
@@ -220,6 +221,10 @@ class _MyAppState extends ConsumerState<MyApp> {
             GoRoute(
               path: 'notes',
               builder: (context, state) => const NotesScreen(),
+            ),
+            GoRoute(
+              path: 'verse-of-the-day',
+              builder: (context, state) => const VerseOfDayScreen(),
             ),
             GoRoute(
               path: 'font',

@@ -1950,7 +1950,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get menuPrayerList => 'Gebetsliste';
 
   @override
-  String get menuVersesOfTheDay => 'Verse des Tages';
+  String get menuVersesOfTheDay => 'Vers des Tages';
+
+  @override
+  String get verseOfDayTitle => 'Vers des Tages';
+
+  @override
+  String get verseOfDayReadInContext => 'Im Zusammenhang lesen';
+
+  @override
+  String get verseOfDayCopy => 'Vers kopieren';
+
+  @override
+  String get verseOfDayCopied => 'Vers kopiert';
+
+  @override
+  String get verseOfDayLoadError =>
+      'Der heutige Vers konnte nicht geladen werden. Bitte versuchen Sie es erneut.';
+
+  @override
+  String get verseOfDayUnavailable => 'Der heutige Vers ist gerade nicht verfügbar.';
 
   @override
   String get menuHelp => 'Hilfe';

@@ -58,6 +58,7 @@ Use `TODO_STATUS.md` beside this file as the execution tracker:
   - `/home`
   - `/home/other`
   - `/home/settings` (+ `/home/settings/advanced`, `/home/settings/legal`)
+  - `/home/verse-of-the-day`
   - `/home/hymns/library`, `/home/hymns/repos`
   - `/home/hymns/<bookId>/<number>` (deep link; sets providers, redirects to `/home`)
 

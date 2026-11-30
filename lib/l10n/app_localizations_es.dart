@@ -1945,7 +1945,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get menuPrayerList => 'Lista de oración';
 
   @override
-  String get menuVersesOfTheDay => 'Versículos del día';
+  String get menuVersesOfTheDay => 'Versículo del día';
+
+  @override
+  String get verseOfDayTitle => 'Versículo del día';
+
+  @override
+  String get verseOfDayReadInContext => 'Leer en contexto';
+
+  @override
+  String get verseOfDayCopy => 'Copiar versículo';
+
+  @override
+  String get verseOfDayCopied => 'Versículo copiado';
+
+  @override
+  String get verseOfDayLoadError =>
+      'No se pudo cargar el versículo de hoy. Inténtalo de nuevo.';
+
+  @override
+  String get verseOfDayUnavailable => 'El versículo de hoy no está disponible en este momento.';
 
   @override
   String get menuHelp => 'Ayuda';

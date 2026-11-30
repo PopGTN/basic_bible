@@ -60,11 +60,11 @@ class MenuTab extends ConsumerWidget {
           onTap: () => context.go('/coming-soon/prayer'),
         ),
 
-        // Verses of the Day
+        // Verse of the Day
         ListTile(
           leading: const Icon(Icons.auto_stories),
           title: Text(t.menuVersesOfTheDay),
-          onTap: () => context.go('/coming-soon/verses'),
+          onTap: () => context.push('/home/verse-of-the-day'),
         ),
 
         const Divider(),

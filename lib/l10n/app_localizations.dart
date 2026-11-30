@@ -3299,8 +3299,44 @@ abstract class AppLocalizations {
   /// No description provided for @menuVersesOfTheDay.
   ///
   /// In en, this message translates to:
-  /// **'Verses of the Day'**
+  /// **'Verse of the Day'**
   String get menuVersesOfTheDay;
+
+  /// No description provided for @verseOfDayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verse of the Day'**
+  String get verseOfDayTitle;
+
+  /// No description provided for @verseOfDayReadInContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Read in context'**
+  String get verseOfDayReadInContext;
+
+  /// No description provided for @verseOfDayCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy verse'**
+  String get verseOfDayCopy;
+
+  /// No description provided for @verseOfDayCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Verse copied'**
+  String get verseOfDayCopied;
+
+  /// No description provided for @verseOfDayLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s verse could not be loaded. Please try again.'**
+  String get verseOfDayLoadError;
+
+  /// No description provided for @verseOfDayUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s verse is not available right now.'**
+  String get verseOfDayUnavailable;
 
   /// No description provided for @menuHelp.
   ///

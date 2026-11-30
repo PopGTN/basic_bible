@@ -1844,6 +1844,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get menuVersesOfTheDay => '每日经文';
 
   @override
+  String get verseOfDayTitle => '每日经文';
+
+  @override
+  String get verseOfDayReadInContext => '在上下文中阅读';
+
+  @override
+  String get verseOfDayCopy => '复制经文';
+
+  @override
+  String get verseOfDayCopied => '经文已复制';
+
+  @override
+  String get verseOfDayLoadError => '无法加载今天的经文，请重试。';
+
+  @override
+  String get verseOfDayUnavailable => '今天的经文暂时无法使用。';
+
+  @override
   String get menuHelp => '帮助';
 
   @override
