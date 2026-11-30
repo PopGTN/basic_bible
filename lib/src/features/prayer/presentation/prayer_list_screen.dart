@@ -2,7 +2,9 @@ import 'package:basic_bible/l10n/app_localizations.dart';
 import 'package:basic_bible/src/features/prayer/application/prayer_providers.dart';
 import 'package:basic_bible/src/features/prayer/models/prayer_item.dart';
 import 'package:basic_bible/src/widgets/app_back_button.dart';
+import 'package:basic_bible/src/features/prayer/data/prayer_list_repository.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// A personal list of people, events and requests to remember in prayer.
@@ -123,6 +125,11 @@ class _PrayerListScreenState extends ConsumerState<PrayerListScreen> {
                         focusNode: _focusNode,
                         minLines: 1,
                         maxLines: 3,
+                        inputFormatters: [
+                          LengthLimitingTextInputFormatter(
+                            PrayerListRepository.maxTextLength,
+                          ),
+                        ],
                         textCapitalization: TextCapitalization.sentences,
                         textInputAction: TextInputAction.done,
                         onSubmitted: (_) => _add(),

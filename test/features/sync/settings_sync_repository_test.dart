@@ -1,3 +1,4 @@
+import 'package:basic_bible/src/features/sync/data/drive_app_data_file_api.dart';
 import 'package:basic_bible/src/features/sync/data/settings_sync_repository.dart';
 import 'package:basic_bible/src/features/sync/data/settings_sync_store.dart';
 import 'package:basic_bible/src/features/sync/models/settings_sync_codec.dart';
@@ -10,14 +11,24 @@ const _keys = {'themeMode', 'languageCode', 'reader_font_size'};
 
 /// One device: its own preferences, sharing [drive] with other devices.
 class _Device {
-  _Device(this.prefs, FakeAppDataDrive drive, {required int Function() clock})
+  _Device(this.prefs, this.drive, {required int Function() clock})
     : store = SettingsSyncStore(prefs, keys: _keys) {
     sync = SettingsSyncRepository(
       store: store,
-      accessToken: () async => 'token',
       api: drive,
+      onApplied: (keys) => applied = keys,
       clock: clock,
     );
+  }
+
+  final FakeAppDataDrive drive;
+  Set<String> applied = {};
+
+  /// One pass, the way the runner does it; returns the keys applied here.
+  Future<Set<String>> pass() async {
+    applied = {};
+    await sync.sync('token', await drive.find(AppDataFiles.settings));
+    return applied;
   }
 
   final SharedPreferences prefs;
@@ -46,30 +57,33 @@ void main() {
   test('the first device uploads its settings', () async {
     final phone = await device({'themeMode': 'dark', 'unsynced': true});
 
-    expect(await phone.sync.syncOnce(), isEmpty);
+    expect(await phone.pass(), isEmpty);
 
-    final cloud = decodeSettingsDoc(
-      drive.contents[SettingsSyncRepository.fileName]!,
-      allowedKeys: _keys,
-    )!;
+    final cloud =
+        (decodeSettingsDoc(
+                  drive.contents[AppDataFiles.settings]!,
+                  allowedKeys: _keys,
+                )
+                as SettingsSyncDocEntries)
+            .entries;
     expect(cloud.keys, ['themeMode']); // keys outside the list stay local
     expect(cloud['themeMode']!.value, 'dark');
   });
 
   test('a new device adopts the account settings', () async {
     drive.put(
-      SettingsSyncRepository.fileName,
+      AppDataFiles.settings,
       encodeSettingsDoc({'themeMode': const SettingEntry('dark', 50)}),
     );
     final tablet = await device({'themeMode': 'light'});
 
-    expect(await tablet.sync.syncOnce(), {'themeMode'});
+    expect(await tablet.pass(), {'themeMode'});
     expect(tablet.prefs.getString('themeMode'), 'dark');
   });
 
   test('an edit reaches the other device, and the newest edit wins', () async {
     final phone = await device({'themeMode': 'light'});
-    await phone.sync.syncOnce();
+    await phone.pass();
     // Second device (separate prefs instance, same Drive).
     SharedPreferences.setMockInitialValues({});
     final tablet = _Device(
@@ -77,34 +91,34 @@ void main() {
       drive,
       clock: clock,
     );
-    await tablet.sync.syncOnce();
+    await tablet.pass();
     expect(tablet.prefs.getString('themeMode'), 'light');
 
     await phone.edit('themeMode', 'dark', 2000);
-    await phone.sync.syncOnce();
-    expect(await tablet.sync.syncOnce(), {'themeMode'});
+    await phone.pass();
+    expect(await tablet.pass(), {'themeMode'});
     expect(tablet.prefs.getString('themeMode'), 'dark');
   });
 
   test('an unchanged state costs a single lookup', () async {
     final phone = await device({'themeMode': 'dark'});
-    await phone.sync.syncOnce();
+    await phone.pass();
     drive.resetCounts();
 
-    await phone.sync.syncOnce();
+    await phone.pass();
 
-    expect((drive.finds, drive.downloads, drive.uploads), (1, 0, 0));
+    expect((drive.lookups, drive.downloads, drive.uploads), (1, 0, 0));
   });
 
   test(
     'a local edit after a sync is not mistaken for a synced value',
     () async {
       final phone = await device({'themeMode': 'light'});
-      await phone.sync.syncOnce();
+      await phone.pass();
       await phone.edit('themeMode', 'dark', 3000);
       drive.resetCounts();
 
-      await phone.sync.syncOnce();
+      await phone.pass();
 
       expect(drive.uploads, 1);
       expect(phone.store.readLocalChanges(), isEmpty);
@@ -113,24 +127,48 @@ void main() {
 
   test('an edit made while the sync is running is kept', () async {
     drive.put(
-      SettingsSyncRepository.fileName,
+      AppDataFiles.settings,
       encodeSettingsDoc({'themeMode': const SettingEntry('blue', 50)}),
     );
     final phone = await device({'themeMode': 'light'});
     drive.afterDownload = () => phone.edit('themeMode', 'dark', 4000);
 
-    await phone.sync.syncOnce();
+    await phone.pass();
 
     expect(phone.prefs.getString('themeMode'), 'dark');
     // Still pending, so the next pass uploads it.
     expect(phone.store.readLocalChanges().keys, ['themeMode']);
   });
 
-  test('an unreadable cloud file is reported, not overwritten', () async {
-    drive.put(SettingsSyncRepository.fileName, 'garbage');
+  test('a corrupt cloud file is replaced instead of failing forever', () async {
+    drive.put(AppDataFiles.settings, 'garbage');
     final phone = await device({'themeMode': 'dark'});
 
-    await expectLater(phone.sync.syncOnce(), throwsFormatException);
-    expect(drive.contents[SettingsSyncRepository.fileName], 'garbage');
+    await phone.pass();
+    expect(drive.contents[AppDataFiles.settings], contains('dark'));
+  });
+
+  test('a file from a newer app version is never overwritten', () async {
+    const newer = '{"schema": 99}';
+    drive.put(AppDataFiles.settings, newer);
+    final phone = await device({'themeMode': 'dark'});
+
+    await phone.pass();
+    expect(drive.contents[AppDataFiles.settings], newer);
+  });
+
+  test('rapid edits (a slider) write one change stamp', () async {
+    final phone = await device({'reader_font_size': 16.0});
+    await phone.pass();
+    await phone.edit('reader_font_size', 17.0, 5000);
+    await phone.edit('reader_font_size', 18.0, 5300);
+    await phone.edit('reader_font_size', 19.0, 5600);
+    expect(phone.store.readLocalChanges(), {'reader_font_size': 5000});
+  });
+
+  test('a device that never had settings creates no file', () async {
+    final phone = await device();
+    await phone.pass();
+    expect(drive.uploads, 0);
   });
 }

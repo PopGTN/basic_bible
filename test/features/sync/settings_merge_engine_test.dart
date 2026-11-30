@@ -98,23 +98,30 @@ void main() {
         'd': const SettingEntry('dark', 4),
         'e': const SettingEntry(['x', 'y'], 5),
       };
-      final decoded = decodeSettingsDoc(
-        encodeSettingsDoc(entries),
-        allowedKeys: keys,
-      )!;
+      final decoded =
+          (decodeSettingsDoc(encodeSettingsDoc(entries), allowedKeys: keys)
+                  as SettingsSyncDocEntries)
+              .entries;
       expect(decoded, entries);
       expect(decoded['c']!.value, isA<double>());
     });
 
     test('unknown keys and bad entries are skipped, bad files rejected', () {
-      expect(decodeSettingsDoc('nope', allowedKeys: keys), isNull);
-      final decoded = decodeSettingsDoc(
+      expect(
+        decodeSettingsDoc('nope', allowedKeys: keys),
+        isA<SettingsSyncDocCorrupt>(),
+      );
+      expect(
+        decodeSettingsDoc('{"schema": 9}', allowedKeys: keys),
+        isA<SettingsSyncDocTooNew>(),
+      );
+      final doc = decodeSettingsDoc(
         '{"settings":{"a":{"type":"bool","value":true,"changedAt":1},'
         '"zzz":{"type":"bool","value":true,"changedAt":1},'
         '"b":{"type":"int","value":"x","changedAt":1}}}',
         allowedKeys: keys,
-      )!;
-      expect(decoded.keys, ['a']);
+      );
+      expect((doc as SettingsSyncDocEntries).entries.keys, ['a']);
     });
 
     test('encoding is canonical (key order does not matter)', () {

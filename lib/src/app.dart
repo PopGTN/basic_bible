@@ -81,11 +81,12 @@ class _MyAppState extends ConsumerState<MyApp> {
   /// Leaving the app is when a reader is most likely to pick up another
   /// device, so send pending changes (notably the reading position, which
   /// does not trigger a sync on its own) right away instead of after the
-  /// debounce, which would not fire while suspended. Best-effort: mobile
-  /// platforms give a backgrounded app a few seconds.
+  /// debounce, which would not fire while suspended. Nothing pending means
+  /// no network at all. Best-effort: mobile platforms give a backgrounded
+  /// app a few seconds.
   void _syncBeforeLeaving() {
     if (ref.read(syncModeProvider) == SyncMode.manual) return;
-    ref.read(syncControllerProvider.notifier).requestAutoSync();
+    ref.read(syncControllerProvider.notifier).syncPendingChanges();
   }
 
   /// Only listens while the app is in the foreground, and only reacts to an

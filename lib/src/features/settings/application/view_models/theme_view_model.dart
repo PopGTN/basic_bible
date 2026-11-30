@@ -25,6 +25,10 @@ class ThemeNotifier extends StateNotifier<AppThemeMode> {
     }
   }
 
+  /// Re-reads the saved theme in place (after a sync changed it), without
+  /// passing through the default the way recreating the provider would.
+  Future<void> reload() => _loadTheme();
+
   Future<void> setTheme(AppThemeMode mode) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('themeMode', mode.toString());

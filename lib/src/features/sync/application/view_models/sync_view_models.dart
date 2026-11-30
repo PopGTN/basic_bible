@@ -1,6 +1,7 @@
 import 'package:basic_bible/src/features/prayer/application/prayer_providers.dart';
 import 'package:basic_bible/src/features/sync/application/auto_sync_scheduler.dart';
 import 'package:basic_bible/src/features/sync/application/view_models/app_data_sync_view_models.dart';
+import 'package:basic_bible/src/features/sync/data/app_data_sync.dart';
 import 'package:basic_bible/src/features/sync/data/drive_app_data_file_api.dart';
 import 'package:basic_bible/src/features/sync/data/prayer_sync_repository.dart';
 import 'package:basic_bible/src/features/sync/data/google_auth_service.dart';
@@ -17,10 +18,17 @@ final googleAuthServiceProvider = Provider<GoogleAuthService>((ref) {
   return createGoogleAuthService();
 });
 
-final driveNotesApiProvider = Provider<DriveNotesApi>((ref) {
+/// One HTTP client for every Drive call, so a sync pass reuses a single
+/// kept-alive connection (one TLS handshake) instead of opening one per
+/// feature.
+final driveHttpClientProvider = Provider<http.Client>((ref) {
   final client = http.Client();
   ref.onDispose(client.close);
-  return GoogleDriveNotesApi(client);
+  return client;
+});
+
+final driveNotesApiProvider = Provider<DriveNotesApi>((ref) {
+  return GoogleDriveNotesApi(ref.watch(driveHttpClientProvider));
 });
 
 final notesSyncRepositoryProvider = Provider<NotesSyncRepository>((ref) {
@@ -31,25 +39,28 @@ final notesSyncRepositoryProvider = Provider<NotesSyncRepository>((ref) {
   );
 });
 
-/// Drive access for the single-file syncs (prayer list, settings, reading
-/// position).
 final driveAppDataFileApiProvider = Provider<DriveAppDataFileApi>((ref) {
-  final client = http.Client();
-  ref.onDispose(client.close);
-  return GoogleDriveAppDataFileApi(client);
+  return GoogleDriveAppDataFileApi(ref.watch(driveHttpClientProvider));
 });
 
-/// The prayer list, synced as its own file beside the notes.
-final prayerSyncRepositoryProvider = Provider<PrayerSyncRepository>((ref) {
-  return PrayerSyncRepository(
-    store: ref.watch(prayerListRepositoryProvider),
+/// Documents synced as single files beside the notes (prayer list,
+/// settings, reading position), in one lookup per pass.
+final appDataSyncRunnerProvider = Provider<AppDataSyncRunner>((ref) {
+  final api = ref.watch(driveAppDataFileApiProvider);
+  return AppDataSyncRunner(
     accessToken: ref.watch(googleAuthServiceProvider).getAccessToken,
-    api: ref.watch(driveAppDataFileApiProvider),
+    api: api,
+    documents: [
+      PrayerSyncRepository(
+        store: ref.watch(prayerListRepositoryProvider),
+        api: api,
+        onChangedLocally: () => ref.read(prayerListProvider.notifier).reload(),
+      ),
+      ref.watch(settingsSyncRepositoryProvider),
+      ref.watch(readingPositionSyncRepositoryProvider),
+    ],
   );
 });
-
-/// One extra sync that runs after notes in every pass.
-typedef SyncStep = Future<void> Function();
 
 enum SyncPhase { idle, syncing, error }
 
@@ -117,9 +128,9 @@ class SyncController extends StateNotifier<SyncState> {
     this._repository,
     this._prefs, {
     DateTime Function()? clock,
-    List<SyncStep> extraSteps = const [],
+    AppDataSyncRunner? appData,
   }) : _now = clock ?? DateTime.now,
-       _extraSteps = extraSteps,
+       _appData = appData,
        super(const SyncState()) {
     _restore();
   }
@@ -139,9 +150,9 @@ class SyncController extends StateNotifier<SyncState> {
   final SharedPreferences _prefs;
   final DateTime Function() _now;
 
-  /// Single-file syncs (prayer list, settings, reading position) run after
-  /// notes in every pass.
-  final List<SyncStep> _extraSteps;
+  /// Single-file documents (prayer list, settings, reading position) synced
+  /// after notes.
+  final AppDataSyncRunner? _appData;
 
   bool _pendingResync = false;
   Duration? _backoff;
@@ -231,6 +242,17 @@ class SyncController extends StateNotifier<SyncState> {
     await triggerSync();
   }
 
+  /// Syncs only if something changed on this device since the last sync
+  /// (still honouring failure backoff). Used when the app goes to the
+  /// background: sending a pending change then is worth waking the radio,
+  /// a routine check is not.
+  Future<void> syncPendingChanges() async {
+    if (!state.isSignedIn || !_hasLocalChanges) return;
+    final nextAttempt = _nextAutoAttemptAt;
+    if (nextAttempt != null && _now().isBefore(nextAttempt)) return;
+    await triggerSync();
+  }
+
   /// Runs a sync now (also used by "Sync now"; bypasses throttling). If a
   /// sync is already running, one more pass runs right after it so changes
   /// made mid-sync aren't left behind.
@@ -256,7 +278,7 @@ class SyncController extends StateNotifier<SyncState> {
     await _prefs.setBool(_dirtyKey, false);
     try {
       await _repository.syncOnce();
-      await _runExtraSteps();
+      await _appData?.syncAll();
       final now = _now();
       await _prefs.setString(_lastSyncKey, now.toIso8601String());
       _resetBackoff();
@@ -286,25 +308,6 @@ class SyncController extends StateNotifier<SyncState> {
     }
   }
 
-  /// Runs every step even if one fails, so one unreadable file in Drive
-  /// cannot stop the others from syncing; then reports the first failure
-  /// (a lost sign-in straight away, since it needs the user).
-  Future<void> _runExtraSteps() async {
-    Object? failure;
-    StackTrace? failureStack;
-    for (final step in _extraSteps) {
-      try {
-        await step();
-      } on GoogleSignInRequiredException {
-        rethrow;
-      } catch (e, stack) {
-        failure ??= e;
-        failureStack ??= stack;
-      }
-    }
-    if (failure != null) Error.throwWithStackTrace(failure, failureStack!);
-  }
-
   void _registerFailure() {
     final previous = _backoff;
     final next = previous == null ? _initialBackoff : previous * 2;
@@ -328,30 +331,7 @@ final syncControllerProvider = StateNotifierProvider<SyncController, SyncState>(
       ref.watch(googleAuthServiceProvider),
       ref.watch(notesSyncRepositoryProvider),
       ref.read(sharedPreferencesProvider),
-      extraSteps: [
-        () async {
-          final summary = await ref
-              .read(prayerSyncRepositoryProvider)
-              .syncOnce();
-          if (summary.changedLocally) {
-            ref.read(prayerListProvider.notifier).reload();
-          }
-        },
-        () async {
-          final changed = await ref
-              .read(settingsSyncRepositoryProvider)
-              .syncOnce();
-          if (changed.isNotEmpty) reloadSyncedSettings(ref, changed);
-        },
-        () async {
-          final offer = await ref
-              .read(readingPositionSyncRepositoryProvider)
-              .syncOnce();
-          if (offer != null) {
-            ref.read(readingPositionOfferProvider.notifier).state = offer;
-          }
-        },
-      ],
+      appData: ref.watch(appDataSyncRunnerProvider),
     );
   },
 );

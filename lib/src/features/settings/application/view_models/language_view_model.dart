@@ -27,6 +27,10 @@ class LanguageNotifier extends StateNotifier<String> {
     }
   }
 
+  /// Re-reads the saved language in place (after a sync changed it),
+  /// without flashing the default the way recreating the provider would.
+  Future<void> reload() => _loadLanguage();
+
   /// Update language and save it persistently
   Future<void> setLanguage(String code) async {
     final prefs = await SharedPreferences.getInstance();

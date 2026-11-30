@@ -21,8 +21,8 @@ final settingsSyncStoreProvider = Provider<SettingsSyncStore>((ref) {
 final settingsSyncRepositoryProvider = Provider<SettingsSyncRepository>((ref) {
   return SettingsSyncRepository(
     store: ref.watch(settingsSyncStoreProvider),
-    accessToken: ref.watch(googleAuthServiceProvider).getAccessToken,
     api: ref.watch(driveAppDataFileApiProvider),
+    onApplied: (keys) => reloadSyncedSettings(ref, keys),
   );
 });
 
@@ -34,8 +34,9 @@ final readingPositionSyncRepositoryProvider =
     Provider<ReadingPositionSyncRepository>((ref) {
       return ReadingPositionSyncRepository(
         store: ref.watch(readingPositionStoreProvider),
-        accessToken: ref.watch(googleAuthServiceProvider).getAccessToken,
         api: ref.watch(driveAppDataFileApiProvider),
+        onOffer: (position) =>
+            ref.read(readingPositionOfferProvider.notifier).state = position,
       );
     });
 

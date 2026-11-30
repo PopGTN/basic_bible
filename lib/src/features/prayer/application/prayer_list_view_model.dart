@@ -2,6 +2,7 @@ import 'package:basic_bible/src/features/prayer/data/prayer_list_repository.dart
 import 'package:basic_bible/src/features/prayer/models/prayer_item.dart';
 import 'package:basic_bible/src/features/sync/application/auto_sync_scheduler.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:uuid/uuid.dart';
 
 /// The visible prayer list. Every change is saved on the device first and
 /// then asks for a (debounced) Google Drive sync.
@@ -13,14 +14,16 @@ class PrayerListNotifier extends StateNotifier<List<PrayerItem>> {
     this._repository, {
     NoteSyncTrigger? syncTrigger,
     int Function()? clock,
+    String Function()? newId,
   }) : _syncTrigger = syncTrigger ?? const NoOpNoteSyncTrigger(),
        _clock = clock ?? (() => DateTime.now().millisecondsSinceEpoch),
+       _newId = newId ?? const Uuid().v4,
        super(_visible(_repository.readAll()));
 
   final PrayerListRepository _repository;
   final NoteSyncTrigger _syncTrigger;
   final int Function() _clock;
-  int _counter = 0;
+  final String Function() _newId;
 
   static List<PrayerItem> _visible(List<PrayerItem> all) => [
     for (final item in all)
@@ -32,29 +35,26 @@ class PrayerListNotifier extends StateNotifier<List<PrayerItem>> {
 
   /// Adds [text] to the end of the list. Returns false if it was blank.
   Future<bool> add(String text) async {
-    final trimmed = text.trim();
+    var trimmed = text.trim();
     if (trimmed.isEmpty) return false;
+    if (trimmed.length > PrayerListRepository.maxTextLength) {
+      trimmed = trimmed.substring(0, PrayerListRepository.maxTextLength);
+    }
     final now = _clock();
     await _commit([
       ..._repository.readAll(),
-      PrayerItem(
-        // Time plus a counter: unique across devices without a uuid package.
-        id: '${DateTime.now().microsecondsSinceEpoch}-${_counter++}',
-        text: trimmed,
-        createdAt: now,
-        updatedAt: now,
-      ),
+      PrayerItem(id: _newId(), text: trimmed, createdAt: now, updatedAt: now),
     ]);
     return true;
   }
 
   Future<void> remove(String id) async {
+    final all = _repository.readAll();
+    if (!all.any((item) => item.id == id && !item.deleted)) return;
     final now = _clock();
     await _commit([
-      for (final item in _repository.readAll())
-        item.id == id && !item.deleted
-            ? item.copyWith(deleted: true, updatedAt: now)
-            : item,
+      for (final item in all)
+        item.id == id ? item.copyWith(deleted: true, updatedAt: now) : item,
     ]);
   }
 
@@ -73,8 +73,12 @@ class PrayerListNotifier extends StateNotifier<List<PrayerItem>> {
   }
 
   Future<void> _commit(List<PrayerItem> all) async {
-    await _repository.writeAll(all);
+    final saving = _repository.writeAll(all);
+    // Update the screen in this same frame, before the disk write finishes:
+    // a swiped-away Dismissible must be gone from the list by the next
+    // build, or Flutter throws.
     state = _visible(_repository.readAll());
+    await saving;
     _syncTrigger.schedule();
   }
 }

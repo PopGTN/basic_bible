@@ -1,4 +1,5 @@
 import 'package:basic_bible/src/features/reader/data/reader_position_keys.dart';
+import 'package:basic_bible/src/features/sync/data/app_data_sync.dart';
 import 'package:basic_bible/src/features/sync/data/drive_app_data_file_api.dart';
 import 'package:basic_bible/src/features/sync/models/reading_position.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -47,38 +48,41 @@ class ReadingPositionStore {
       _prefs.setString(syncedStateKey, state);
 }
 
-/// One reading-position sync pass against `reading_position.sync`.
-class ReadingPositionSyncRepository {
+/// Keeps the reading position in sync as `reading_position.sync`.
+///
+/// The reader is never moved: a newer position from another device is
+/// handed to [onOffer] once, for the app to offer ("Continue reading").
+/// When neither side moved since the last pass, nothing is downloaded.
+class ReadingPositionSyncRepository implements AppDataDocumentSync {
   ReadingPositionSyncRepository({
     required ReadingPositionStore store,
-    required Future<String> Function() accessToken,
     required DriveAppDataFileApi api,
+    this.onOffer,
   }) : _store = store,
-       _accessToken = accessToken,
        _api = api;
 
   final ReadingPositionStore _store;
-  final Future<String> Function() _accessToken;
   final DriveAppDataFileApi _api;
+  final void Function(ReadingPosition position)? onOffer;
 
-  static const fileName = AppDataFiles.readingPosition;
+  @override
+  String get fileName => AppDataFiles.readingPosition;
 
-  /// Returns a newer position from another device to offer the user, or
-  /// null.
-  Future<ReadingPosition?> syncOnce() async {
-    final token = await _accessToken();
-    final file = await _api.find(token, fileName);
+  @override
+  Future<void> sync(String accessToken, DriveAppDataFile? file) async {
     final local = _store.read();
-
-    if (file != null && _store.syncedState == _state(file.digest, local)) {
-      return null; // nothing moved here or in the cloud since last time
+    if (file == null && local == null) return; // never moved anywhere
+    final state = _state(file?.digest, local);
+    if (file != null && _store.syncedState == state) {
+      return; // nothing moved here or in the cloud since last time
     }
 
-    // An unreadable file is treated as absent: a position is cheap to lose
-    // and the next move overwrites it.
+    // An unreadable file is treated as absent: the next move replaces it.
     final remote = file == null
         ? null
-        : ReadingPosition.tryParse(await _api.download(token, file.fileId));
+        : ReadingPosition.tryParse(
+            await _api.download(accessToken, file.fileId),
+          );
 
     final action = decideReadingPosition(
       local: local,
@@ -86,20 +90,23 @@ class ReadingPositionSyncRepository {
       lastOfferedAt: _store.lastOfferedAt,
     );
     var cloudDigest = file?.digest;
-    if (action == ReadingPositionAction.upload) {
-      final content = local!.toJsonString();
-      await _api.upload(
-        accessToken: token,
-        name: fileName,
-        content: content,
-        existingFileId: file?.fileId,
-      );
-      cloudDigest = contentDigest(content);
-    } else if (action == ReadingPositionAction.offer) {
-      await _store.recordOffered(remote!.changedAt);
+    switch (action) {
+      case ReadingPositionAction.upload:
+        final content = local!.toJsonString();
+        await _api.upload(
+          accessToken: accessToken,
+          name: fileName,
+          content: content,
+          existingFileId: file?.fileId,
+        );
+        cloudDigest = contentDigest(content);
+      case ReadingPositionAction.offer:
+        await _store.recordOffered(remote!.changedAt);
+        onOffer?.call(remote);
+      case ReadingPositionAction.none:
+        break;
     }
     await _store.recordSyncedState(_state(cloudDigest, local));
-    return action == ReadingPositionAction.offer ? remote : null;
   }
 
   static String _state(String? cloudDigest, ReadingPosition? local) =>

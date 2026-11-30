@@ -76,16 +76,24 @@ void main() {
   group('codec', () {
     test('round trips', () {
       final items = [item('a', text: 'Mary', created: 2, updated: 3)];
-      expect(decodePrayerSyncDoc(encodePrayerSyncDoc(items)), items);
+      final doc = decodePrayerSyncDoc(encodePrayerSyncDoc(items));
+      expect((doc as PrayerSyncDocItems).items, items);
     });
 
-    test('an unusable document is rejected, bad entries are skipped', () {
-      expect(decodePrayerSyncDoc('nope'), isNull);
-      expect(decodePrayerSyncDoc('{"items": 3}'), isNull);
-      final parsed = decodePrayerSyncDoc(
+    test('tells corrupt files from newer-version files', () {
+      expect(decodePrayerSyncDoc('nope'), isA<PrayerSyncDocCorrupt>());
+      expect(decodePrayerSyncDoc('{"items": 3}'), isA<PrayerSyncDocCorrupt>());
+      expect(
+        decodePrayerSyncDoc('{"schema": 2, "whatever": true}'),
+        isA<PrayerSyncDocTooNew>(),
+      );
+    });
+
+    test('bad entries are skipped, the rest kept', () {
+      final doc = decodePrayerSyncDoc(
         '{"schema":1,"items":[{"id":"a","text":"Mary","createdAt":1},5]}',
       );
-      expect(parsed!.map((i) => i.text), ['Mary']);
+      expect((doc as PrayerSyncDocItems).items.map((i) => i.text), ['Mary']);
     });
   });
 }

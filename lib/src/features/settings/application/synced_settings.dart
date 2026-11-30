@@ -26,14 +26,21 @@ class SyncedSetting {
   });
 
   /// A setting owned by a Riverpod provider that reads its preference when
-  /// created; invalidating the provider re-reads it.
-  SyncedSetting.provider(String key, ProviderBase<Object?> provider)
-    : this(
-        key: key,
-        watch: (ref, onChange) =>
-            ref.listen(provider, (_, _) => onChange()).close,
-        reload: (ref, _) => ref.invalidate(provider),
-      );
+  /// created; by default invalidating the provider re-reads it. Pass
+  /// [reload] for providers that load asynchronously, so the app does not
+  /// flash the default value while they reload.
+  SyncedSetting.provider(
+    String key,
+    ProviderBase<Object?> provider, {
+    void Function(Ref ref)? reload,
+  }) : this(
+         key: key,
+         watch: (ref, onChange) =>
+             ref.listen(provider, (_, _) => onChange()).close,
+         reload: reload == null
+             ? (ref, _) => ref.invalidate(provider)
+             : (ref, _) => reload(ref),
+       );
 
   /// A setting owned by an app-wide service exposing a [ValueListenable].
   SyncedSetting.service(
@@ -66,8 +73,16 @@ class SyncedSetting {
 /// Adding a setting here is all that is needed to sync it.
 final List<SyncedSetting> syncedSettings = [
   // Appearance and language.
-  SyncedSetting.provider('themeMode', themeProvider),
-  SyncedSetting.provider('languageCode', languageProvider),
+  SyncedSetting.provider(
+    'themeMode',
+    themeProvider,
+    reload: (ref) => ref.read(themeProvider.notifier).reload(),
+  ),
+  SyncedSetting.provider(
+    'languageCode',
+    languageProvider,
+    reload: (ref) => ref.read(languageProvider.notifier).reload(),
+  ),
   SyncedSetting.provider('reader_book_name_mode', bookNameModeProvider),
   SyncedSetting.provider(
     'app_open_bible_tab_by_default',

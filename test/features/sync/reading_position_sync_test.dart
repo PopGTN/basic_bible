@@ -1,3 +1,4 @@
+import 'package:basic_bible/src/features/sync/data/drive_app_data_file_api.dart';
 import 'package:basic_bible/src/features/sync/data/reading_position_sync_repository.dart';
 import 'package:basic_bible/src/features/sync/models/reading_position.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -63,24 +64,44 @@ void main() {
     late FakeAppDataDrive drive;
     setUp(() => drive = FakeAppDataDrive());
 
-    Future<(ReadingPositionStore, ReadingPositionSyncRepository)> device(
+    Future<(ReadingPositionStore, Future<ReadingPosition?> Function())> device(
       Map<String, Object> values,
     ) async {
       SharedPreferences.setMockInitialValues(values);
       final store = ReadingPositionStore(await SharedPreferences.getInstance());
-      return (
-        store,
-        ReadingPositionSyncRepository(
-          store: store,
-          accessToken: () async => 'token',
-          api: drive,
-        ),
+      final repository = ReadingPositionSyncRepository(
+        store: store,
+        api: drive,
       );
+      ReadingPosition? offered;
+      final withOffer = ReadingPositionSyncRepository(
+        store: store,
+        api: drive,
+        onOffer: (p) => offered = p,
+      );
+      assert(repository.fileName == AppDataFiles.readingPosition);
+      // One pass, the way the runner does it; returns any offer.
+      Future<ReadingPosition?> pass() async {
+        offered = null;
+        await withOffer.sync(
+          'token',
+          await drive.find(AppDataFiles.readingPosition),
+        );
+        return offered;
+      }
+
+      return (store, pass);
     }
+
+    test('a device that never moved costs nothing', () async {
+      final (_, sync) = await device({});
+      await sync();
+      expect((drive.downloads, drive.uploads), (0, 0));
+    });
 
     test('an untouched first-launch position is never uploaded', () async {
       final (_, sync) = await device({'bible_book': 'GEN', 'bible_chapter': 1});
-      await sync.syncOnce();
+      await sync();
       expect(drive.uploads, 0);
     });
 
@@ -92,27 +113,27 @@ void main() {
         'bible_translation': 'web',
         ReadingPositionStore.changedAtKey: 500,
       });
-      await phone.syncOnce();
+      await phone();
 
       final (_, tablet) = await device({
         'bible_book': 'GEN',
         'bible_chapter': 1,
         ReadingPositionStore.changedAtKey: 100,
       });
-      final offer = await tablet.syncOnce();
+      final offer = await tablet();
       expect(offer?.bookId, 'JHN');
       expect(offer?.verse, 16);
       expect(offer?.translationId, 'web');
 
       // Offered once only, and the next pass is a single lookup.
       drive.resetCounts();
-      expect(await tablet.syncOnce(), isNull);
-      expect((drive.finds, drive.downloads, drive.uploads), (1, 0, 0));
+      expect(await tablet(), isNull);
+      expect((drive.lookups, drive.downloads, drive.uploads), (1, 0, 0));
     });
 
     test('the reader is never moved by sync', () async {
       drive.put(
-        ReadingPositionSyncRepository.fileName,
+        AppDataFiles.readingPosition,
         pos('JHN', 3, 500).toJsonString(),
       );
       final (store, sync) = await device({
@@ -120,7 +141,7 @@ void main() {
         'bible_chapter': 1,
         ReadingPositionStore.changedAtKey: 100,
       });
-      await sync.syncOnce();
+      await sync();
       expect(store.read()!.bookId, 'GEN');
     });
   });

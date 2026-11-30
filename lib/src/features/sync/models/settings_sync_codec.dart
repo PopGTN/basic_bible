@@ -37,8 +37,8 @@ bool settingValuesEqual(Object? a, Object? b) {
 
 Object _canonical(Object value) => value is List ? value.join('\u0000') : value;
 
-/// Wire format version of the settings file. Readers must keep accepting
-/// older versions.
+/// Wire format version of the settings file. Bump only for changes older
+/// app versions cannot read; they then leave the file alone.
 const int settingsSyncSchemaVersion = 1;
 
 /// Encodes [entries] with keys sorted, so equal maps always produce the same
@@ -64,19 +64,43 @@ Map<String, Object> _encodeEntry(SettingEntry entry) {
   return {'type': type, 'value': value, 'changedAt': entry.changedAt};
 }
 
-/// Parses a settings document. Returns null when the document as a whole is
-/// unusable (so a bad file is reported, never merged and overwritten).
-/// Entries for keys outside [allowedKeys], or with a bad shape, are skipped:
-/// a newer app version may sync settings this one does not know.
-Map<String, SettingEntry>? decodeSettingsDoc(
+/// The outcome of reading a settings file.
+sealed class SettingsSyncDoc {
+  const SettingsSyncDoc();
+}
+
+/// A readable file. Unknown keys and bad entries have been skipped: a newer
+/// app version may sync settings this one does not know.
+class SettingsSyncDocEntries extends SettingsSyncDoc {
+  const SettingsSyncDocEntries(this.entries);
+  final Map<String, SettingEntry> entries;
+}
+
+/// Written by a newer app version in a format this one cannot read.
+class SettingsSyncDocTooNew extends SettingsSyncDoc {
+  const SettingsSyncDocTooNew();
+}
+
+/// Not a settings file at all (damaged or truncated).
+class SettingsSyncDocCorrupt extends SettingsSyncDoc {
+  const SettingsSyncDocCorrupt();
+}
+
+SettingsSyncDoc decodeSettingsDoc(
   String raw, {
   required Set<String> allowedKeys,
 }) {
   try {
     final decoded = jsonDecode(raw);
-    if (decoded is! Map || decoded['settings'] is! Map) return null;
+    if (decoded is! Map) return const SettingsSyncDocCorrupt();
+    final schema = decoded['schema'];
+    if (schema is int && schema > settingsSyncSchemaVersion) {
+      return const SettingsSyncDocTooNew();
+    }
+    final settings = decoded['settings'];
+    if (settings is! Map) return const SettingsSyncDocCorrupt();
     final result = <String, SettingEntry>{};
-    (decoded['settings'] as Map).forEach((key, entry) {
+    settings.forEach((key, entry) {
       if (key is! String || !allowedKeys.contains(key) || entry is! Map) {
         return;
       }
@@ -86,9 +110,9 @@ Map<String, SettingEntry>? decodeSettingsDoc(
         result[key] = SettingEntry(value, changedAt);
       }
     });
-    return result;
-  } catch (_) {
-    return null;
+    return SettingsSyncDocEntries(result);
+  } on FormatException {
+    return const SettingsSyncDocCorrupt();
   }
 }
 

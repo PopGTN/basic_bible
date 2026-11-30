@@ -8,13 +8,13 @@ class FakeAppDataDrive implements DriveAppDataFileApi {
   /// Digest stamps; a name missing here models an unstamped file.
   final Map<String, String> digests = {};
 
-  int finds = 0, downloads = 0, uploads = 0;
+  int lookups = 0, downloads = 0, uploads = 0;
 
   /// Runs after each download, before it returns (simulates a local edit
   /// made while a sync is in flight).
   Future<void> Function()? afterDownload;
 
-  void resetCounts() => finds = downloads = uploads = 0;
+  void resetCounts() => lookups = downloads = uploads = 0;
 
   /// Puts [content] in Drive the way another device would (stamped).
   void put(String name, String content) {
@@ -22,11 +22,21 @@ class FakeAppDataDrive implements DriveAppDataFileApi {
     digests[name] = contentDigest(content);
   }
 
+  /// Looks one file up the way the runner would.
+  Future<DriveAppDataFile?> find(String name) async =>
+      (await findAll('token', [name]))[name];
+
   @override
-  Future<DriveAppDataFile?> find(String accessToken, String name) async {
-    finds++;
-    if (!contents.containsKey(name)) return null;
-    return DriveAppDataFile(fileId: name, digest: digests[name]);
+  Future<Map<String, DriveAppDataFile>> findAll(
+    String accessToken,
+    Iterable<String> names,
+  ) async {
+    lookups++;
+    return {
+      for (final name in names)
+        if (contents.containsKey(name))
+          name: DriveAppDataFile(fileId: name, digest: digests[name]),
+    };
   }
 
   @override
