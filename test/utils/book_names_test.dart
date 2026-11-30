@@ -159,6 +159,15 @@ void main() {
     expect(preferredBookName(kjvSong), 'Song of Solomon');
   });
 
+  test('English app-language names call SNG "Song of Solomon" ("Solomon" short)', () {
+    const style = BookNameStyle(
+      mode: BookNameMode.appLanguage,
+      languageCode: 'en',
+    );
+    expect(preferredBookName(kjvSong, style: style), 'Song of Solomon');
+    expect(shortBookName(kjvSong, style: style), 'Solomon');
+  });
+
   test('no bracketed name when the translation is in the app language', () {
     const style = BookNameStyle(mode: BookNameMode.both, languageCode: 'en');
     for (final lang in ['en', 'en-US', 'eng']) {

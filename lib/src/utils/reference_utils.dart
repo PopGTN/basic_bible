@@ -320,12 +320,13 @@ final _shortFileBookNames = Expando<String>('shortFileBookName');
 
 /// Just the book's name, for the reference bar and reference screen:
 /// "Solomon", not "The Song of Solomon". Spelled as in the translation's
-/// file, or the app language's standard name in [BookNameMode.appLanguage].
+/// file, or the app language's standard name in [BookNameMode.appLanguage]
+/// (shortened the same way: "Song of Solomon" → "Solomon").
 String shortBookName(BibleBook book, {BookNameStyle? style}) {
   style ??= BookNameStyle.current;
   if (style.mode == BookNameMode.appLanguage) {
     final canonical = canonicalBookName(book.id, style.languageCode);
-    if (canonical != null) return canonical;
+    if (canonical != null) return shortenBookName(canonical);
   }
   return _shortFileBookNames[book] ??= shortenBookName(fileBookName(book));
 }
@@ -345,7 +346,7 @@ String shortBookNameForReference(List<BibleBook> books, String bookId) {
 /// With [translationLanguage] known, it is shown whenever the translation is
 /// in another language than the app (unless the setting already shows
 /// app-language names), and never when they match: KJV "Song of Solomon"
-/// gets no "(Song of Songs)" in an English app. Without it, only the
+/// gets no English name added in an English app. Without it, only the
 /// [BookNameMode.both] setting adds it.
 String? secondaryBookName(
   BibleBook book, {
@@ -454,7 +455,7 @@ String? _canonicalBookNameOrNull(String bookId) {
     'PSA': 'Psalms',
     'PRO': 'Proverbs',
     'ECC': 'Ecclesiastes',
-    'SNG': 'Song of Songs',
+    'SNG': 'Song of Solomon',
     'ISA': 'Isaiah',
     'JER': 'Jeremiah',
     'LAM': 'Lamentations',
@@ -533,6 +534,7 @@ String? _mapBookNameToId(String bookName) {
     'Proverbs': 'PRO',
     'Ecclesiastes': 'ECC',
     'Song of Solomon': 'SNG',
+    'Song of Songs': 'SNG',
     'Isaiah': 'ISA',
     'Jeremiah': 'JER',
     'Lamentations': 'LAM',
