@@ -1,7 +1,7 @@
-import 'package:basic_bible/src/utils/app_strings.dart';
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:basic_bible/src/utils/app_strings.dart';
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 
@@ -32,7 +32,6 @@ Future<Uint8List> fetchVerifiedHttps(
   Uri uri, {
   required http.Client client,
   required int maxBytes,
-  required String actionLabel,
   int? expectedSize,
   String? expectedSha256,
   Duration timeout = const Duration(seconds: 20),
@@ -60,7 +59,9 @@ Future<Uint8List> fetchVerifiedHttps(
         .send(http.Request('GET', uri))
         .timeout(timeout);
     if (response.statusCode != 200) {
-      throw VerifiedDownloadException('HTTP ${response.statusCode}');
+      throw VerifiedDownloadException(
+        AppStrings.current.downloadHttpError(response.statusCode),
+      );
     }
     if ((response.contentLength ?? 0) > maxBytes) {
       throw VerifiedDownloadException(
@@ -83,8 +84,17 @@ Future<Uint8List> fetchVerifiedHttps(
     final bytes = builder.takeBytes();
     verifySha256(bytes, expectedSha256);
     return bytes;
+  } on VerifiedDownloadException {
+    // Already a user-facing message (bad status, too large, checksum).
+    rethrow;
   } on TimeoutException {
     throw VerifiedDownloadException(AppStrings.current.downloadTimedOut);
+  } on http.ClientException {
+    // No network, DNS failure, connection reset (http wraps these on every
+    // platform, including the web).
+    throw VerifiedDownloadException(
+      AppStrings.current.downloadConnectionFailed,
+    );
   } catch (error) {
     throw VerifiedDownloadException(
       AppStrings.current.downloadRequestFailed('$error'),

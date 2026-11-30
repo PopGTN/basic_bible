@@ -1,4 +1,5 @@
 import 'package:basic_bible/src/utils/app_strings.dart';
+
 const bool usesFileBackedStorage = false;
 const bool supportsDirectFileImport = false;
 

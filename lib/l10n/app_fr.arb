@@ -561,5 +561,7 @@
   "comingSoonBody": "Cette entrée de menu est désormais redirigée volontairement au lieu de pointer vers un écran inexistant.",
   "openSettingsAction": "Ouvrir les paramètres",
   "otherPageTitle": "Autre page",
-  "otherPageBody": "Cette page ne fait pas partie des onglets du bas"
+  "otherPageBody": "Cette page ne fait pas partie des onglets du bas",
+  "downloadHttpError": "Le serveur a répondu par une erreur (HTTP {code}).",
+  "downloadConnectionFailed": "Connexion impossible. Vérifiez votre connexion Internet et réessayez."
 }

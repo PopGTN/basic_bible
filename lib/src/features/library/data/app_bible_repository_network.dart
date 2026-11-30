@@ -87,7 +87,6 @@ extension AppBibleRepositoryNetwork on AppBibleRepository {
         artifact: artifact,
         responseBody: await _fetchRemoteArtifactBytes(
           artifact,
-          actionLabel: 'download ${translation.name}',
           onProgress: onProgress,
         ),
       );
@@ -164,11 +163,7 @@ extension AppBibleRepositoryNetwork on AppBibleRepository {
     }
 
     final books = await _parseBibleBytes(
-      await _fetchRemoteArtifactBytes(
-        artifact,
-        actionLabel: 'open ${translation.name}',
-        onProgress: onProgress,
-      ),
+      await _fetchRemoteArtifactBytes(artifact, onProgress: onProgress),
     );
     if (books.isEmpty) {
       throw Exception(
@@ -193,14 +188,12 @@ extension AppBibleRepositoryNetwork on AppBibleRepository {
   /// [fetchVerifiedHttps] so hymnal downloads share them.
   Future<Uint8List> _fetchRemoteArtifactBytes(
     BibleTranslationArtifact artifact, {
-    required String actionLabel,
     DownloadProgressCallback? onProgress,
   }) {
     return fetchVerifiedHttps(
       Uri.parse(artifact.downloadUrl),
       client: AppBibleRepository._httpClient,
       maxBytes: _maxDownloadBytes,
-      actionLabel: actionLabel,
       expectedSize: artifact.sizeBytes,
       expectedSha256: artifact.sha256,
       timeout: AppBibleRepository._remoteRequestTimeout,

@@ -11,9 +11,14 @@ class AppStrings {
 
   static String languageCode = 'en';
 
+  static String? _cachedCode;
+  static AppLocalizations? _cached;
+
   static AppLocalizations get current {
+    if (_cachedCode == languageCode) return _cached!;
     final locale = Locale(languageCode);
-    return AppLocalizations.delegate.isSupported(locale)
+    _cachedCode = languageCode;
+    return _cached = AppLocalizations.delegate.isSupported(locale)
         ? lookupAppLocalizations(locale)
         : lookupAppLocalizations(const Locale('en'));
   }

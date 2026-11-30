@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:basic_bible/src/services/verified_download.dart';
+import 'package:basic_bible/src/utils/app_strings.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -21,7 +22,6 @@ void main() {
     Uri.parse(url),
     client: client,
     maxBytes: maxBytes,
-    actionLabel: 'download test',
     expectedSha256: sha,
     expectedSize: expectedSize,
     allowLocalhostHttp: allowLocal,
@@ -79,13 +79,45 @@ void main() {
         Uri.parse('https://example.org/x'),
         client: failing,
         maxBytes: 1024,
-        actionLabel: 'x',
       ),
       throwsA(
         isA<VerifiedDownloadException>().having(
           (e) => e.message,
           'message',
           contains('404'),
+        ),
+      ),
+    );
+  });
+
+  test('its own errors are not wrapped in a generic one', () {
+    expect(
+      fetch('https://example.org/a.json', sha: 'ab' * 32),
+      throwsA(
+        isA<VerifiedDownloadException>().having(
+          (e) => e.message,
+          'message',
+          AppStrings.current.downloadIntegrityFailed,
+        ),
+      ),
+    );
+  });
+
+  test('a network failure reads as a connection problem', () {
+    final offline = MockClient(
+      (request) async => throw http.ClientException('Failed host lookup'),
+    );
+    expect(
+      fetchVerifiedHttps(
+        Uri.parse('https://example.org/x'),
+        client: offline,
+        maxBytes: 1024,
+      ),
+      throwsA(
+        isA<VerifiedDownloadException>().having(
+          (e) => e.message,
+          'message',
+          AppStrings.current.downloadConnectionFailed,
         ),
       ),
     );

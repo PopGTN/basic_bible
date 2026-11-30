@@ -1087,5 +1087,14 @@
   "comingSoonBody": "This menu entry is now routed intentionally instead of pointing to a missing screen.",
   "openSettingsAction": "Open Settings",
   "otherPageTitle": "Other Page",
-  "otherPageBody": "This page is not part of the bottom tabs"
+  "otherPageBody": "This page is not part of the bottom tabs",
+  "downloadHttpError": "The server responded with an error (HTTP {code}).",
+  "@downloadHttpError": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadConnectionFailed": "Could not connect. Please check your internet connection and try again."
 }

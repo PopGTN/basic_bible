@@ -76,8 +76,9 @@ class _AdvancedSettingsScreenState
     if (_savingCatalogUrl) return;
     final validationError = _catalogUrlValidationError;
     if (validationError != null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(validationError)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(validationError)));
       return;
     }
     FocusScope.of(context).unfocus();
@@ -144,8 +145,9 @@ class _AdvancedSettingsScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            AppLocalizations.of(context)!
-                .advancedCouldNotResetCatalog('$error'),
+            AppLocalizations.of(
+              context,
+            )!.advancedCouldNotResetCatalog('$error'),
           ),
         ),
       );
@@ -223,8 +225,9 @@ class _AdvancedSettingsScreenState
             const SizedBox(height: 24),
             Text(
               AppLocalizations.of(context)!.advancedExportHeading,
-              style: Theme.of(context).textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
             Text(
@@ -250,8 +253,9 @@ class _AdvancedSettingsScreenState
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     child: Text(
-                      AppLocalizations.of(context)!
-                          .noDownloadedTranslationsToExport,
+                      AppLocalizations.of(
+                        context,
+                      )!.noDownloadedTranslationsToExport,
                     ),
                   );
                 }
@@ -272,8 +276,9 @@ class _AdvancedSettingsScreenState
                 ),
               ),
               error: (e, _) => Text(
-                AppLocalizations.of(context)!
-                    .advancedFailedToLoadTranslations('$e'),
+                AppLocalizations.of(
+                  context,
+                )!.advancedFailedToLoadTranslations('$e'),
               ),
             ),
           ],
@@ -422,8 +427,9 @@ class _TranslationExportTileState extends State<_TranslationExportTile> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              AppLocalizations.of(context)!
-                  .advancedExportCompleted(widget.translation.name),
+              AppLocalizations.of(
+                context,
+              )!.advancedExportCompleted(widget.translation.name),
             ),
             duration: const Duration(seconds: 4),
           ),

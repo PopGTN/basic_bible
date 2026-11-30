@@ -30,14 +30,12 @@ class BookNameModeNotifier extends StateNotifier<BookNameMode> {
   }
 }
 
-/// The setting combined with the app language. Reading it also publishes it
-/// to [BookNameStyle.current], which the reference formatters use, so the app
-/// root watches this provider to keep that in sync.
+/// The setting combined with the app language. The app root copies it into
+/// [BookNameStyle.current] for the reference formatters; screens that show
+/// book names watch it so they rebuild when it changes.
 final bookNameStyleProvider = Provider<BookNameStyle>((ref) {
-  final style = BookNameStyle(
+  return BookNameStyle(
     mode: ref.watch(bookNameModeProvider),
     languageCode: ref.watch(languageProvider),
   );
-  BookNameStyle.current = style;
-  return style;
 });

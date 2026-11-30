@@ -276,7 +276,6 @@ class HymnalRepository {
       Uri.parse(entry.downloadUrl),
       client: _client,
       maxBytes: kMaxHymnalBytes,
-      actionLabel: 'download "${entry.title}"',
       expectedSize: entry.sizeBytes,
       expectedSha256: entry.sha256,
       onProgress: onProgress,

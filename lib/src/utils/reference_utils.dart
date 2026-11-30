@@ -246,23 +246,22 @@ String? canonicalBookName(String bookId, String languageCode) {
   return _canonicalBookNameOrNull(bookId);
 }
 
+/// [fileBookName] results. Book names are formatted for every visible verse,
+/// reference and picker row (and in sort comparators), so each book's name is
+/// worked out once; books are immutable, and the cache goes with them.
+final _fileBookNames = Expando<String>('fileBookName');
+
 /// The name the Bible translation's own file gives the book.
 ///
 /// The parser fills [BibleBook.name] from a built-in English table, so for a
 /// non-English translation it is English no matter what the file says. The
-/// file's real names are its table-of-contents labels (USFM `\toc1`/`\toc2`),
-/// so those come first; of the long and short labels the shorter one reads
-/// best in lists. Abbreviations (level 3) are never used here.
-String fileBookName(BibleBook book) {
-  String? best;
-  for (final label in book.tocLabels) {
-    if (label.level != 1 && label.level != 2) continue;
-    final text = label.text.trim();
-    if (text.length < 2 || text.length > 40 || text.contains('\n')) continue;
-    if (_isPlaceholderBookName(text, book.id)) continue;
-    if (best == null || text.length < best.length) best = text;
-  }
-  if (best != null) return best;
+/// file's real names are its table-of-contents labels, so those come first.
+String fileBookName(BibleBook book) =>
+    _fileBookNames[book] ??= _computeFileBookName(book);
+
+String _computeFileBookName(BibleBook book) {
+  final tocName = _tocBookName(book);
+  if (tocName != null) return tocName;
 
   final primaryName = book.name.trim();
   if (primaryName.isNotEmpty && !_isPlaceholderBookName(primaryName, book.id)) {
@@ -287,6 +286,32 @@ String fileBookName(BibleBook book) {
   }
 
   return humanizeBookId(book.id);
+}
+
+/// The best name among the book's table-of-contents labels, or null.
+///
+/// USFX keeps the USFM levels: 1 is the long title ("The First Book of Moses,
+/// Commonly Called Genesis"), 2 the short name ("Genesis"), 3 an abbreviation
+/// (never a display name). The shorter of 1 and 2 reads best in lists.
+///
+/// OSIS has no such levels: the parser numbers every title before chapter 1
+/// (1, 2, 3...), so after the book title come introduction headings, which it
+/// also stores as introduction blocks. A real short name never is one, so a
+/// level-2 label matching an introduction block is skipped.
+String? _tocBookName(BibleBook book) {
+  String? best;
+  for (final label in book.tocLabels) {
+    if (label.level != 1 && label.level != 2) continue;
+    final text = label.text.trim();
+    if (text.length < 2 || text.length > 40 || text.contains('\n')) continue;
+    if (_isPlaceholderBookName(text, book.id)) continue;
+    if (label.level == 2 &&
+        book.introductionBlocks.any((block) => block.text.trim() == text)) {
+      continue;
+    }
+    if (best == null || text.length < best.length) best = text;
+  }
+  return best;
 }
 
 /// The book name to show, following the "Book names" setting.
@@ -331,11 +356,10 @@ String displayBookNameForReference(
   }
 
   final style = BookNameStyle.current;
-  return (style.mode == BookNameMode.appLanguage
-          ? canonicalBookName(referenceBookId, style.languageCode)
-          : _canonicalBookNameOrNull(referenceBookId)) ??
-      _canonicalBookNameOrNull(referenceBookId) ??
-      humanizeBookId(referenceBookId);
+  final canonical = style.mode == BookNameMode.appLanguage
+      ? canonicalBookName(referenceBookId, style.languageCode)
+      : _canonicalBookNameOrNull(referenceBookId);
+  return canonical ?? humanizeBookId(referenceBookId);
 }
 
 /// When a translation exposes a source-specific book ID we don't recognize,

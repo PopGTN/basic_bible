@@ -561,5 +561,7 @@
   "comingSoonBody": "Esta entrada del menú ahora se redirige a propósito en lugar de apuntar a una pantalla que no existe.",
   "openSettingsAction": "Abrir ajustes",
   "otherPageTitle": "Otra página",
-  "otherPageBody": "Esta página no forma parte de las pestañas inferiores"
+  "otherPageBody": "Esta página no forma parte de las pestañas inferiores",
+  "downloadHttpError": "El servidor respondió con un error (HTTP {code}).",
+  "downloadConnectionFailed": "No se pudo conectar. Comprueba tu conexión a Internet e inténtalo de nuevo."
 }

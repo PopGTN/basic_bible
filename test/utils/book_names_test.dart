@@ -2,17 +2,8 @@ import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:basic_bible/src/utils/reference_utils.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-BibleBook _book(
-  String id,
-  String name, {
-  List<BibleTocLabel> toc = const [],
-}) => BibleBook(
-  id: id,
-  name: name,
-  shortName: id,
-  bookNumber: 1,
-  tocLabels: toc,
-);
+BibleBook _book(String id, String name, {List<BibleTocLabel> toc = const []}) =>
+    BibleBook(id: id, name: name, shortName: id, bookNumber: 1, tocLabels: toc);
 
 void main() {
   tearDown(() => BookNameStyle.current = const BookNameStyle());
@@ -74,5 +65,31 @@ void main() {
     );
     expect(displayBookNameForReference([genese], 'GEN'), 'Génesis');
     expect(displayBookNameForReference(const [], 'JHN'), 'Juan');
+  });
+
+  test('an OSIS introduction heading is not taken for the name', () {
+    // OSIS numbers every title before chapter 1, and stores them as
+    // introduction blocks too.
+    const book = BibleBook(
+      id: 'GEN',
+      name: 'Genesis',
+      shortName: 'GEN',
+      bookNumber: 1,
+      tocLabels: [
+        BibleTocLabel(text: 'Das erste Buch Mose', level: 1),
+        BibleTocLabel(text: 'Einleitung', level: 2),
+      ],
+      introductionBlocks: [
+        BibleDocumentBlock(
+          kind: BibleDocumentBlockKind.heading,
+          text: 'Das erste Buch Mose',
+        ),
+        BibleDocumentBlock(
+          kind: BibleDocumentBlockKind.heading,
+          text: 'Einleitung',
+        ),
+      ],
+    );
+    expect(preferredBookName(book), 'Das erste Buch Mose');
   });
 }

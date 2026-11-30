@@ -561,5 +561,7 @@
   "comingSoonBody": "Dieser Menüeintrag wird jetzt gezielt umgeleitet, statt auf einen fehlenden Bildschirm zu verweisen.",
   "openSettingsAction": "Einstellungen öffnen",
   "otherPageTitle": "Andere Seite",
-  "otherPageBody": "Diese Seite gehört nicht zu den unteren Tabs"
+  "otherPageBody": "Diese Seite gehört nicht zu den unteren Tabs",
+  "downloadHttpError": "Der Server hat mit einem Fehler geantwortet (HTTP {code}).",
+  "downloadConnectionFailed": "Keine Verbindung möglich. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut."
 }

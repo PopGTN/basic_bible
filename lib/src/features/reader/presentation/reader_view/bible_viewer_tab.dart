@@ -356,16 +356,14 @@ class _BibleViewerTabState extends ConsumerState<BibleViewerTab> {
             error: (error, stack) => _ErrorView(
               message: AppLocalizations.of(
                 context,
-              )!.readerErrorMessage('$error'),
+              )!.readerErrorMessage(_loadErrorText(context, error)),
             ),
           ),
           loading: () => const _LoadingView(),
           error: (error, stack) => _ErrorView(
-            message: AppLocalizations.of(context)!.failedToLoadBible(
-              error is BibleLoadError
-                  ? error.localizedMessage(AppLocalizations.of(context)!)
-                  : '$error',
-            ),
+            message: AppLocalizations.of(
+              context,
+            )!.failedToLoadBible(_loadErrorText(context, error)),
           ),
         );
       },
@@ -527,6 +525,13 @@ BibleBook _resolveCurrentBook(List<BibleBook> books, String bookId) {
 
   return resolveBookFromReference(books, bookId) ?? books.first;
 }
+
+/// A load error in the app's language. The chapter provider passes the books
+/// loader's errors through, so both reader error views can receive one.
+String _loadErrorText(BuildContext context, Object error) =>
+    error is BibleLoadError
+    ? error.localizedMessage(AppLocalizations.of(context)!)
+    : '$error';
 
 BibleVerse? _findVerseInChapter(BibleChapter? chapter, int? verseNumber) {
   if (chapter == null || verseNumber == null) return null;

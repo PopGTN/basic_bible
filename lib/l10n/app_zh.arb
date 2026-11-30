@@ -561,5 +561,7 @@
   "comingSoonBody": "此菜单项现在会有意跳转到这里，而不是指向一个不存在的页面。",
   "openSettingsAction": "打开设置",
   "otherPageTitle": "其他页面",
-  "otherPageBody": "此页面不属于底部标签页"
+  "otherPageBody": "此页面不属于底部标签页",
+  "downloadHttpError": "服务器返回了错误（HTTP {code}）。",
+  "downloadConnectionFailed": "无法连接。请检查您的网络连接后重试。"
 }
