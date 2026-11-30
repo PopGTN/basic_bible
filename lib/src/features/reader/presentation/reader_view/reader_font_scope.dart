@@ -11,9 +11,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// (busy/error) never rebuild the reader, and a font change rebuilds only the
 /// text that depends on the theme.
 ///
-/// Sheets and dialogs copy the theme and default text style of the context
-/// that opens them, so anything inside this scope must open them with
-/// [outside]; otherwise their whole interface takes the reader font (#100).
+/// Only the Bible text should get the reader font (#100):
+/// - Sheets and dialogs copy the theme and default text style of the context
+///   that opens them, so open them with [outside].
+/// - Interface text drawn inside the scope, such as tooltips, should use
+///   [appTheme].
 class ReaderFontScope extends ConsumerWidget {
   const ReaderFontScope({super.key, required this.child});
 
@@ -31,21 +33,37 @@ class ReaderFontScope extends ConsumerWidget {
     return result;
   }
 
+  /// The app's theme without the reader font, for interface text inside the
+  /// scope. The same as `Theme.of(context)` when there is no scope above.
+  static ThemeData appTheme(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_AppTheme>()?.data ??
+      Theme.of(context);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final family = ref.watch(
-      readerFontProvider.select((state) => state.selected.family),
-    );
+    final family = ref.watch(readerFontFamilyProvider);
     if (family == null) return child;
     final theme = Theme.of(context);
-    return Theme(
-      data: theme.copyWith(
-        textTheme: theme.textTheme.apply(fontFamily: family),
-      ),
-      child: DefaultTextStyle.merge(
-        style: TextStyle(fontFamily: family),
-        child: child,
+    return _AppTheme(
+      data: theme,
+      child: Theme(
+        data: theme.copyWith(
+          textTheme: theme.textTheme.apply(fontFamily: family),
+        ),
+        child: DefaultTextStyle.merge(
+          style: TextStyle(fontFamily: family),
+          child: child,
+        ),
       ),
     );
   }
+}
+
+class _AppTheme extends InheritedWidget {
+  const _AppTheme({required this.data, required super.child});
+
+  final ThemeData data;
+
+  @override
+  bool updateShouldNotify(_AppTheme oldWidget) => data != oldWidget.data;
 }

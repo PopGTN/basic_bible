@@ -32,9 +32,7 @@ class _VerseDetailsSheet extends ConsumerWidget {
     final showSourceDetails = ref.watch(showSourceDetailsProvider);
     // The verse and the footnote/reference text use the reader font; the
     // rest of the sheet is app UI.
-    final readerFontFamily = ref.watch(
-      readerFontProvider.select((state) => state.selected.family),
-    );
+    final readerFontFamily = ref.watch(readerFontFamilyProvider);
     final versePreview = _VersePreviewText(
       verse: verse,
       annotationEntries: annotationEntries,
@@ -580,7 +578,7 @@ class _VerseAnnotationRow extends StatelessWidget {
 
   final _VerseAnnotationEntry entry;
 
-  /// The reader font, for the footnote or reference text.
+  /// The reader font, for the footnote or reference text (not its label).
   final String? fontFamily;
   final ValueChanged<_ReferenceTarget>? onReferenceTap;
 
@@ -623,7 +621,6 @@ class _VerseAnnotationRow extends StatelessWidget {
                             fontWeight: FontWeight.w400,
                             height: 1.5,
                             color: colors.onSurface,
-                            fontFamily: fontFamily,
                           ),
                           children: [
                             if (entry.originRef != null)
@@ -635,11 +632,15 @@ class _VerseAnnotationRow extends StatelessWidget {
                                   color: colors.onSurfaceVariant,
                                 ),
                               ),
-                            TextSpan(text: entry.bodyText),
+                            TextSpan(
+                              text: entry.bodyText,
+                              style: TextStyle(fontFamily: fontFamily),
+                            ),
                             if (entry.quotedText != null)
                               TextSpan(
                                 text: ' \u201c${entry.quotedText}\u201d',
-                                style: const TextStyle(
+                                style: TextStyle(
+                                  fontFamily: fontFamily,
                                   fontStyle: FontStyle.italic,
                                 ),
                               ),

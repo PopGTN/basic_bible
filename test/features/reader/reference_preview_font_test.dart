@@ -1,25 +1,9 @@
 import 'package:basic_bible/src/features/reader/presentation/reference_picker/reference_preview_sheet.dart';
 import 'package:basic_bible/src/features/settings/application/view_models/reader_font_view_models.dart';
-import 'package:basic_bible/src/features/settings/data/reader_font_repository.dart';
-import 'package:basic_bible/src/features/settings/models/reader_font.dart';
 import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
-const _font = ReaderFont(
-  id: 'test',
-  name: 'Test',
-  source: ReaderFontSource.imported,
-  family: 'TestFamily',
-);
-
-class _Controller extends ReaderFontController {
-  _Controller(super.repository) {
-    state = state.copyWith(selected: _font);
-  }
-}
 
 ResolvedReferencePreview _preview(int count) => ResolvedReferencePreview(
   reference: const BibleReference(bookId: 'JHN', chapter: 3, verse: 16),
@@ -38,19 +22,9 @@ void main() {
     WidgetTester tester,
     ResolvedReferencePreview preview,
   ) async {
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-    final repository = ReaderFontRepository(
-      prefs,
-      registrar: (family, files) async {},
-      assetKeys: () async => const [],
-      deviceFontDirectories: const [],
-    );
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          readerFontProvider.overrideWith((ref) => _Controller(repository)),
-        ],
+        overrides: [readerFontFamilyProvider.overrideWithValue('TestFamily')],
         child: MaterialApp(
           home: PassageText(
             preview: preview,

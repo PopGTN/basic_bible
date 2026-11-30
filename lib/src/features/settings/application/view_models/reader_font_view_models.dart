@@ -215,3 +215,10 @@ final readerFontProvider =
     StateNotifierProvider<ReaderFontController, ReaderFontState>((ref) {
       return ReaderFontController(ref.watch(readerFontRepositoryProvider));
     });
+
+/// The chosen reader font's family, or null for the app default. Bible text
+/// watches this rather than [readerFontProvider], so the font picker's
+/// progress and errors never rebuild it.
+final readerFontFamilyProvider = Provider<String?>((ref) {
+  return ref.watch(readerFontProvider.select((state) => state.selected.family));
+});

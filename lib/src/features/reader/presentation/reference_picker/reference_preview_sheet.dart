@@ -297,6 +297,7 @@ class _ReferencePreviewSheetState extends ConsumerState<ReferencePreviewSheet> {
 /// Verse text for a preview. A single verse renders as plain text; a passage
 /// prefixes each verse with its number (and `chapter:verse` when the passage
 /// crosses a chapter boundary) so the reader can tell where verses start.
+@visibleForTesting
 class PassageText extends ConsumerWidget {
   const PassageText({
     required this.preview,
@@ -311,9 +312,7 @@ class PassageText extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Only the verse text uses the reader font; verse numbers stay app UI.
-    final readerFontFamily = ref.watch(
-      readerFontProvider.select((state) => state.selected.family),
-    );
+    final readerFontFamily = ref.watch(readerFontFamilyProvider);
     final verseStyle = style?.copyWith(fontFamily: readerFontFamily);
     if (!preview.isPassage) {
       return Text(preview.verses.single.verse.text, style: verseStyle);

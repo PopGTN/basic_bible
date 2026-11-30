@@ -9,8 +9,6 @@ import 'package:basic_bible/src/features/reader/application/view_models/bible_li
 import 'package:basic_bible/src/features/reader/application/view_models/current_chapter_view_model.dart';
 import 'package:basic_bible/src/features/reader/presentation/reader_view/bible_viewer_tab.dart';
 import 'package:basic_bible/src/features/settings/application/view_models/reader_font_view_models.dart';
-import 'package:basic_bible/src/features/settings/data/reader_font_repository.dart';
-import 'package:basic_bible/src/features/settings/models/reader_font.dart';
 import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:basic_bible/src/services/shared_preferences_provider.dart';
 import 'package:flutter/material.dart';
@@ -22,23 +20,19 @@ const _family = 'TestReaderFont';
 const _verseText = 'For God so loved the world';
 const _noteText = 'My own note';
 
-class _FontController extends ReaderFontController {
-  _FontController(super.repository) {
-    state = state.copyWith(
-      selected: const ReaderFont(
-        id: 'test',
-        name: 'Test',
-        source: ReaderFontSource.imported,
-        family: _family,
-      ),
-    );
-  }
-}
-
 const _verse = BibleVerse(
   number: 1,
   text: _verseText,
-  footnotes: [BibleFootnote(text: 'A footnote', marker: 'a')],
+  footnotes: [
+    BibleFootnote(text: 'A footnote', marker: 'a'),
+    // A note with an origin label, drawn as "1:1 Labelled note".
+    BibleFootnote(
+      text: 'Labelled note',
+      marker: 'b',
+      label: '1:1',
+      bodyText: 'Labelled note',
+    ),
+  ],
 );
 const _chapter = BibleChapter(number: 1, verses: [_verse]);
 const _books = [
@@ -95,17 +89,11 @@ Future<void> _pumpReader(WidgetTester tester) async {
     'bible_chapter': 1,
   });
   final prefs = await SharedPreferences.getInstance();
-  final repository = ReaderFontRepository(
-    prefs,
-    registrar: (family, files) async {},
-    assetKeys: () async => const [],
-    deviceFontDirectories: const [],
-  );
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
-        readerFontProvider.overrideWith((ref) => _FontController(repository)),
+        readerFontFamilyProvider.overrideWithValue(_family),
         readableBibleBooksProvider.overrideWithValue(
           const AsyncValue.data(_books),
         ),
@@ -143,6 +131,22 @@ void main() {
     expect(_familiesOf(tester, _verseText, sheet), {_family});
     expect(_familiesOf(tester, 'Genesis 1:1', sheet), isNot(contains(_family)));
     expect(_familiesOf(tester, 'A footnote', sheet), {_family});
+    expect(_familiesOf(tester, 'Labelled note', sheet), {_family});
+    // The note's origin label is interface text, like the verse numbers.
+    expect(_familiesOf(tester, '1:1', sheet), isNot(contains(_family)));
+  });
+
+  testWidgets('verse button tooltips keep the app font', (tester) async {
+    await _pumpReader(tester);
+    await tester.longPress(find.byIcon(Icons.sticky_note_2_outlined).first);
+    await tester.pump(const Duration(seconds: 1));
+    final families = _familiesOf(
+      tester,
+      'View personal notes',
+      find.byType(MaterialApp),
+    );
+    expect(families, isNotEmpty);
+    expect(families, isNot(contains(_family)));
   });
 
   testWidgets('notes sheet: only the verse uses the reader font', (

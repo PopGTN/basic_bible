@@ -73,11 +73,7 @@ class _PersonalNotesSheet extends StatelessWidget {
                       verseText,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         height: 1.5,
-                        fontFamily: ref.watch(
-                          readerFontProvider.select(
-                            (state) => state.selected.family,
-                          ),
-                        ),
+                        fontFamily: ref.watch(readerFontFamilyProvider),
                       ),
                     ),
                   ),

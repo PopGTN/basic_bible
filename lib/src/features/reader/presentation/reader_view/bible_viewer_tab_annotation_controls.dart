@@ -15,24 +15,28 @@ class _VerseAnnotationButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
 
-    return Tooltip(
-      message: l10n.readerFootnotesTooltip,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onPressed,
-          borderRadius: BorderRadius.circular(14),
-          child: Ink(
-            width: compact ? 22 : 30,
-            height: compact ? 22 : 30,
-            decoration: BoxDecoration(
-              color: colors.surfaceContainerHighest.withValues(alpha: 0.38),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(
-              Icons.notes_outlined,
-              size: compact ? 14 : 18,
-              color: colors.onSurfaceVariant,
+    // The tooltip is interface text, so it keeps the app font (#100).
+    return Theme(
+      data: ReaderFontScope.appTheme(context),
+      child: Tooltip(
+        message: l10n.readerFootnotesTooltip,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onPressed,
+            borderRadius: BorderRadius.circular(14),
+            child: Ink(
+              width: compact ? 22 : 30,
+              height: compact ? 22 : 30,
+              decoration: BoxDecoration(
+                color: colors.surfaceContainerHighest.withValues(alpha: 0.38),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(
+                Icons.notes_outlined,
+                size: compact ? 14 : 18,
+                color: colors.onSurfaceVariant,
+              ),
             ),
           ),
         ),
@@ -52,24 +56,28 @@ class _VerseNoteButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
 
-    return Tooltip(
-      message: l10n.readerNotesTooltip,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onPressed,
-          borderRadius: BorderRadius.circular(14),
-          child: Ink(
-            width: compact ? 22 : 30,
-            height: compact ? 22 : 30,
-            decoration: BoxDecoration(
-              color: colors.surfaceContainerHighest.withValues(alpha: 0.38),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(
-              Icons.sticky_note_2_outlined,
-              size: compact ? 14 : 18,
-              color: colors.secondary,
+    // The tooltip is interface text, so it keeps the app font (#100).
+    return Theme(
+      data: ReaderFontScope.appTheme(context),
+      child: Tooltip(
+        message: l10n.readerNotesTooltip,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onPressed,
+            borderRadius: BorderRadius.circular(14),
+            child: Ink(
+              width: compact ? 22 : 30,
+              height: compact ? 22 : 30,
+              decoration: BoxDecoration(
+                color: colors.surfaceContainerHighest.withValues(alpha: 0.38),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(
+                Icons.sticky_note_2_outlined,
+                size: compact ? 14 : 18,
+                color: colors.secondary,
+              ),
             ),
           ),
         ),
