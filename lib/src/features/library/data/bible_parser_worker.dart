@@ -38,7 +38,7 @@ Future<List<BibleBook>> parseBibleContentToBooks(String content) async {
       BibleBook(
         id: book.id.toUpperCase(),
         name: book.title,
-        shortName: book.id.toUpperCase(),
+        shortName: _shortName(book.shortTitle, book.id),
         bookNumber: book.num,
         tocLabels: book.tocLabels,
         introductionBlocks: book.introductionBlocks,
@@ -67,6 +67,18 @@ Future<List<BibleBook>> parseBibleContentToBooks(String content) async {
   return books;
 }
 
+/// The file's short book name, or the book id when it has none (the value
+/// [BibleBook.shortName] held before files' short names were kept).
+///
+/// Deliberately not a [kCurrentParserVersion] bump: that re-downloads every
+/// installed translation and needs a new KJV snapshot. Translations pick this
+/// up when next downloaded or imported; until then the reader falls back to
+/// their stored TOC labels. Fold it into the next bump.
+String _shortName(String? shortTitle, String id) {
+  final trimmed = shortTitle?.trim() ?? '';
+  return trimmed.isEmpty ? id.toUpperCase() : trimmed;
+}
+
 // =============================================================================
 // Deserialization — maps raw JSON maps (from the native USFM parser) to models
 // =============================================================================
@@ -75,7 +87,7 @@ BibleBook mapSerializableBook(Map<String, dynamic> book) {
   return BibleBook(
     id: (book['id'] as String).toUpperCase(),
     name: book['title'] as String,
-    shortName: (book['id'] as String).toUpperCase(),
+    shortName: _shortName(book['shortTitle'] as String?, book['id'] as String),
     bookNumber: book['num'] as int,
     tocLabels: (book['tocLabels'] as List<dynamic>? ?? const [])
         .map((item) => BibleTocLabel.fromJson(item as Map<String, dynamic>))

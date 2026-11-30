@@ -251,68 +251,57 @@ String? canonicalBookName(String bookId, String languageCode) {
 /// worked out once; books are immutable, and the cache goes with them.
 final _fileBookNames = Expando<String>('fileBookName');
 
-/// The name the Bible translation's own file gives the book.
+/// The name the Bible translation's own file gives the book, in its
+/// language, for navigation: "Genesis", not "The First Book of Moses...".
 ///
-/// The parser fills [BibleBook.name] from a built-in English table, so for a
-/// non-English translation it is English no matter what the file says. The
-/// file's real names are its table-of-contents labels, so those come first.
+/// [BibleBook.name] can't be used for this: the parser fills it from a
+/// built-in English table. In order of preference:
+/// 1. [BibleBook.shortName]: the file's own short name (USFM `\h`/`\toc2`,
+///    OSIS `short`). It holds the book id when the file has none, or when the
+///    translation was parsed before short names were kept.
+/// 2. The table-of-contents short name (level 2), then long title (level 1).
+/// 3. The parser's name, the English name, then the id made readable.
 String fileBookName(BibleBook book) =>
     _fileBookNames[book] ??= _computeFileBookName(book);
 
 String _computeFileBookName(BibleBook book) {
-  final tocName = _tocBookName(book);
-  if (tocName != null) return tocName;
+  final shortName = book.shortName.trim();
+  if (_isUsableName(shortName, book.id)) return shortName;
+
+  for (final level in const [2, 1]) {
+    for (final label in book.tocLabels) {
+      if (label.level != level) continue;
+      final text = label.text.trim();
+      if (!_isUsableName(text, book.id)) continue;
+      if (level == 2 && _isLegacyOsisHeading(book, text)) continue;
+      return text;
+    }
+  }
 
   final primaryName = book.name.trim();
   if (primaryName.isNotEmpty && !_isPlaceholderBookName(primaryName, book.id)) {
     return primaryName;
   }
-
-  for (final tocLabel in book.tocLabels) {
-    final text = tocLabel.text.trim();
-    if (text.isNotEmpty && !_isPlaceholderBookName(text, book.id)) {
-      return text;
-    }
-  }
-
-  // If parser-side names are weak, prefer a full canonical name when the ID is
-  // recognizable instead of collapsing the reader UI to short codes like MAT.
-  final canonicalName = _canonicalBookNameOrNull(book.id);
-  if (canonicalName != null) return canonicalName;
-
-  final shortName = book.shortName.trim();
-  if (shortName.isNotEmpty && !_isPlaceholderBookName(shortName, book.id)) {
-    return shortName;
-  }
-
-  return humanizeBookId(book.id);
+  return _canonicalBookNameOrNull(book.id) ?? humanizeBookId(book.id);
 }
 
-/// The best name among the book's table-of-contents labels, or null.
-///
-/// USFX keeps the USFM levels: 1 is the long title ("The First Book of Moses,
-/// Commonly Called Genesis"), 2 the short name ("Genesis"), 3 an abbreviation
-/// (never a display name). The shorter of 1 and 2 reads best in lists.
-///
-/// OSIS has no such levels: the parser numbers every title before chapter 1
-/// (1, 2, 3...), so after the book title come introduction headings, which it
-/// also stores as introduction blocks. A real short name never is one, so a
-/// level-2 label matching an introduction block is skipped.
-String? _tocBookName(BibleBook book) {
-  String? best;
-  for (final label in book.tocLabels) {
-    if (label.level != 1 && label.level != 2) continue;
-    final text = label.text.trim();
-    if (text.length < 2 || text.length > 40 || text.contains('\n')) continue;
-    if (_isPlaceholderBookName(text, book.id)) continue;
-    if (label.level == 2 &&
-        book.introductionBlocks.any((block) => block.text.trim() == text)) {
-      continue;
-    }
-    if (best == null || text.length < best.length) best = text;
-  }
-  return best;
-}
+/// Whether [text] is an introduction heading that an older OSIS parse stored
+/// as a TOC label (it numbered every title before chapter 1). Those blocks
+/// are tagged `sourceTag: title`; USFX's `<h>` header (often the same text as
+/// a real short name) is not. Remove once a parser version bump has
+/// re-parsed every cached translation.
+bool _isLegacyOsisHeading(BibleBook book, String text) =>
+    book.introductionBlocks.any(
+      (block) =>
+          block.metadata['sourceTag'] == 'title' && block.text.trim() == text,
+    );
+
+/// A name fit for a list row or the reference bar.
+bool _isUsableName(String text, String bookId) =>
+    text.length >= 2 &&
+    text.length <= 60 &&
+    !text.contains('\n') &&
+    !_isPlaceholderBookName(text, bookId);
 
 /// The book name to show, following the "Book names" setting.
 String preferredBookName(BibleBook book, {BookNameStyle? style}) {

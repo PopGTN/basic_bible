@@ -35,6 +35,8 @@ struct BookBuilder {
     id: String,
     title: String,
     num: i32,
+    /// The book's short name: `\h` (running header), else `\toc2`.
+    short_title: Option<String>,
     toc_labels: Vec<Value>,
     introduction_blocks: Vec<Value>,
     chapters: Vec<ChapterBuilder>,
@@ -163,14 +165,20 @@ fn parse_file(file: &SourceFile) -> Result<Option<Value>, String> {
                 }
                 "h" => {
                     let text = clean_inline_text(rest);
-                    if !text.is_empty() && book.title.is_empty() {
-                        book.title = text.clone();
+                    if !text.is_empty() {
+                        if book.title.is_empty() {
+                            book.title = text.clone();
+                        }
+                        book.short_title = Some(text);
                     }
                 }
                 "toc" => {
                     let text = clean_inline_text(rest);
                     if !text.is_empty() {
                         let resolved_level = level.unwrap_or(1);
+                        if resolved_level == 2 && book.short_title.is_none() {
+                            book.short_title = Some(text.clone());
+                        }
                         book.toc_labels
                             .push(json!({ "text": text, "level": resolved_level }));
                     }
@@ -275,6 +283,7 @@ fn parse_file(file: &SourceFile) -> Result<Option<Value>, String> {
         "id": book.id,
         "title": book.title,
         "num": book.num,
+        "shortTitle": book.short_title,
         "tocLabels": book.toc_labels,
         "introductionBlocks": book.introduction_blocks,
         "chapters": book.chapters.into_iter().map(chapter_to_json).collect::<Vec<_>>(),
@@ -583,7 +592,20 @@ fn clean_inline_text(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{clean_inline_text, parse_inline_spans};
+    use super::{clean_inline_text, parse_file, parse_inline_spans, SourceFile};
+
+    fn parse_book(content: &str) -> serde_json::Value {
+        let file = SourceFile { name: "test.usfm".into(), content: content.into() };
+        parse_file(&file).expect("parses").expect("has a book")
+    }
+
+    #[test]
+    fn short_title_comes_from_h_then_toc2() {
+        let with_h = parse_book("\\id GEN\n\\h Genèse\n\\toc1 Le livre de la Genèse\n\\toc2 Gen.\n\\c 1\n\\v 1 Au commencement.\n");
+        assert_eq!(with_h["shortTitle"], "Genèse");
+        let toc_only = parse_book("\\id GEN\n\\toc1 Le livre de la Genèse\n\\toc2 Genèse\n\\c 1\n\\v 1 Au commencement.\n");
+        assert_eq!(toc_only["shortTitle"], "Genèse");
+    }
 
     #[test]
     fn clean_inline_text_strips_footnotes_and_crossrefs_without_panicking() {

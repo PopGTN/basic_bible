@@ -6,6 +6,7 @@ import 'package:basic_bible/src/features/reader/application/view_models/reader_s
 import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:basic_bible/src/utils/reference_utils.dart';
 import 'package:basic_bible/src/features/settings/application/view_models/book_name_view_models.dart';
+import 'package:basic_bible/src/features/reader/presentation/reference_picker/chapter_reference_text.dart';
 import 'package:basic_bible/src/widgets/book_name_label.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -355,10 +356,8 @@ class _ReferencePickerScreenState extends ConsumerState<ReferencePickerScreen> {
                     _searchController.clear();
                     _filterBooks('');
                   },
-                  selectedLabel: chapterReferenceLabel(
-                    preferredBookName(expandedBook),
-                    selectedChapter,
-                  ),
+                  selectedBookName: preferredBookName(expandedBook),
+                  selectedChapter: selectedChapter,
                 ),
               ),
               Expanded(
@@ -534,13 +533,15 @@ class _ReferencePickerHeader extends StatelessWidget {
     required this.controller,
     required this.onChanged,
     required this.onClear,
-    required this.selectedLabel,
+    required this.selectedBookName,
+    required this.selectedChapter,
   });
 
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final VoidCallback onClear;
-  final String selectedLabel;
+  final String selectedBookName;
+  final int selectedChapter;
 
   @override
   Widget build(BuildContext context) {
@@ -570,10 +571,9 @@ class _ReferencePickerHeader extends StatelessWidget {
             Icon(Icons.menu_book_outlined, size: 18, color: colors.primary),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
-                selectedLabel,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              child: ChapterReferenceText(
+                bookName: selectedBookName,
+                chapterNumber: selectedChapter,
                 style: Theme.of(
                   context,
                 ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),

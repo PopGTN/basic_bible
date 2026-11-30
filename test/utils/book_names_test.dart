@@ -67,9 +67,32 @@ void main() {
     expect(displayBookNameForReference(const [], 'JHN'), 'Juan');
   });
 
-  test('an OSIS introduction heading is not taken for the name', () {
-    // OSIS numbers every title before chapter 1, and stores them as
-    // introduction blocks too.
+  test("the file's short name comes before its TOC labels", () {
+    const book = BibleBook(
+      id: 'GEN',
+      name: 'Genesis',
+      shortName: 'Genèse',
+      bookNumber: 1,
+      tocLabels: [BibleTocLabel(text: 'Le livre de la Genèse', level: 1)],
+    );
+    expect(preferredBookName(book), 'Genèse');
+  });
+
+  test('a short name that is only the book id is ignored', () {
+    // Translations parsed before short names were kept store the id there.
+    final book = _book(
+      'GEN',
+      'Genesis',
+      toc: const [
+        BibleTocLabel(text: 'The First Book of Moses', level: 1),
+        BibleTocLabel(text: 'Genesis', level: 2),
+      ],
+    );
+    expect(book.shortName, 'GEN');
+    expect(preferredBookName(book), 'Genesis');
+  });
+
+  test('a heading an old OSIS parse stored as a TOC label is skipped', () {
     const book = BibleBook(
       id: 'GEN',
       name: 'Genesis',
@@ -82,14 +105,32 @@ void main() {
       introductionBlocks: [
         BibleDocumentBlock(
           kind: BibleDocumentBlockKind.heading,
-          text: 'Das erste Buch Mose',
-        ),
-        BibleDocumentBlock(
-          kind: BibleDocumentBlockKind.heading,
           text: 'Einleitung',
+          metadata: {'sourceTag': 'title'},
         ),
       ],
     );
     expect(preferredBookName(book), 'Das erste Buch Mose');
+  });
+
+  test("a USFX header matching the short name doesn't hide it", () {
+    // USFX stores <h>Genesis</h> as an intro block too (no sourceTag).
+    const book = BibleBook(
+      id: 'GEN',
+      name: 'Genesis',
+      shortName: 'GEN',
+      bookNumber: 1,
+      tocLabels: [
+        BibleTocLabel(text: 'The First Book of Moses', level: 1),
+        BibleTocLabel(text: 'Genesis', level: 2),
+      ],
+      introductionBlocks: [
+        BibleDocumentBlock(
+          kind: BibleDocumentBlockKind.heading,
+          text: 'Genesis',
+        ),
+      ],
+    );
+    expect(preferredBookName(book), 'Genesis');
   });
 }

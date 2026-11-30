@@ -3,6 +3,7 @@ import 'package:basic_bible/l10n/app_localizations.dart';
 import 'package:basic_bible/src/features/reader/presentation/reference_picker/reference_picker_screen.dart';
 import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:basic_bible/src/utils/reference_utils.dart';
+import 'package:basic_bible/src/features/reader/presentation/reference_picker/chapter_reference_text.dart';
 import 'package:flutter/material.dart';
 
 class ChapterBar extends StatelessWidget {
@@ -49,10 +50,9 @@ class ChapterBar extends StatelessWidget {
                 : null,
             borderRadius: BorderRadius.circular(_barHeight / 2),
             child: Center(
-              child: Text(
-                chapterReferenceLabel(referenceBookName, reference.chapter),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              child: ChapterReferenceText(
+                bookName: referenceBookName,
+                chapterNumber: reference.chapter,
                 style: Theme.of(
                   context,
                 ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
