@@ -4,6 +4,11 @@
 
 This README is intentionally status-focused. It should reflect what the repo actually does now.
 
+To Start
+```
+flutter run --profile -d linux --dart-define-from-file=dart_defines.json
+
+```
 ## Current App Status
 
 ### Working now
@@ -11,7 +16,23 @@ This README is intentionally status-focused. It should reflect what the repo act
 - Read Bible content inside the app.
 - Switch between bundled, cached, downloaded, and imported translations.
 - Import local Bible XML files in USFX, OSIS, and Zefania formats.
-- Use the dedicated `Versions` screen to select translations.
+- Use the dedicated `Versions` screen to select translations, with:
+  - download progress on the screen and a system notification per download (Android/iOS/desktop; not on web)
+  - session-only translations that can be downloaded to keep them
+  - a copyright/license sheet per translation (info button)
+- See the translation's copyright line at the end of every chapter; tapping it opens the same copyright/license sheet.
+- Search the Bible text from the reader's search button, limited to the whole Bible, either testament, the current book, or the current chapter.
+- Read a second, independent translation/passage side by side in split view (tablets, computers, and phones in landscape; rotating a phone upright hides it until it turns back), with every reader feature in both panes: highlights, notes, verse details, continuous scrolling. Each pane has its own translation button and chapter bar; split view opens where the main reader is and remembers the second pane's place until the app is relaunched (Settings → "Open Split View At The Current Chapter" to always follow the main reader).
+- Open the reader from links such as `basicbible://bible/JHN/3/16?translation=kjv` (Android/iOS/web).
+- Read hymns on the `Hymns` tab, with The Believers Hymn Book and The New Believers Hymnbook included by permission of John Ritchie Ltd:
+  - search by number, title, words or author as you type; sort by number or A–Z
+  - favorites per book, kept on the device
+  - on tablets, computers and the web the list stays beside the open hymn and keeps updating as you type
+  - chorus once after verse 1 (as printed) or after every verse (Settings → Hymns)
+  - copy, share and print a hymn, always with its copyright lines
+  - `About this book` with publisher and copyright details and a `Report a copyright concern` link
+- Add hymn books from a JSON file (also in the browser), or download them from repositories under `Hymn books` → `Manage repositories`. Third-party repositories need a disclaimer accepted first; books a repository withdraws are removed on the next refresh.
+- Read how content rights and takedown requests work under Settings → `Legal & takedown requests`.
 - Control startup behavior from Settings, including:
   - opening directly on the Bible tab by default
   - turning the sample login gate on or off
@@ -24,6 +45,11 @@ This README is intentionally status-focused. It should reflect what the repo act
   - `Verse List` mode
   - `Document` mode
   - `Continuous Scrolling` mode
+- Adjust reading in the Bible viewer settings:
+  - text size and line spacing (Compact / Normal / Relaxed / Loose)
+  - reader font: System Default, bundled fonts in `assets/fonts/`, imported `.ttf`/`.otf` files, or fonts installed on the device
+  - words of Jesus in red, optionally bold
+  - `Highlight Strong's Words` (off by default): underlines and colours words the source links to Strong's numbers
 - Render partial rich Bible formatting from supported files, including:
   - words of Jesus
   - footnotes
@@ -39,7 +65,7 @@ This README is intentionally status-focused. It should reflect what the repo act
   - personal notes
   - notes with connected highlight colors
 - Link extra verses to a personal note and preserve the translation label used when each verse was added.
-- Browse and edit saved personal notes/highlights from a dedicated `Notes` screen.
+- Browse and edit saved personal notes/highlights from a dedicated `Notes` screen, filtered by type, tag, translation, and date (created or last modified).
 - Use multiple themes, including:
   - system
   - light
@@ -49,7 +75,7 @@ This README is intentionally status-focused. It should reflect what the repo act
   - pure white
   - blue
   - red
-- Change app language with the current localization setup.
+- Change the app language in Settings: English, German, Spanish, French, or Chinese. It follows the device language on first launch. Some older reader, notes, and settings screens still show English text.
 - Persist parsed Bible content locally on non-web platforms.
 - Build and read bundled or downloaded Bible content in the browser with the web target.
 
@@ -100,7 +126,7 @@ The goal is to support **every meaningful feature** each format can express — 
 | Cross-ref origin (`<xo>`) | ✅ Supported — preserved as origin metadata in the app |
 | Quote attribution (`<q who="...">`) | ✅ Supported — preserved in verse metadata and surfaced in source details |
 | Poetry / quote lines (`<q level="...">`) | ✅ Supported — quote level and poetry structure drive reader layout |
-| Strong's word metadata (`<w s="...">`) | ✅ Supported — preserved in span metadata and surfaced in source details |
+| Strong's word metadata (`<w s="...">`) | ✅ Supported — preserved in span metadata, surfaced in source details, and optionally underlined/coloured in the reader (`Highlight Strong's Words`, off by default) |
 | Word morphology (`<w m="...">`) and lemma (`<w l="...">`) | ✅ Supported — preserved in span metadata and surfaced in source details |
 | Book heading (`<h>`) | ✅ |
 | TOC labels (`<toc>`) | ✅ |
@@ -174,6 +200,7 @@ Most active app code lives under `lib/src/features/`:
 
 - `auth`
 - `home`
+- `hymns`
 - `library`
 - `menu`
 - `reader`
@@ -197,6 +224,14 @@ These files are the main internal docs for the app:
 - `ANNOTATIONS_CONTEXT.md`
 - `ANNOTATIONS_STATUS.md`
 
+Module READMEs sit next to the code they describe, for example
+`lib/src/features/reader/presentation/split_view/README.md` and
+`lib/src/features/hymns/presentation/README.md` (Hymns pages). Bundled hymn
+books are built as described in `tool/hymnals/README.md`; the hymn text itself
+is in a private submodule, so run `make hymnals` before building a release.
+Setting that up on a new computer, editing the hymn text, and building with
+or without access: `docs/hymnal_sources_setup.md`.
+
 ## Running The Web App
 
 Start from the app folder:
@@ -204,6 +239,11 @@ Start from the app folder:
 ```bash
 cd "/home/joshua/Documents/Flutter Apps/Bible App Projects/basic_bible"
 ```
+
+To include the bundled hymn books, build them first with `make hymnals`
+(needs access to the private hymnal sources; see
+`docs/hymnal_sources_setup.md`). Without it the app runs with no bundled
+hymn books.
 
 For normal web development, use Flutter's web runner:
 
@@ -247,3 +287,4 @@ The current high-value work is still:
 - sync and import/export workflows
 - audio support
 - daily-verse and habit features
+

@@ -15,13 +15,14 @@ class _VerseDetailsSheet extends ConsumerWidget {
   final String referenceLabel;
   final BibleVerse verse;
   final List<_VerseAnnotationEntry> annotationEntries;
-  final ValueChanged<BibleCrossReference> onReferenceTap;
+  final ValueChanged<_ReferenceTarget> onReferenceTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final boldDivineName = ref.watch(boldDivineNameProvider);
+    final boldWordsOfJesus = ref.watch(boldWordsOfJesusProvider);
     final underlineProperNames = ref.watch(underlineProperNamesProvider);
     final underlineWordMetadata = ref.watch(underlineWordMetadataProvider);
     final bracketTranslatorAdditions = ref.watch(
@@ -80,6 +81,7 @@ class _VerseDetailsSheet extends ConsumerWidget {
                   children: versePreview.inlineSpans(
                     colors,
                     boldDivineName: boldDivineName,
+                    boldWordsOfJesus: boldWordsOfJesus,
                     bracketTranslatorAdditions: bracketTranslatorAdditions,
                     underlineProperNames: underlineProperNames,
                     underlineWordMetadata: underlineWordMetadata,
@@ -113,8 +115,8 @@ class _VerseAnnotationEntry {
     this.originRef,
     this.bodyText,
     this.quotedText,
-    this.reference,
-    this.relatedReferences = const [],
+    this.targets = const [],
+    this.alwaysShowTargetChips = false,
   });
 
   final String marker;
@@ -122,8 +124,26 @@ class _VerseAnnotationEntry {
   final String? originRef;
   final String? bodyText;
   final String? quotedText;
-  final BibleCrossReference? reference;
-  final List<BibleCrossReference> relatedReferences;
+
+  /// Every passage this note/reference points at, one per parsed range.
+  final List<_ReferenceTarget> targets;
+
+  /// Footnotes list their references as chips even when there is only one,
+  /// because the footnote body is not itself the reference.
+  final bool alwaysShowTargetChips;
+
+  bool get showTargetChips =>
+      targets.length > 1 || (alwaysShowTargetChips && targets.isNotEmpty);
+}
+
+/// One tappable passage from a footnote or cross-reference. [range] is null
+/// when the source label could not be parsed; the chip still shows the
+/// label and the preview explains that it is unavailable.
+class _ReferenceTarget {
+  const _ReferenceTarget({required this.label, required this.range});
+
+  final String label;
+  final BibleReferenceRange? range;
 }
 
 class _VerseMetadataSummary {
@@ -197,7 +217,7 @@ class _VerseMetadataSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Source details',
+            AppLocalizations.of(context)!.sourceDetailsTitle,
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
               color: colors.onSurface,
@@ -206,7 +226,7 @@ class _VerseMetadataSection extends StatelessWidget {
           const SizedBox(height: 10),
           if (summary.quoteSpeakers.isNotEmpty)
             _VerseMetadataGroup(
-              label: 'Quote speaker',
+              label: AppLocalizations.of(context)!.quoteSpeakerLabel,
               values: summary.quoteSpeakers,
               icon: Icons.record_voice_over_outlined,
             ),
@@ -218,13 +238,13 @@ class _VerseMetadataSection extends StatelessWidget {
             ),
           if (summary.lemmas.isNotEmpty)
             _VerseMetadataGroup(
-              label: 'Lemma',
+              label: AppLocalizations.of(context)!.lemmaLabel,
               values: summary.lemmas,
               icon: Icons.translate_outlined,
             ),
           if (summary.morphologies.isNotEmpty)
             _VerseMetadataGroup(
-              label: 'Morphology',
+              label: AppLocalizations.of(context)!.morphologyLabel,
               values: summary.morphologies,
               icon: Icons.account_tree_outlined,
             ),
@@ -313,6 +333,7 @@ class _VersePreviewText {
   List<InlineSpan> inlineSpans(
     ColorScheme colors, {
     bool boldDivineName = false,
+    bool boldWordsOfJesus = false,
     bool bracketTranslatorAdditions = true,
     bool underlineProperNames = true,
     bool underlineWordMetadata = false,
@@ -334,12 +355,18 @@ class _VersePreviewText {
             bracketTranslatorAdditions: bracketTranslatorAdditions,
           ),
           style: TextStyle(
-            color: _spanColor(span.kind, colors),
+            color: _spanColor(
+              span.kind,
+              colors,
+              styleWordMetadata: underlineWordMetadata,
+            ),
             fontStyle: _spanFontStyle(span.kind),
             fontWeight: _spanFontWeight(
               span.kind,
               boldDivineName: boldDivineName,
+              boldWordsOfJesus: boldWordsOfJesus,
               useSourceBoldStyling: useSourceBoldStyling,
+              styleWordMetadata: underlineWordMetadata,
             ),
             decoration: _spanDecoration(
               span.kind,
@@ -395,7 +422,7 @@ class _VersePreviewText {
 
       if (startsNewLine) {
         text = '\n$text';
-      } else if (_shouldInsertSpace(previousText, text)) {
+      } else if (needsSpaceBetweenSpans(previousText, text)) {
         text = ' $text';
       }
 
@@ -406,13 +433,6 @@ class _VersePreviewText {
     }
 
     return displaySpans;
-  }
-
-  bool _shouldInsertSpace(String previousText, String currentText) {
-    if (previousText.isEmpty) return false;
-    if (currentText.startsWith(RegExp(r"[.,;:!?)}\]”’]"))) return false;
-    if (RegExp(r"[(\[{“‘/]$").hasMatch(previousText)) return false;
-    return true;
   }
 
   String _spanText(
@@ -474,12 +494,17 @@ class _VersePreviewText {
         .toList();
   }
 
-  Color? _spanColor(BibleVerseSpanKind kind, ColorScheme colors) {
+  Color? _spanColor(
+    BibleVerseSpanKind kind,
+    ColorScheme colors, {
+    bool styleWordMetadata = false,
+  }) {
     switch (kind) {
       case BibleVerseSpanKind.wordsOfJesus:
         return Colors.red.shade700;
+      // Strong's-tagged words: accent colour only with "Highlight Strong's Words".
       case BibleVerseSpanKind.word:
-        return colors.secondary;
+        return styleWordMetadata ? colors.secondary : colors.onSurface;
       default:
         return colors.onSurface;
     }
@@ -503,11 +528,13 @@ class _VersePreviewText {
   FontWeight _spanFontWeight(
     BibleVerseSpanKind kind, {
     bool boldDivineName = false,
+    bool boldWordsOfJesus = false,
     bool useSourceBoldStyling = true,
+    bool styleWordMetadata = false,
   }) {
     switch (kind) {
       case BibleVerseSpanKind.wordsOfJesus:
-        return FontWeight.w600;
+        return boldWordsOfJesus ? FontWeight.w600 : FontWeight.normal;
       case BibleVerseSpanKind.divineNameTag:
         return boldDivineName ? FontWeight.w700 : FontWeight.normal;
       case BibleVerseSpanKind.acrosticHeading:
@@ -515,7 +542,7 @@ class _VersePreviewText {
       case BibleVerseSpanKind.keyword:
         return useSourceBoldStyling ? FontWeight.w700 : FontWeight.normal;
       case BibleVerseSpanKind.word:
-        return FontWeight.w500;
+        return styleWordMetadata ? FontWeight.w500 : FontWeight.normal;
       default:
         return FontWeight.normal;
     }
@@ -541,7 +568,7 @@ class _VerseAnnotationRow extends StatelessWidget {
   const _VerseAnnotationRow({required this.entry, this.onReferenceTap});
 
   final _VerseAnnotationEntry entry;
-  final ValueChanged<BibleCrossReference>? onReferenceTap;
+  final ValueChanged<_ReferenceTarget>? onReferenceTap;
 
   @override
   Widget build(BuildContext context) {
@@ -612,19 +639,19 @@ class _VerseAnnotationRow extends StatelessWidget {
                           height: 1.5,
                         ),
                       ),
-                if (entry.relatedReferences.isNotEmpty) ...[
+                if (entry.showTargetChips) ...[
                   const SizedBox(height: 10),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      for (final reference in entry.relatedReferences)
+                      for (final target in entry.targets)
                         ActionChip(
                           avatar: const Icon(Icons.link, size: 16),
-                          label: Text(reference.label),
+                          label: Text(target.label),
                           onPressed: onReferenceTap == null
                               ? null
-                              : () => onReferenceTap!(reference),
+                              : () => onReferenceTap!(target),
                         ),
                     ],
                   ),
@@ -632,10 +659,10 @@ class _VerseAnnotationRow extends StatelessWidget {
               ],
             ),
           ),
-          if (entry.reference != null && onReferenceTap != null) ...[
+          if (entry.targets.isNotEmpty && onReferenceTap != null) ...[
             const SizedBox(width: 8),
             IconButton(
-              onPressed: () => onReferenceTap!(entry.reference!),
+              onPressed: () => onReferenceTap!(entry.targets.first),
               icon: const Icon(Icons.chevron_right),
               color: colors.onSurfaceVariant,
             ),

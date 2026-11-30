@@ -20,6 +20,7 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
                       _DocumentBlockView(
                         block: block,
                         fontSize: widget.fontSize,
+                        lineSpacing: widget.lineSpacing,
                       ),
                   _isDocumentPoetrySection(section)
                       ? _buildDocumentPoetrySection(
@@ -45,8 +46,9 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
   Widget _buildDocumentReadingViewForChapter(
     BuildContext context,
     String bookId,
-    BibleChapter chapter,
-  ) {
+    BibleChapter chapter, {
+    int? sectionIndex,
+  }) {
     final sections = _buildParagraphSectionsForChapter(chapter);
 
     return Padding(
@@ -65,6 +67,7 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
                       _DocumentBlockView(
                         block: block,
                         fontSize: widget.fontSize,
+                        lineSpacing: widget.lineSpacing,
                       ),
                   _isDocumentPoetrySection(section)
                       ? _buildDocumentPoetrySection(
@@ -72,12 +75,14 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
                           bookId,
                           chapter.number,
                           section,
+                          sectionIndex: sectionIndex,
                         )
                       : _buildDocumentParagraphSection(
                           context,
                           bookId,
                           chapter.number,
                           section,
+                          sectionIndex: sectionIndex,
                         ),
                 ],
               ),
@@ -161,14 +166,25 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
     BuildContext context,
     String bookId,
     int chapterNumber,
-    _ParagraphSection section,
-  ) {
+    _ParagraphSection section, {
+    int? sectionIndex,
+  }) {
+    // Each verse's anchor is its own zero-size WidgetSpan placed immediately
+    // before that verse's content, so it tracks the verse's real wrapped-line
+    // position instead of collapsing every verse in the paragraph to the same
+    // point. A GlobalKey inside a WidgetSpan creates a _RenderScaledInlineWidget
+    // that gets mutated when ScrollablePositionedList retakes the element during
+    // RenderSliverList.performLayout, causing a fatal Flutter assertion — so the
+    // key is only attached for the one "armed" continuous section (see
+    // _verseKeySuppressed in bible_viewer_tab_state_core.dart), matching the
+    // verse-list card anchors in bible_viewer_tab_state_rendering.dart.
     return RichText(
       text: TextSpan(
         style: TextStyle(
+          fontFamily: _readerFontFamily(context),
           fontSize: widget.fontSize,
           color: Theme.of(context).textTheme.bodyLarge?.color,
-          height: 1.7,
+          height: 1.7 * widget.lineSpacing,
         ),
         children: [
           const WidgetSpan(
@@ -177,8 +193,11 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
           ),
           for (final verse in section.verses) ...[
             WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
               child: SizedBox(
-                key: _verseKey(bookId, chapterNumber, verse.number),
+                key: _verseKeySuppressed(sectionIndex)
+                    ? null
+                    : _verseKey(bookId, chapterNumber, verse.number),
                 width: 0,
                 height: 0,
               ),
@@ -201,7 +220,9 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
               chapterNumber,
               verse,
             ),
-            if (_docVerseHasPersonalNotes(bookId, chapterNumber, verse))
+            if (_hasSavedAnnotations(
+              _annotationsForVerse(bookId, chapterNumber, verse),
+            ))
               WidgetSpan(
                 alignment: PlaceholderAlignment.middle,
                 child: Padding(
@@ -246,14 +267,17 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
     BuildContext context,
     String bookId,
     int chapterNumber,
-    _ParagraphSection section,
-  ) {
+    _ParagraphSection section, {
+    int? sectionIndex,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final verse in section.verses)
           Padding(
-            key: _verseKey(bookId, chapterNumber, verse.number),
+            key: _verseKeySuppressed(sectionIndex)
+                ? null
+                : _verseKey(bookId, chapterNumber, verse.number),
             padding: EdgeInsets.only(
               bottom: _joinsHighlightedRunWithNext(bookId, chapterNumber, verse)
                   ? 0
@@ -267,9 +291,10 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
                 child: RichText(
                   text: TextSpan(
                     style: TextStyle(
+                      fontFamily: _readerFontFamily(context),
                       fontSize: widget.fontSize,
                       color: Theme.of(context).textTheme.bodyLarge?.color,
-                      height: 1.7,
+                      height: 1.7 * widget.lineSpacing,
                     ),
                     children: [
                       WidgetSpan(
@@ -290,10 +315,8 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
                         chapterNumber,
                         verse,
                       ),
-                      if (_docVerseHasPersonalNotes(
-                        bookId,
-                        chapterNumber,
-                        verse,
+                      if (_hasSavedAnnotations(
+                        _annotationsForVerse(bookId, chapterNumber, verse),
                       ))
                         WidgetSpan(
                           alignment: PlaceholderAlignment.middle,
@@ -372,6 +395,9 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
     final state = _docVerseRenderState(context, bookId, chapterNumber, verse);
     return _InlineVerseSelector(
       verseNumber: verse.number,
+      // Matches the verse-list number size (body size - 2).
+      fontSize: widget.fontSize - 2,
+      fontFamily: _readerFontFamily(context),
       color: _verseNumberColor(context, bookId, chapterNumber, verse),
       isSelected: state.isSelected,
       hasNote: false,

@@ -55,33 +55,36 @@ Separate from feature backlog — these affect correctness, safety, and maintain
 | SharedPreferences async loading not exposed | Medium | Each Riverpod `StateNotifier` loads from `SharedPreferences` asynchronously in `_loadSavedValue()` but exposes no loading state. This can cause brief UI glitches on startup before saved values are applied. |
 | Generic error handling | Low | `AppBibleRepository` throws `Exception('...')` with plain context strings instead of structured error types. Makes error handling and user-facing messaging harder to improve. |
 | Hardcoded download URLs | Low | Built-in translation GitHub URLs are hardcoded with no version pinning or fallback mirrors. If the source repo moves or renames a file, downloads silently fail. |
-| Web storage still in-memory | Low | Non-web platforms use file-backed SQLite. Web still falls back to in-memory storage, so cached Bibles are lost on every page reload. |
+| Web storage uses deprecated drift API | Low | Web translation caches persist in IndexedDB through drift's legacy `WebDatabase`, which is deprecated in favour of `package:drift/wasm.dart`. |
 | Reader presentation still centered on one large state object | Medium | The reader refactor split files by responsibility, but much of the orchestration still lives on a single `_BibleTextViewState`. Future cleanup should extract more standalone widgets/controllers so the reader does not drift back into a giant mixed-responsibility state class. |
-| Claude memory docs may drift | Low | Repo docs and `.claude/memory` are now aligned, but the older memory files in `.claude/memory/` should be reviewed periodically so they do not diverge from `CONTEXT.md`, `TODO_STATUS.md`, and the annotations docs. |
 
 ---
 
 ## Recommended Next Step
 
-- `next` Add widget tests for the new personal-annotations flow: reader verse selection, saved-note markers, and Notes-screen open-in-reader navigation, then run a manual regression pass across document mode and continuous scrolling.
+- `next` Email John Ritchie Ltd (the thread from 2025-11-06) to confirm the permission also covers the web, iOS and Linux versions (the request named Android, Windows and Mac), the 38 Remembrance Hymns by Isaac Y. Ewan in NBHB and the 13 flagged BHB hymns, and the light clean-ups (typo fixes, line breaks, normal-case first words) given the "without alteration" wording. Until web is confirmed, don't `make deploy`.
 
 **Why this first:**
 
-- The annotation repository/storage tests are now in place, but the highest-risk regressions are still in the UI layer.
-- The reader now has another interactive bottom-layer system, so selection/navigation/manual-scroll behavior needs stronger confidence.
+- Everything else for Hymns is done on branch `Hymnbooks-added`: permission wording is in, the release gates pass, and the hymn text lives in the private `PopGTN/basic_bible_hymnals` submodule. A web deploy publishes the hymn files on a public site, so it needs the publisher's OK first.
 
 ---
 
+- `todo` Hymns (branch `Hymnbooks-added`): on-device QA on Android/iOS for share, print (printing plugin), file import, and back-gesture behaviour in the Hymns tab; then merge back into `test`.
+- `todo` Hymns: publish `catalog/production/hymnals.json` (repository index) and a takedown issue template in the bible-data repo; until then the official hymnal repository shows "could not load".
+- `todo` Create the Google Cloud OAuth credentials (see `docs/google_sync_setup.md`) and run the first end-to-end Drive sync between two devices/platforms signed into the same account.
+- `in_progress` Reader font picker needs on-device QA on Android: fling through installed fonts and confirm no `RenderViewport exceeded its maximum number of layout cycles` and no jank; also select verses in continuous mode to confirm the reader no longer resizes.
+- `todo` Move the remaining hard-coded English in older reader, notes, reference-picker, settings, and advanced-settings screens into the ARB files (e.g. "Chapters", "Type", "Translation", "Export Translation Databases").
+- `todo` Native-speaker review of the de/es/fr/zh strings added in the localization pass and the 91 Hymns strings (incl. the legal/takedown text).
 - `in_progress` Personal annotations need widget-test coverage and manual QA across reader layouts after the reader presentation refactor.
 - `in_progress` References screen navigation still deserves a regression pass after the new verse-selection bar landed in the reader.
 - `in_progress` Reader presentation code is now organized into `reader_view/` and `reference_picker/`; behavior should now be regression-checked instead of adding more UI complexity blindly.
 - `in_progress` The repo now follows an explicit MVVM-style feature layout with `application/view_models/` folders, but screens still need gradual cleanup so more orchestration moves out of large widget state classes over time.
 - `todo` After regression coverage improves, do a second reader architecture pass to extract more standalone widgets/controllers from `_BibleTextViewState` instead of continuing to grow the state class through `part` extensions alone.
-- `todo` Review the older `.claude/memory/*.md` files and either trim, merge, or refresh them so repo memory stays consistent with the main tracking docs.
 - `done` Personal notes and highlights now exist as a real user-data feature with dedicated models, repository/provider plumbing, additive Drift storage, a note editor, and a Notes screen.
 - `done` The reader now has working verse-list and document modes with comprehensive span rendering: red-letter, emphasis/bold/italic, divine names, proper names, selah, acrostic headings, structured footnotes and cross-references with inline markers, and source-driven introductions/tables.
 - `done` Parser/app pipeline preserves rich content: footnotes and cross-references now include spanIndex anchors; poetry/quote structure is consistent across all three formats with stanza groups and indentation; document-mode rendering reflects all preserved parser structures.
-- `partial` Non-web Bible caching is persistent; web still falls back to in-memory storage.
+- `done` Bible caching is persistent on every platform: verified in a production web build that the translation database (drift `WebDatabase` on IndexedDB) survives a page reload.
 - `done` Built-in, downloaded, and imported translations share one metadata-driven resolution path with user-facing removal for downloaded Bibles.
 - `partial` Active app code is mostly organized under `lib/src/features/`, but some shared providers/services still sit outside that feature-first structure.
 
@@ -89,19 +92,16 @@ Separate from feature backlog — these affect correctness, safety, and maintain
 
 ## Completed Recently
 
-- `done` Added Bible-viewer-only desktop/web range selection: `Shift+Click` now selects verse ranges from a local reader anchor without changing picker/editor behavior, keeping future split-view note/document surfaces free from implicit desktop selection rules.
-- `done` Added reader display toggles for translator-addition brackets, word-tag underlines, proper-name underlines, and source bold styling; verse-selector preference now defaults to off.
-- `done` Added a `Show Source Details` reader toggle so verse-study metadata like `Strong's`, lemma, morphology, and quote speakers can stay hidden by default while parser support remains available.
-- `done` Clarified web Bible loading as an intentional session-memory path: browser builds now treat Bible XML parsing as in-memory-only for the current session instead of persisting translation-cache metadata that implies reload durability.
-- `done` Restored a working web build by splitting native-only database/runtime code behind platform helpers, adding browser-safe web loading paths, and wiring SQL.js correctly for hosted web output.
-- `done` Converted feature state files into an explicit MVVM-style layout by moving Riverpod logic into dedicated `application/view_models/` files and removing the old feature-level provider files.
-- `done` Removed duplicated reader rendering logic by consolidating shared chapter-block and verse-card rendering paths in `bible_viewer_tab_state_rendering.dart`.
-- `done` Reduced outer reader-shell complexity further by moving watched shell state into a small snapshot model and splitting the main content layer into named helpers.
-- `done` Simplified the outer reader shell by replacing large inline selection/chapter-bar callback blocks with named methods in `reader_view/bible_viewer_tab.dart`, making the file easier to scan by intent.
-- `done` Added local `README.md` module maps under reader presentation folders so the code is easier to re-enter after time away.
-- `done` Replaced the loose tab-map pattern in `home_screen.dart` with a typed tab definition to make the app shell easier to read and maintain.
-- `done` Organized reader presentation files into `reader_view/` and `reference_picker/` folders so file layout now matches feature responsibilities instead of staying flat under `presentation/`.
-- `done` Split the oversized reader presentation code into responsibility-based part files so `reader_view/bible_viewer_tab.dart` now acts as a coordinator instead of carrying the full implementation.
+- `done` Hymns feature (branch `Hymnbooks-added`): 4th bottom tab with live search (number/title/words/author, quoted phrases, diacritics), number/A–Z sort, per-book favorites, phone list↔hymn view and wide two-pane view where results update while a hymn stays open; chorus after verse 1 with a setting for after every verse; copy/share/print (pdf+printing) always carry the copyright lines. Two accepted JSON formats (legacy bare array, and "hymnal" v1 with publisher/copyright `book` block). Bundled BHB is built reproducibly by `tool/hymnals/build_hymnal.dart` from source + overrides. File import (also on web), F-Droid-style Manage repositories with a required third-party disclaimer, takedown kill-switch (`withdrawn`), "Report a copyright concern" links and a Legal & takedown screen. Separate `hymnals.sqlite` drift store (no codegen, AppDatabase untouched); shared `fetchVerifiedHttps` now used by Bible downloads too; tab indexes are `HomeTabs` constants. Verified in a web build (Playwright) and `flutter build linux`. README reminder: list Hymns, hymn import and repositories as features.
+- `done` Chapter bar no longer sits on the screen edge when scrolling hides the bars on phones: Scaffold strips the bottom safe area (gesture bar / home indicator) from its body whenever a bottom nav exists, even collapsed; `CollapsingBottomBarInset` (`lib/src/widgets/`) gives it back as the nav collapses. The reader absorbs it with a `SafeArea` around the text, so only that widget updates during the animation (a first version read it in the reader's build and rebuilt every verse ~14 times per bar animation; a test now guards this). Document-mode and home-screen width checks moved from `MediaQuery.of` to `MediaQuery.sizeOf`.
+- `done` Continuous scrolling performance: a chapter finishing loading now rebuilds only that chapter (the reader used to re-render every visible chapter on each load, up to ~11 times per jump); a new chapter scrolling into view rebuilds only the chapter bar (`_visibleReference` notifier) instead of the whole reader; the per-frame viewport sync skips its work unless the visible chapter changed; chapters are preloaded 4 ahead of the scroll direction from the screen's leading edge instead of ±2 around the top chapter (scrolling down used to show loading placeholders while scrolling up was instant). Removed the controller's unused change notifications. Doubles as a split-view speed-up, since split view runs two readers. Not yet measured on device (`flutter run --profile`).
+- `done` Split view availability: offered only in landscape or on screens 700px+ wide (`SplitReaderLayout.isAvailable`); on a phone held upright the button hides and split view hides until the phone turns back, without being turned off. In split view on the desktop app both readers open their screens in their own half; web and mobile open them full page.
+- `done` Split view rebuilt (#84): the second pane is now the real reader (`BibleViewerTab`) in a child Riverpod scope instead of a 267-line simplified copy, so highlights, notes, verse details, continuous scrolling and the reader font work in both panes. Layout follows YouVersion: second pane left with its translation button lined up to the divider, a round play button (placeholder) beside each chapter pill. Split view starts off each launch, opens at the main reader's chapter, keeps the pane's place until relaunch (setting to always follow the main reader). In split view, screens a reader opens appear inside its own half on the desktop app and full page on mobile and web. Removed duplication: chapter stepping (×3 → `adjacentChapterReference`), span spacing (×3 → `needsSpaceBetweenSpans`), translation chip (×2 → `TranslationChip`). Works around a riverpod 3.0.3 scoping gap with an explicit provider list plus a guard test. See `reader/presentation/split_view/README.md`.
+- `done` Merged `origin/test` (beta features batch + bug sweep) into the local font / line-spacing / translation-rights work. Duplicate implementations were unified: `BibleTranslationRights` keeps the status/notes/allowDownload model and gains `isEmpty`; the chapter-end copyright footer (#18) opens the Versions rights sheet; replacing a translation DB closes, deletes SQLite sidecars, then seeds; session-only translations are downloadable unless rights forbid it.
+- `done` Localized the merged-in features (Bible search, split view, notes date/type filters, linked verses, settings, advanced export, front-matter `Read` tile, copyright footer, download notifications) and filled the 58 (zh: 63) untranslated keys, so de/es/fr/zh now cover every key in `app_en.arb`. Translations were machine-written and should get a native-speaker review.
+- `done` Strong's-tagged words no longer get accent colour/weight unconditionally: colour, weight, and underline all follow one setting, renamed `Highlight Strong's Words` (off by default, same stored preference), in the reader and the verse details sheet.
+- `done` Reader line spacing (closes #19): Compact/Normal/Relaxed/Loose presets in Bible viewer settings, persisted via `LineSpacingService` and applied as a multiplier on every reader line height (verse text, headings/intros, tables), so Normal matches the previous look. The settings sheet now opens at half height over a light scrim with the text controls on top (plus a live size readout) so changes can be judged on the reader behind it. README reminder: mention line spacing.
+- `done` Reader font picker (Bible viewer settings → Font): System Default, bundled fonts in `assets/fonts/` (auto-detected, none shipped yet), imported .ttf/.otf files, and fonts installed on the device (Android/desktop; scanned off the UI thread). Split into `models/reader_font.dart`, `ReaderFontRepository` (choice/bundled/imports), `ReaderFontLoader` (deduped engine loads, queued + budgeted previews) and `DeviceFontScanner`; picker rows are fixed-extent to avoid layout-cycle errors; all strings localized (en/de/es/fr/zh). The continuous reader now only shrinks its viewport by the constant bar height, so selecting verses no longer resizes it. README reminder: mention custom reader fonts.
 
 ---
 
@@ -200,12 +200,12 @@ Scope:
 
 ### 8. Finish web storage behavior
 
-Status: `todo`
+Status: `in_progress`
 
 Scope:
 
-- Replace the in-memory web fallback with a real persistent web storage path.
-- Verify imports and cached translations survive reloads on web the same way they do on desktop/mobile.
+- Translation caches already persist on web via drift's legacy `WebDatabase` + IndexedDB (verified across a reload). That API is deprecated; migrate to `package:drift/wasm.dart`.
+- Verify imports survive reloads on web the same way they do on desktop/mobile.
 
 ### 9. Finish remaining architecture cleanup
 

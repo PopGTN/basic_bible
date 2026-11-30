@@ -4,21 +4,28 @@ class _DocumentBlockView extends StatelessWidget {
   const _DocumentBlockView({
     required this.block,
     required this.fontSize,
+    this.lineSpacing = 1.0,
     this.isEmphasized = false,
   });
 
   final BibleDocumentBlock block;
   final double fontSize;
+  final double lineSpacing;
   final bool isEmphasized;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // Theme text styles carry fixed sizes (24/22/16/14). Scale them by the
+    // user's reader size relative to the 16 default so headings, intros and
+    // poetry follow the size setting, not just the verse text. At the default
+    // size the result is identical to before.
+    final scale = fontSize / FontSizeService.defaultSize;
     final isHeading = block.kind == BibleDocumentBlockKind.heading;
     final isIntro = block.kind == BibleDocumentBlockKind.introduction;
 
     // Level 1 = major section heading (ms), 2 = standard section (s),
-    // 3+ = sub-section (s2, s3). Default to 2 when no level is stored.
+    // 3+ = sub-section (s2, s3). The parser library owns heading hierarchy.
     final headingLevel = isHeading ? (block.level ?? 2) : 0;
 
     final style = switch (block.kind) {
@@ -56,9 +63,11 @@ class _DocumentBlockView extends StatelessWidget {
       child: Text(
         block.text,
         style: style?.copyWith(
-          fontSize: (style.fontSize ?? fontSize) + (isEmphasized ? 1 : 0),
+          fontSize:
+              (style.fontSize ?? FontSizeService.defaultSize) * scale +
+              (isEmphasized ? 1 : 0),
           color: isEmphasized ? theme.colorScheme.secondary : style.color,
-          height: 1.5,
+          height: 1.5 * lineSpacing,
         ),
         textAlign: isHeading ? TextAlign.center : TextAlign.start,
       ),
@@ -70,12 +79,14 @@ class _DocumentBlockSection extends StatelessWidget {
   const _DocumentBlockSection({
     required this.blocks,
     required this.fontSize,
+    this.lineSpacing = 1.0,
     this.eyebrow,
   });
 
   final String? eyebrow;
   final List<BibleDocumentBlock> blocks;
   final double fontSize;
+  final double lineSpacing;
 
   @override
   Widget build(BuildContext context) {
@@ -92,6 +103,9 @@ class _DocumentBlockSection extends StatelessWidget {
               Text(
                 eyebrow!,
                 style: theme.textTheme.labelMedium?.copyWith(
+                  fontSize:
+                      (theme.textTheme.labelMedium?.fontSize ?? 12) *
+                      (fontSize / FontSizeService.defaultSize),
                   color: colors.secondary,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.8,
@@ -100,7 +114,11 @@ class _DocumentBlockSection extends StatelessWidget {
             const SizedBox(height: 10),
           ],
           for (final block in blocks)
-            _DocumentBlockView(block: block, fontSize: fontSize),
+            _DocumentBlockView(
+              block: block,
+              fontSize: fontSize,
+              lineSpacing: lineSpacing,
+            ),
         ],
       ),
     );
@@ -108,10 +126,15 @@ class _DocumentBlockSection extends StatelessWidget {
 }
 
 class _TableBlockSection extends StatelessWidget {
-  const _TableBlockSection({required this.rows, required this.fontSize});
+  const _TableBlockSection({
+    required this.rows,
+    required this.fontSize,
+    this.lineSpacing = 1.0,
+  });
 
   final List<BibleDocumentBlock> rows;
   final double fontSize;
+  final double lineSpacing;
 
   @override
   Widget build(BuildContext context) {
@@ -170,7 +193,7 @@ class _TableBlockSection extends StatelessWidget {
                 style: TextStyle(
                   fontSize: fontSize,
                   fontWeight: isHeader ? FontWeight.w700 : FontWeight.normal,
-                  height: 1.4,
+                  height: 1.4 * lineSpacing,
                 ),
               ),
             ),
@@ -233,7 +256,7 @@ class _SkeletonVerseRow extends StatelessWidget {
                     child: Container(
                       height: 14,
                       width: i == lineCount - 1
-                          ? MediaQuery.of(context).size.width * 0.55
+                          ? MediaQuery.sizeOf(context).width * 0.55
                           : double.infinity,
                       color: Colors.white,
                     ),
@@ -275,10 +298,15 @@ class _ErrorView extends StatelessWidget {
             Consumer(
               builder: (context, ref, child) {
                 return ElevatedButton(
+                  // Retry what the reader actually renders from: the book list
+                  // and the current chapter. (This used to invalidate the
+                  // unused full-Bible provider, which retried nothing and
+                  // started a full load instead.)
                   onPressed: () {
-                    ref.invalidate(bibleBooksProvider);
+                    ref.invalidate(bibleBooksShellProvider);
+                    ref.invalidate(currentChapterProvider);
                   },
-                  child: const Text('Retry'),
+                  child: Text(AppLocalizations.of(context)!.retryAction),
                 );
               },
             ),

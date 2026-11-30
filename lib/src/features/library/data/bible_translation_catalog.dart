@@ -1,12 +1,63 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
+import 'package:basic_bible/src/features/library/data/remote_translation_catalog_service.dart'
+    show kLicenseNotesBaseUrl;
 import 'package:basic_bible/src/models/bible_models.dart';
 
 // =============================================================================
 // Built-in translation definitions
 // =============================================================================
 
+// Offline fallbacks; the remote catalog's rights fields take precedence.
+const _ebiblePublicDomain = 'https://ebible.org/publicdomain.htm';
+
+const _kjvRights = BibleTranslationRights(
+  status: 'public_domain',
+  license: 'Public Domain',
+  licenseUrl: _ebiblePublicDomain,
+  copyrightNotice:
+      'Public domain outside the United Kingdom. In the UK, printing rights '
+      "are held under the historic Crown/Queen's Printer patent.",
+  sourceUrl: 'https://ebible.org/Scriptures/',
+  notesUrl: '${kLicenseNotesBaseUrl}licenses/bibles/kjv.md',
+  allowBundling: true,
+);
+
+const _asvRights = BibleTranslationRights(
+  status: 'public_domain',
+  license: 'Public Domain',
+  licenseUrl: _ebiblePublicDomain,
+  copyrightNotice:
+      "The OSIS header states: 'We believe that this Bible is found in the "
+      "Public Domain.'",
+  sourceUrl: 'https://ebible.org/Scriptures/',
+  notesUrl: '${kLicenseNotesBaseUrl}licenses/bibles/asv.md',
+  allowBundling: true,
+);
+
+const _webRights = BibleTranslationRights(
+  status: 'public_domain',
+  license: 'Public Domain',
+  licenseUrl: 'https://worldenglishbible.org/',
+  copyrightNotice:
+      'The World English Bible is in the public domain and may be freely '
+      'copied, distributed, and incorporated into software.',
+  sourceUrl: 'https://worldenglishbible.org/',
+  notesUrl: '${kLicenseNotesBaseUrl}licenses/bibles/web.md',
+  allowBundling: true,
+);
+
 /// The canonical list of translations shipped with the app.
 /// Always appears in the available list even with no network and no DB row.
 final List<BibleTranslation> kBuiltInTranslations = [
+  // Both bundled KJV assets ship gzipped (62 MB raw → 8 MB shipped); the
+  // asset loaders decompress transparently for `.gz` paths.
+  //
+  // IMPORTANT: kjv.sqlite.gz is a pre-parsed snapshot. When
+  // kCurrentParserVersion is bumped, regenerate it (export the re-parsed
+  // kjv.sqlite via Advanced Settings, then `gzip -9`) or shipped KJV will
+  // silently lack the new parser features — the restore path stamps it with
+  // the current version.
   BibleTranslation(
     id: 'kjv',
     name: 'King James Version',
@@ -14,19 +65,22 @@ final List<BibleTranslation> kBuiltInTranslations = [
     languageName: 'English',
     description: 'The classic English Bible translation',
     isLocal: true,
-    filePath: 'assets/bible/eng-kjv2006_usfx.xml',
+    // Every platform, web included, opens the prebuilt database directly
+    // (see seedTranslationDatabase) instead of parsing the XML on device.
+    filePath: 'assets/bible/kjv.sqlite.gz',
     githubUrl:
         'https://raw.githubusercontent.com/PopGTN/bible-data/main/English/kjv/eng-kjv2006_usfx.xml',
-    format: BibleFormat.usfx,
+    format: BibleFormat.sqlite,
     sourceType: BibleSourceType.asset,
     bundledByDefault: true,
     displayOrder: 10,
+    rights: _kjvRights,
     artifacts: [
       BibleTranslationArtifact(
-        format: BibleFormat.usfx,
+        format: kIsWeb ? BibleFormat.usfx : BibleFormat.sqlite,
         downloadUrl:
             'https://raw.githubusercontent.com/PopGTN/bible-data/main/English/kjv/eng-kjv2006_usfx.xml',
-        fileName: 'eng-kjv2006_usfx.xml',
+        fileName: kIsWeb ? 'eng-kjv2006_usfx.xml' : 'kjv.sqlite',
         isPreferred: true,
       ),
     ],
@@ -43,6 +97,7 @@ final List<BibleTranslation> kBuiltInTranslations = [
     format: BibleFormat.osis,
     sourceType: BibleSourceType.download,
     displayOrder: 20,
+    rights: _asvRights,
     artifacts: [
       BibleTranslationArtifact(
         format: BibleFormat.osis,
@@ -65,6 +120,7 @@ final List<BibleTranslation> kBuiltInTranslations = [
     format: BibleFormat.usfx,
     sourceType: BibleSourceType.download,
     displayOrder: 30,
+    rights: _webRights,
     artifacts: [
       BibleTranslationArtifact(
         format: BibleFormat.usfx,
@@ -98,6 +154,7 @@ BibleTranslation mergeCatalogTranslation({
     bundledByDefault: remote.bundledByDefault || builtIn.bundledByDefault,
     displayOrder: remote.displayOrder,
     artifacts: remote.artifacts.isEmpty ? builtIn.artifacts : remote.artifacts,
+    rights: remote.rights ?? builtIn.rights,
   );
 }
 
@@ -112,8 +169,9 @@ BibleTranslation mergeStoredTranslation({
   bool overrideSourceType = false,
 }) {
   if (stored == null) return base;
-  final effectiveSourceType =
-      overrideSourceType ? base.sourceType : stored.sourceType;
+  final effectiveSourceType = overrideSourceType
+      ? base.sourceType
+      : stored.sourceType;
   // Build directly instead of copyWith so filePath can be explicitly cleared
   // to null for download/session types (copyWith cannot pass null).
   final resolvedFilePath = switch (effectiveSourceType) {
@@ -137,6 +195,8 @@ BibleTranslation mergeStoredTranslation({
     bundledByDefault: base.bundledByDefault,
     displayOrder: base.displayOrder,
     artifacts: base.artifacts,
+    // Not stored in the DB; from the catalog or built-in definition.
+    rights: base.rights ?? stored.rights,
   );
 }
 

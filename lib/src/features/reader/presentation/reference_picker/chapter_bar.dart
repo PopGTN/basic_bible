@@ -1,3 +1,5 @@
+import 'package:basic_bible/src/features/reader/presentation/reader_scope.dart';
+import 'package:basic_bible/l10n/app_localizations.dart';
 import 'package:basic_bible/src/features/reader/presentation/reference_picker/reference_picker_screen.dart';
 import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:basic_bible/src/utils/reference_utils.dart';
@@ -7,9 +9,9 @@ class ChapterBar extends StatelessWidget {
   const ChapterBar({
     super.key,
     required double barHeight,
-    required this.isFloating,
     required this.reference,
     required this.books,
+    required this.canOpenReferencePicker,
     required this.showVerseSelector,
     required this.onReferenceChanged,
     required this.onPreviousChapter,
@@ -17,9 +19,9 @@ class ChapterBar extends StatelessWidget {
   }) : _barHeight = barHeight;
 
   final double _barHeight;
-  final bool isFloating;
   final BibleReference reference;
   final List<BibleBook> books;
+  final bool canOpenReferencePicker;
   final bool showVerseSelector;
   final Function(BibleReference) onReferenceChanged;
   final VoidCallback onPreviousChapter;
@@ -28,127 +30,87 @@ class ChapterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     final referenceBookName = displayBookNameForReference(
       books,
       reference.bookId,
     );
-    final referenceLabel = '$referenceBookName ${reference.chapter}';
-
-    if (isFloating) {
-      // SizedBox outside Material enforces the height from above so Material's
-      // background paint is exactly _barHeight tall regardless of button size.
-      // Without this the Container(height:) inner constraint can be overridden
-      // by IconButton's minimum tap-target, leaving the top of the buttons
-      // without a background.
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-        child: SizedBox(
-          height: _barHeight,
-          child: Material(
-            color: colors.surfaceContainerHighest,
-            elevation: 6,
-            shadowColor: Colors.black.withValues(alpha: 0.28),
-            borderRadius: BorderRadius.circular(28),
-            clipBehavior: Clip.antiAlias,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: colors.outlineVariant.withValues(alpha: 0.7),
-                ),
-                borderRadius: BorderRadius.circular(28),
-              ),
-              child: Row(
-                children: [
-                  _BarActionButton(
-                    icon: Icons.arrow_back_ios_new,
-                    onPressed: onPreviousChapter,
-                    tooltip: 'Previous chapter',
-                  ),
-                  Expanded(
-                    child: InkWell(
-                      onTap: () => _showReferencePicker(context),
-                      borderRadius: BorderRadius.circular(28),
-                      child: Center(
-                        child: Text(
-                          referenceLabel,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(
-                            context,
-                          ).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  _BarActionButton(
-                    icon: Icons.arrow_forward_ios,
-                    onPressed: onNextChapter,
-                    tooltip: 'Next chapter',
-                  ),
-                ],
+    final row = Row(
+      children: [
+        _BarActionButton(
+          icon: Icons.arrow_back_ios_new,
+          onPressed: onPreviousChapter,
+          tooltip: l10n.previousChapterTooltip,
+        ),
+        Expanded(
+          child: InkWell(
+            onTap: canOpenReferencePicker
+                ? () => _showReferencePicker(context)
+                : null,
+            borderRadius: BorderRadius.circular(_barHeight / 2),
+            child: Center(
+              child: Text(
+                chapterReferenceLabel(referenceBookName, reference.chapter),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
           ),
         ),
-      );
-    }
-
-    return SizedBox(
-      height: _barHeight,
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-        decoration: BoxDecoration(
-          color: colors.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
+        _BarActionButton(
+          icon: Icons.arrow_forward_ios,
+          onPressed: onNextChapter,
+          tooltip: l10n.nextChapterTooltip,
         ),
+      ],
+    );
+
+    // YouVersion-style: a round play button beside the chapter pill, both
+    // on the same raised surface.
+    Widget surface(ShapeBorder shape, Widget child) => Material(
+      color: colors.surfaceContainerHighest,
+      elevation: 2,
+      shadowColor: Colors.black.withValues(alpha: 0.08),
+      shape: shape,
+      child: child,
+    );
+    final border = BorderSide(
+      color: colors.outlineVariant.withValues(alpha: 0.3),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: SizedBox(
+        height: _barHeight,
         child: Row(
           children: [
-            _BarActionButton(
-              icon: Icons.arrow_back_ios_new,
-              onPressed: onPreviousChapter,
-              tooltip: 'Previous chapter',
-            ),
+            // Audio play/pause. Hidden until audio playback exists; restore
+            // it (and the 12px gap) when it does. Its speed/track settings
+            // open from the app bar's audio button (see home_screen.dart).
+            // SizedBox.square(
+            //   dimension: _barHeight,
+            //   child: surface(
+            //     CircleBorder(side: border),
+            //     IconButton(
+            //       icon: const Icon(Icons.play_arrow_rounded, size: 28),
+            //       tooltip: l10n.playAudioTooltip,
+            //       color: colors.onSurface,
+            //       onPressed: () { /* start/pause playback */ },
+            //     ),
+            //   ),
+            // ),
+            // const SizedBox(width: 12),
             Expanded(
-              child: InkWell(
-                onTap: () => _showReferencePicker(context),
-                borderRadius: BorderRadius.circular(20),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 8,
-                    horizontal: 16,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        referenceBookName,
-                        style: Theme.of(context).textTheme.titleSmall,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        '${reference.chapter}',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
+              child: surface(
+                RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(_barHeight / 2),
+                  side: border,
                 ),
+                row,
               ),
-            ),
-            _BarActionButton(
-              icon: Icons.arrow_forward_ios,
-              onPressed: onNextChapter,
-              tooltip: 'Next chapter',
             ),
           ],
         ),
@@ -159,10 +121,13 @@ class ChapterBar extends StatelessWidget {
   Future<void> _showReferencePicker(BuildContext context) async {
     final newReference = await Navigator.of(context).push<BibleReference>(
       MaterialPageRoute(
-        builder: (context) => ReferencePickerScreen(
-          books: books,
-          currentReference: reference,
-          showVerseSelector: showVerseSelector,
+        builder: inReaderScope(
+          context,
+          (context) => ReferencePickerScreen(
+            books: books,
+            currentReference: reference,
+            showVerseSelector: showVerseSelector,
+          ),
         ),
       ),
     );

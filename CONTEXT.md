@@ -22,6 +22,11 @@ Use `TODO_STATUS.md` beside this file as the execution tracker:
 - Personal notes/highlights now exist as a separate user-data feature with a reader selection bar, note editor, and Notes screen.
 - Several non-reader features are still placeholders, "coming soon" destinations, or partially scaffolded.
 - Localization support exists in code/assets for English, French, Spanish, German, and Chinese.
+  - `lib/l10n/app_en.arb` is the template; `flutter gen-l10n` (via `generate: true`) writes `AppLocalizations` into `lib/l10n/`. Every key in `app_en.arb` must also be in the other four ARB files; check with `flutter gen-l10n --untranslated-messages-file=<file>`.
+  - The chosen language is `languageProvider` (`settings/application/view_models/language_view_model.dart`), saved as `languageCode` in SharedPreferences. It defaults to the device language and feeds `MaterialApp.locale` in `app.dart`.
+  - New user-facing text goes in the ARB files, not inline literals. Enum display names (notes filters, search scope) are localized via `lib/src/utils/localized_labels.dart`. Code without a `BuildContext` (download notifications) uses `lookupAppLocalizations` with the saved language.
+  - Widget tests that pump localized widgets must pass `AppLocalizations.localizationsDelegates` and `supportedLocales` to `MaterialApp`.
+  - Older reader, notes, reference-picker, and settings screens still contain hard-coded English that has not been moved to ARB yet.
 
 ## Architecture Overview
 
@@ -52,17 +57,23 @@ Use `TODO_STATUS.md` beside this file as the execution tracker:
   - `/login`
   - `/home`
   - `/home/other`
-  - `/home/settings`
+  - `/home/settings` (+ `/home/settings/advanced`, `/home/settings/legal`)
+  - `/home/hymns/library`, `/home/hymns/repos`
+  - `/home/hymns/<bookId>/<number>` (deep link; sets providers, redirects to `/home`)
 
 ### Main UI structure
 - `lib/src/views/home/home_screen.dart` is the main authenticated shell.
 - It provides a responsive layout:
   - bottom navigation on smaller screens
   - `NavigationRail` on wider screens
-- The three primary tabs are:
+- The four primary tabs are (indexes are the `HomeTabs` constants in
+  `home_navigation_view_model.dart` — never use bare numbers):
   - Home
   - Bible
+  - Hymns
   - Menu
+- A tab definition can supply its own app-bar `titleWidget` and `actions`
+  (the Hymns tab uses them for the book switcher, favorites, sort, library).
 - The Bible tab also owns the app-bar actions for search/audio placeholders, translation selection, and Bible text size selection.
 
 ### Reader presentation structure
@@ -89,6 +100,19 @@ Use `TODO_STATUS.md` beside this file as the execution tracker:
 - Source-study metadata in the verse details sheet such as `Strong's`, lemma,
   morphology, and quote-speaker values is controlled by the reader setting
   `Show Source Details` and is intentionally off by default for cleaner reading.
+- Strong's-tagged words (`BibleVerseSpanKind.word`) render as plain text unless
+  `Highlight Strong's Words` is on (stored as `reader_underline_word_metadata`,
+  off by default). That one switch controls their underline, accent colour, and
+  medium weight in both the reader and the verse details sheet.
+
+### Split view
+- Split view (#84) runs a second `BibleViewerTab` (the same reader widget, not a copy) inside a child Riverpod scope, `splitPaneContainerProvider` in `reader/application/view_models/split_view_view_models.dart`. The pane gets its own translation, chapter and verse selection; settings, fonts and notes storage are shared.
+- Riverpod 3.0.3 does not give the child scope its own copy of a derived provider the main reader already used, so derived providers are listed explicitly in `_derivedReaderProviders`. `test/features/reader/split_view_scoping_guard_test.dart` fails if one is missing.
+- Screens and sheets the reader opens must wrap their builder in `inReaderScope(context, ...)` (`reader/presentation/reader_scope.dart`), or from the second pane they act on the main reader.
+- Split view is offered in landscape or on screens 700px wide or more (`SplitReaderLayout.isAvailable`). A phone held upright hides the split button, and rotating upright hides split view without turning it off.
+- On the desktop app each reader in split view opens its screens inside its own half; on phones, tablets and the web they open full page.
+- Full details and maintenance rules: `lib/src/features/reader/presentation/split_view/README.md`.
+- Continuous-scrolling rebuild rules (keep per-scroll and per-load work off the reader's `setState`): `lib/src/features/reader/presentation/reader_view/README.md` and `docs/READER_STATE_MEMORY.md`.
 
 This split is a structural maintenance improvement, not a feature change. Treat the current priority as regression confidence, not more reader-surface expansion.
 
@@ -206,6 +230,41 @@ This split is a structural maintenance improvement, not a feature change. Treat 
 - Manual import now explicitly recognizes future `usfm` / `.zip` inputs and
   returns clear "not connected yet" errors instead of pretending they are XML.
 
+### Hymns (`lib/src/features/hymns/`)
+- Two accepted JSON formats, both read by `parseHymnalBytes` (in `compute()`):
+  the legacy bare array of `{id, title, author, meter, tuneName, verses,
+  chorus, addedChorus}`, and "hymnal" v1 `{format, schemaVersion, book, hymns}`
+  whose `book` block carries publisher/copyright/permission text. Format
+  details: `tool/hymnals/README.md`.
+- Bundled books are **built, not hand-edited**: `tool/hymnals/build_hymnal.dart`
+  turns `tool/hymnals/sources/*.json` + `<id>.meta.json` + `<id>.overrides.json`
+  into `assets/hymnals/<id>.json.gz`. `bundled_hymnals_test.dart` is the release
+  gate for the legal text (fails while `TODO_` placeholders remain).
+- **Hymn text never goes in this public repo.** `tool/hymnals/sources` is a
+  submodule of the private `PopGTN/basic_bible_hymnals`; built assets are
+  gitignored and made by `make hymnals` (also run by `make deploy`). Without
+  the submodule the app lists no bundled books (asset-manifest check in
+  `HymnalRepository`) and the bundled tests skip. Setup, editing workflow,
+  CI and safety rules: `docs/hymnal_sources_setup.md`.
+- Imported/downloaded books live in a separate drift DB (`hymnals.sqlite`,
+  IndexedDB `basic_bible_hymnals` on web) opened with plain SQL — no codegen,
+  and `AppDatabase` migrations are untouched. Favorites and display settings
+  are SharedPreferences.
+- All Hymns tab state is in providers (`hymnal_view_models.dart`) because the
+  home shell rebuilds tabs on every switch. `hymnResultsProvider` is a sync
+  derived provider; search is a linear scan over a prebuilt normalized index.
+- `hymn_layout.dart` is the single place chorus placement is decided; screen,
+  copy, share and print all use it, and plain text always ends with
+  `hymnCreditLines` (copyright must travel with copied hymns).
+- Repositories (F-Droid style, `content_repo_service.dart`): index format
+  `{"format": "basic-bible-repo", "repo": {...}, "hymnals": [...],
+  "withdrawn": [...], "bibles": []}`. The official repo can be disabled, not
+  removed; third-party repos need the disclaimer accepted; `withdrawn` ids are
+  deleted from devices on refresh (takedown kill-switch). `bibles` is reserved
+  for a later branch.
+- Downloads use `lib/src/services/verified_download.dart` (https only, size
+  cap, SHA-256), shared with Bible translation downloads.
+
 ### Database layer
 - `lib/src/services/app_database.dart` defines the Drift-backed storage layer.
 - It stores parsed Bible data as books, chapters, and verses.
@@ -232,11 +291,18 @@ This split is a structural maintenance improvement, not a feature change. Treat 
   - `asv_osis.xml`
 - Because the IDs in code are `kjv`, `web`, and `asv`, local lookup may miss bundled assets and fall back to download behavior.
 
-### Web storage still falls back to memory
+### Web storage
 - Non-web platforms use a file-backed SQLite path.
-- Web Bible loading is intentionally session-memory only: browser builds parse
-  XML into memory for the current session instead of maintaining a durable
-  translation cache that survives reloads.
+- Web translation databases are persisted in IndexedDB through drift's legacy
+  `WebDatabase` (`translation_database_executor_web.dart`); a parsed or
+  downloaded Bible survives a page reload. That drift API is deprecated in
+  favour of `package:drift/wasm.dart`.
+
+### Concurrent-load dedup
+- `AppBibleRepository` shares one in-progress load/download/session-read per
+  translation through `InFlightRequests`. Do not hand-roll
+  `map.putIfAbsent(id, () => f.whenComplete(() => map.remove(id)))`: the arrow
+  returns the stored future, so it waits on itself forever (issues #52/#91).
 - Personal annotations on web still depend on the current web database path and
   should be treated separately from Bible-content loading behavior.
 

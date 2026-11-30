@@ -6,7 +6,7 @@
   "settings": "Settings",
   "logout": "Logout",
   "goToOther": "Go to Other Page",
-  "aboutDescription": "This Bible app is a free project by PopGTN. It is a practice project for learning Flutter & Dart. The app allows reading the Bible, taking notes, TTS support, and more. It is inspired by apps like YouVersion Bible but with extra features and improved UI.",  
+  "aboutDescription": "This Bible app is a free project by PopGTN. It is a practice project for learning Flutter & Dart. The app allows reading the Bible, taking notes, TTS support, and more. It is inspired by apps like YouVersion Bible but with extra features and improved UI.",
   "language": "Language",
   "theme": "Theme",
   "login": "Login",
@@ -24,6 +24,17 @@
   "versionsTitle": "Versions",
   "searchTranslationsTooltip": "Search translations",
   "importBibleFileAction": "Import Bible File",
+  "clearTranslationCacheAction": "Clear translation cache",
+  "clearTranslationCacheTitle": "Clear translation cache?",
+  "clearTranslationCacheDescription": "This removes downloaded translation files, imported source snapshots, and stale translation registry entries from local app storage. Bundled translations will remain available.",
+  "clearCacheAction": "Clear cache",
+  "clearedTranslationCacheMessage": "Translation cache cleared.",
+  "couldNotClearTranslationCache": "Could not clear translation cache: {error}",
+  "@couldNotClearTranslationCache": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "translationsFileTypeLabel": "Bible files",
   "unableToLoadTranslations": "Unable to load translations: {error}",
   "@unableToLoadTranslations": {
@@ -171,5 +182,511 @@
   "importNotAvailableOnWeb": "Importing local Bible files is not available in the browser yet.",
   "languageFilterLabel": "Language",
   "allLanguagesOption": "All languages",
-  "selectLanguageTitle": "Select language"
+  "selectLanguageTitle": "Select language",
+  "readerFontTitle": "Font",
+  "readerFontSystemDefault": "System Default",
+  "readerFontSectionDefault": "Default",
+  "readerFontSectionBundled": "Included with the app",
+  "readerFontSectionImported": "Your fonts",
+  "readerFontSectionInstalled": "Installed on this device",
+  "readerFontImportAction": "Import a font file",
+  "readerFontImportHint": "Choose a .ttf or .otf file",
+  "readerFontFileTypeLabel": "Fonts",
+  "readerFontRemoveTooltip": "Remove font",
+  "readerFontRemoveTitle": "Remove {fontName}?",
+  "@readerFontRemoveTitle": {
+    "placeholders": {
+      "fontName": {}
+    }
+  },
+  "readerFontRemoveDescription": "The imported font file will be deleted from this device.",
+  "readerFontSearchHint": "Search installed fonts",
+  "readerFontNoInstalled": "No installed fonts were found.",
+  "readerFontNoMatches": "No fonts match “{query}”.",
+  "@readerFontNoMatches": {
+    "placeholders": {
+      "query": {}
+    }
+  },
+  "readerFontScanUnsupported": "Installed fonts can’t be listed on this platform",
+  "readerFontScanUnsupportedHint": "Import a font file instead.",
+  "readerFontImported": "Imported {fontName}.",
+  "@readerFontImported": {
+    "placeholders": {
+      "fontName": {}
+    }
+  },
+  "readerFontLoadFailed": "{fontName} could not be loaded.",
+  "@readerFontLoadFailed": {
+    "placeholders": {
+      "fontName": {}
+    }
+  },
+  "readerFontUnsupportedType": "Only .ttf and .otf font files can be imported.",
+  "readerFontNotAFont": "That file does not look like a valid font.",
+  "readerFontUnloadable": "That font file could not be loaded.",
+  "readerFontImportFailed": "Could not import that font.",
+  "readerFontDeleteFailed": "Could not remove {fontName}.",
+  "@readerFontDeleteFailed": {
+    "placeholders": {
+      "fontName": {}
+    }
+  },
+  "readerFontPreviewSample": "In the beginning God created the heaven and the earth.",
+  "readerDecreaseTextSize": "Decrease text size",
+  "readerIncreaseTextSize": "Increase text size",
+  "readerLineSpacingTitle": "Line spacing",
+  "readerLineSpacingCompact": "Compact",
+  "readerLineSpacingNormal": "Normal",
+  "readerLineSpacingRelaxed": "Relaxed",
+  "readerLineSpacingLoose": "Loose",
+  "translationAboutAction": "About this translation",
+  "@translationAboutAction": {
+    "description": "Translation copyright/license sheet in the Bible versions library."
+  },
+  "translationRightsLicenseLabel": "License",
+  "@translationRightsLicenseLabel": {
+    "description": "Translation copyright/license sheet in the Bible versions library."
+  },
+  "translationRightsNoticeLabel": "Copyright notice",
+  "@translationRightsNoticeLabel": {
+    "description": "Translation copyright/license sheet in the Bible versions library."
+  },
+  "translationRightsPermissionsLabel": "Permissions",
+  "@translationRightsPermissionsLabel": {
+    "description": "Translation copyright/license sheet in the Bible versions library."
+  },
+  "translationRightsPublicDomain": "Public domain",
+  "@translationRightsPublicDomain": {
+    "description": "Translation copyright/license sheet in the Bible versions library."
+  },
+  "translationRightsViewLicense": "View license",
+  "@translationRightsViewLicense": {
+    "description": "Translation copyright/license sheet in the Bible versions library."
+  },
+  "translationRightsSourceLabel": "Official source",
+  "@translationRightsSourceLabel": {
+    "description": "Translation copyright/license sheet in the Bible versions library."
+  },
+  "translationRightsNotesAction": "Full license notes",
+  "@translationRightsNotesAction": {
+    "description": "Translation copyright/license sheet in the Bible versions library."
+  },
+  "translationRightsDownloadNotPermitted": "The rights holder does not permit downloading this translation in the app.",
+  "@translationRightsDownloadNotPermitted": {
+    "description": "Translation copyright/license sheet in the Bible versions library."
+  },
+  "translationRightsUnknown": "No copyright or license information is available for this translation.",
+  "@translationRightsUnknown": {
+    "description": "Translation copyright/license sheet in the Bible versions library."
+  },
+  "translationRightsUnknownImported": "You imported this translation from a file, so the app has no copyright or license information for it. Make sure you have the right to use it.",
+  "@translationRightsUnknownImported": {
+    "description": "Translation copyright/license sheet in the Bible versions library."
+  },
+  "searchBibleHint": "Search the Bible",
+  "clearAction": "Clear",
+  "searchTypePrompt": "Type a word or phrase to search.",
+  "searchFailed": "Search failed: {error}",
+  "@searchFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "searchNoResults": "No verses found.",
+  "searchResultsCapped": "Showing the first {limit} verses. Add words to narrow it down.",
+  "@searchResultsCapped": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "searchResultCount": "{count, plural, =1{1 verse} other{{count} verses}}",
+  "@searchResultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchScopeAll": "Whole Bible",
+  "searchScopeOldTestament": "Old Testament",
+  "searchScopeNewTestament": "New Testament",
+  "searchScopeCurrentBook": "This book",
+  "searchScopeCurrentChapter": "This chapter",
+  "splitViewTooltip": "Split view",
+  "closeSplitViewTooltip": "Close split view",
+  "paneTranslationTooltip": "Translation for this pane",
+  "couldNotLoadTranslation": "Could not load this translation: {error}",
+  "@couldNotLoadTranslation": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "chapterNotFound": "Chapter not found",
+  "noteDateFieldModified": "Last modified",
+  "noteDateFieldCreated": "Created",
+  "noteDateRangeAny": "Any time",
+  "noteDateRangeToday": "Today",
+  "noteDateRangePastWeek": "Past week",
+  "noteDateRangePastMonth": "Past month",
+  "noteDateRangePastYear": "Past year",
+  "noteTypeNote": "Note",
+  "noteTypeHighlightOnly": "Highlight only",
+  "notesDateButton": "Date",
+  "notesDateButtonCreated": "Date: Created",
+  "notesDateCreatedRange": "Created: {range}",
+  "@notesDateCreatedRange": {
+    "placeholders": {
+      "range": {}
+    }
+  },
+  "notesDateShowSection": "Show",
+  "notesDateSortSection": "By date (newest first)",
+  "linkedVersesTitle": "Linked Verses",
+  "showLessAction": "Show less",
+  "showAllCountAction": "Show all (+{count})",
+  "@showAllCountAction": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readFrontMatterAction": "Read",
+  "@readFrontMatterAction": {
+    "description": "Tile for a book's single front-matter page (preface, glossary), which has no chapter number."
+  },
+  "boldWordsOfJesusTitle": "Bold Words of Jesus",
+  "boldWordsOfJesusSubtitle": "Show the words of Jesus in bold as well as red. Off by default, like most red-letter Bibles.",
+  "openSourceLicensesTitle": "Open-source licenses",
+  "openSourceLicensesSubtitle": "Libraries and code used by this app",
+  "exportTranslationHelp": "Exports the SQLite file for a translation stored on this device. Download a translation from Translations to export it.",
+  "noDownloadedTranslationsToExport": "No downloaded translations to export.",
+  "downloadNotificationChannelName": "Bible downloads",
+  "downloadNotificationChannelDescription": "Progress of Bible translation downloads",
+  "downloadNotificationStarting": "Starting…",
+  "downloadNotificationInstalling": "Installing…",
+  "downloadNotificationProgressTitle": "Downloading {name}",
+  "@downloadNotificationProgressTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "downloadNotificationDoneTitle": "{name} downloaded",
+  "@downloadNotificationDoneTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "downloadNotificationDoneBody": "Ready to read offline.",
+  "downloadNotificationFailedTitle": "Download failed",
+  "downloadNotificationFailedBody": "Could not download {name}.",
+  "@downloadNotificationFailedBody": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "playAudioTooltip": "Play audio",
+  "splitFollowMainTitle": "Open Split View At The Current Chapter",
+  "splitFollowMainSubtitle": "Each time split view opens, start the second pane at the chapter the main reader is on. Off by default: the pane stays where you left it until the app is relaunched.",
+  "searchTooltip": "Search",
+  "readerOptionsTooltip": "Reader options",
+  "relatedContentAction": "Related Content",
+  "fontsAndSettingsAction": "Fonts & Settings",
+  "continuousScrollingTitle": "Continuous Scrolling",
+  "documentModeTitle": "Document Mode",
+  "showNotesAcrossTranslationsTitle": "Show Notes On Other Translations",
+  "allSettingsAction": "All Settings",
+  "retryAction": "Retry",
+  "addNoteAction": "Add Note",
+  "viewAction": "View",
+  "crossReferencesTitle": "Cross-References",
+  "noCrossReferences": "No cross-references available for this verse.",
+  "couldNotParseReference": "Could not parse reference: {label}",
+  "@couldNotParseReference": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "currentTranslationLabel": "Current translation",
+  "backToDetailsAction": "Back to Details",
+  "backToNoteAction": "Back to Note",
+  "readerErrorMessage": "Error: {error}",
+  "@readerErrorMessage": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "failedToLoadBible": "Failed to load Bible: {error}",
+  "@failedToLoadBible": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "shareTextCopied": "Share text copied. Native share can be added later without changing your notes data.",
+  "highlightAction": "Highlight",
+  "noteAction": "Note",
+  "copyAction": "Copy",
+  "shareAction": "Share",
+  "noteHighlightsEditedFromNote": "Note highlights are edited from the note itself.",
+  "previewUnavailable": "Preview unavailable for this reference.",
+  "openInBibleAction": "Open in Bible",
+  "previousChapterTooltip": "Previous chapter",
+  "nextChapterTooltip": "Next chapter",
+  "sourceDetailsTitle": "Source details",
+  "quoteSpeakerLabel": "Quote speaker",
+  "lemmaLabel": "Lemma",
+  "morphologyLabel": "Morphology",
+  "translationNotAvailable": "Translation not available.",
+  "currentTranslationNotAvailable": "Current translation is not available.",
+  "saveNoteFailed": "Failed to save note. Please try again.",
+  "saveAction": "Save",
+  "noteFieldLabel": "Note",
+  "noteFieldHint": "Write your note here.",
+  "primaryVerseTitle": "Primary Verse",
+  "removeVerseTitle": "Remove verse?",
+  "addVerseAction": "Add Verse",
+  "connectedHighlightTitle": "Connected Highlight",
+  "noneOption": "None",
+  "connectedHighlightDescription": "This note will keep a connected verse highlight on its primary verse.",
+  "labelsFieldLabel": "Labels",
+  "labelsFieldHint": "Comma separated labels",
+  "onlyStandaloneHighlightsRemovable": "Only standalone highlights can be removed here. Edit a note to change its highlight.",
+  "noteVerseLimit": "Notes can be linked to up to {count} verses at once. Please select a smaller range.",
+  "@noteVerseLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteAnnotationTitle": "Delete?",
+  "deleteAnnotationDescription": "This note or highlight will be permanently removed.",
+  "noReferenceHistory": "No reference history yet.",
+  "recentReferencesTitle": "Recent References",
+  "referencesTitle": "References",
+  "historyTooltip": "History",
+  "searchBooksHint": "Search books",
+  "chaptersLabel": "Chapters",
+  "goToReference": "Go to {reference}",
+  "@goToReference": {
+    "placeholders": {
+      "reference": {}
+    }
+  },
+  "versesInChapter": "Verses in {chapter}",
+  "@versesInChapter": {
+    "placeholders": {
+      "chapter": {}
+    }
+  },
+  "keepOneTranslationMessage": "Keep at least one translation on this device. Download or import another one before removing this one.",
+  "hymnsTab": "Hymns",
+  "hymnSearchHint": "Number, title, words or author",
+  "hymnSortTooltip": "Sort",
+  "hymnSortNumber": "By number",
+  "hymnSortAlphabetical": "Alphabetical",
+  "hymnFavoritesOnly": "Show favorites",
+  "hymnShowAll": "Show all hymns",
+  "hymnCountLabel": "Hymns",
+  "hymnNoResults": "No hymns match your search.",
+  "hymnNoFavorites": "No favorites yet. Tap the star on a hymn to add it.",
+  "hymnPickHint": "Choose a hymn to read it here.",
+  "hymnalLoadError": "This hymn book could not be opened.",
+  "hymnChorusLabel": "Chorus",
+  "hymnOptionalChorus": "Optional chorus",
+  "hymnOptionalVerse": "Optional verse",
+  "hymnAddFavorite": "Add to favorites",
+  "hymnRemoveFavorite": "Remove from favorites",
+  "hymnCopied": "Hymn copied",
+  "hymnPrint": "Print",
+  "hymnPrevious": "Previous hymn",
+  "hymnNext": "Next hymn",
+  "hymnDisplaySettings": "Display settings",
+  "hymnTextSize": "Text size",
+  "hymnChorusEveryVerse": "Show chorus after every verse",
+  "hymnChorusEveryVerseSubtitle": "When off, the chorus appears once after verse 1, as in the printed book.",
+  "hymnShowDetails": "Show author, meter and tune",
+  "hymnShowOptional": "Show optional verses and choruses",
+  "hymnAboutBook": "About this book",
+  "hymnReportConcern": "Report a copyright concern",
+  "hymnReportUnavailable": "Could not open the report page. Please try again later.",
+  "hymnalPublisher": "Publisher",
+  "hymnalEdition": "Edition",
+  "hymnalIsbn": "ISBN",
+  "hymnalCopyright": "Copyright",
+  "hymnalPermission": "Permission",
+  "hymnalSource": "Source",
+  "hymnalSourceBundled": "Included with the app",
+  "hymnalSourceImported": "Imported from a file on this device",
+  "hymnalSourceRepository": "Downloaded from {source}",
+  "@hymnalSourceRepository": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "hymnalSourceBundledShort": "Included",
+  "hymnalSourceImportedShort": "Imported",
+  "hymnalSourceRepositoryShort": "Downloaded",
+  "hymnalThirdPartyNotice": "This book did not come with the app. Its rights are the responsibility of whoever provided it.",
+  "hymnalLibraryTitle": "Hymn books",
+  "hymnalManageBooks": "Manage hymn books",
+  "hymnalInstalledSection": "On this device",
+  "hymnalAvailableSection": "Available from repositories",
+  "hymnalImportFile": "Import a hymn book file",
+  "hymnalImportSubtitle": "Hymn book JSON files (.json or .json.gz)",
+  "hymnalImported": "Added \"{title}\"",
+  "@hymnalImported": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "hymnalImportFailed": "Could not import: {error}",
+  "@hymnalImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "hymnalOpenBook": "Open",
+  "hymnalDeleteTitle": "Remove \"{title}\"?",
+  "@hymnalDeleteTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "hymnalDeleteMessage": "The book is removed from this device. Your favorites for it are kept in case you add it again.",
+  "hymnalNoRepoBooks": "No hymn books are available from your repositories yet.",
+  "hymnalDownload": "Download",
+  "hymnalDownloaded": "Installed",
+  "hymnalNotDownloadable": "Listed only — not offered for download",
+  "hymnalDownloadFailed": "Download failed: {error}",
+  "@hymnalDownloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "manageRepositories": "Manage repositories",
+  "manageRepositoriesSubtitle": "Where hymn books can be downloaded from",
+  "repositoriesTitle": "Repositories",
+  "repositoriesIntro": "Repositories list hymn books you can download. The official repository is run by this app's developers; any others are run by third parties.",
+  "repositoryOfficial": "Official",
+  "repositoryAdd": "Add repository",
+  "repositoryUrlLabel": "Repository address (https://…)",
+  "repositoryCheck": "Check",
+  "repositoryAdded": "Added \"{name}\"",
+  "@repositoryAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "repositoryAddFailed": "Could not add the repository: {error}",
+  "@repositoryAddFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "repositoryRefresh": "Refresh",
+  "repositoryRemove": "Remove",
+  "repositoryRemoveTitle": "Remove \"{name}\"?",
+  "@repositoryRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "repositoryRemoveMessage": "Hymn books downloaded from this repository will also be removed from this device.",
+  "repositoryLoadFailed": "Could not load this repository right now.",
+  "repositoryMaintainer": "Maintained by {name}",
+  "@repositoryMaintainer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "repositoryOwnerNote": "From the repository owner:",
+  "repositoryDisclaimerTitle": "Third-party repository",
+  "repositoryDisclaimerBody": "This repository is run by a third party, not by the developers of this app. We do not host, review or distribute its content, and we cannot confirm that its owner has permission to share it. You are responsible for what you download. To report a copyright problem with a book from this repository, use \"Report a copyright concern\" on that book's About page, which contacts the repository owner.",
+  "repositoryDisclaimerAccept": "I understand this content is not provided by this app",
+  "legalTitle": "Legal & takedown requests",
+  "legalSubtitle": "Content rights, third-party sources and how to request removal",
+  "legalBundledHeading": "Content included with the app",
+  "legalBundledBody": "Hymn books included with the app are distributed with their publishers' permission. Each book's copyright and permission notices are shown on its About page and are added to every hymn you copy, share or print.",
+  "legalThirdPartyHeading": "Third-party repositories",
+  "legalThirdPartyBody": "Repositories you add yourself are run by other people. Their content is not hosted, reviewed or distributed by the developers of this app, and we make no promise that their owners have the right to share it. Requests about that content should go to the repository owner, whose contact is shown on each book's About page.",
+  "legalImportedHeading": "Files you import",
+  "legalImportedBody": "Imported files stay on your device and are never shared by the app. Only import files you have the right to use.",
+  "legalTakedownHeading": "Takedown requests",
+  "legalTakedownBody": "If you hold the rights to content included with the app or listed in the official repository and want it removed, send a takedown request. Name the book and hymn numbers, the work you own, and how we can reach you. Once a request is confirmed, the content is withdrawn from the official repository, and withdrawn books are removed from devices the next time the app refreshes its repositories.",
+  "legalReportButton": "Send a takedown request",
+  "hymnCount": "{count, plural, =1{1 hymn} other{{count} hymns}}",
+  "@hymnCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repositoryGuide": "How repositories work, and how to make your own",
+  "hymnalNameTitle": "Name this hymn book",
+  "hymnalNameLabel": "Name",
+  "hymnalNameRequired": "Enter a name",
+  "hymnalShortNameLabel": "Short name (optional)",
+  "hymnalShortNameHelper": "Shown at the top of the Hymns tab, e.g. BHB",
+  "hymnalImportAction": "Import",
+  "hymnalImportFound": "{count, plural, =1{Found 1 hymn.} other{Found {count} hymns.}}",
+  "hymnalImportReplaces": "This book is already on this device. Importing replaces it; your favorites are kept.",
+  "hymnalRename": "Rename",
+  "hymnalRenameAction": "Save",
+  "hymnalImportGuide": "How to import",
+  "hymnalMakeGuide": "Make your own hymn book file",
+  "linkOpenFailed": "Could not open the link.",
+  "@hymnalImportFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportChooseRoute": "How would you like to send it?",
+  "reportByEmail": "Email {email}",
+  "reportByEmailSubtitle": "Private. Opens your email app.",
+  "reportByGitHub": "Open a GitHub issue",
+  "reportByGitHubSubtitle": "Public: anyone can read it. Needs a GitHub account.",
+  "reportNoEmailApp": "No email app opened. Write to {email}.",
+  "@reportByEmail": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "@reportNoEmailApp": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "hymnTextSmaller": "Smaller text",
+  "hymnTextLarger": "Larger text",
+  "hymnOpenOnNumber": "Open a hymn when you type its number",
+  "hymnOpenOnNumberSubtitle": "Typing 122 in the search box opens hymn 122. If longer numbers start the same way (12 → 120–129), it opens after a short pause."
 }

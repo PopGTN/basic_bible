@@ -1,6 +1,10 @@
+import 'package:basic_bible/l10n/app_localizations.dart';
+import 'package:basic_bible/src/features/reader/presentation/reader_scope.dart';
 import 'package:basic_bible/src/features/annotations/application/view_models/annotation_data_view_models.dart';
+import 'package:basic_bible/src/features/annotations/application/view_models/annotation_preferences_view_models.dart';
 import 'package:basic_bible/src/features/annotations/models/user_annotations.dart';
 import 'package:basic_bible/src/features/annotations/presentation/annotation_theme.dart';
+import 'package:basic_bible/src/features/annotations/presentation/linked_verses_section.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/bible_library_view_models.dart';
 import 'package:basic_bible/src/features/reader/presentation/reference_picker/reference_picker_screen.dart';
 import 'package:basic_bible/src/models/bible_models.dart';
@@ -134,10 +138,13 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   Future<void> _addVerse(BuildContext context, List<BibleBook> books) async {
     final pickedReference = await Navigator.of(context).push<BibleReference>(
       MaterialPageRoute(
-        builder: (context) => ReferencePickerScreen(
-          books: books,
-          currentReference: _draft.primaryVerse.reference,
-          showVerseSelector: true,
+        builder: inReaderScope(
+          context,
+          (context) => ReferencePickerScreen(
+            books: books,
+            currentReference: _draft.primaryVerse.reference,
+            showVerseSelector: true,
+          ),
         ),
       ),
     );
@@ -148,8 +155,10 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
     if (translation == null) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Current translation is not available.'),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!.currentTranslationNotAvailable,
+            ),
           ),
         );
       }
@@ -165,6 +174,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
 
   Future<void> _save(BuildContext context) async {
     if (_isSaving) return;
+    FocusScope.of(context).unfocus();
     setState(() => _isSaving = true);
 
     final annotation = draftToAnnotation(_draft);
@@ -176,16 +186,17 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
       if (mounted && context.mounted) {
         setState(() => _isSaving = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Failed to save note. Please try again.'),
-          ),
+          SnackBar(content: Text(AppLocalizations.of(context)!.saveNoteFailed)),
         );
       }
       return;
     }
 
     if (!mounted || !context.mounted) return;
-    Navigator.of(context).pop(true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !context.mounted) return;
+      Navigator.of(context).pop(true);
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -194,7 +205,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final booksAsync = ref.watch(bibleBooksShellProvider);
+    final booksAsync = ref.watch(readableBibleBooksProvider);
     final theme = Theme.of(context);
     final highlightColor = annotationColorFromValue(
       _draft.highlightColorValue,
@@ -211,7 +222,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
         actions: [
           TextButton(
             onPressed: (canSave && !_isSaving) ? () => _save(context) : null,
-            child: const Text('Save'),
+            child: Text(AppLocalizations.of(context)!.saveAction),
           ),
         ],
       ),
@@ -222,36 +233,71 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
             controller: _noteController,
             maxLines: 8,
             minLines: 6,
-            decoration: const InputDecoration(
-              labelText: 'Note',
+            decoration: InputDecoration(
+              labelText: AppLocalizations.of(context)!.noteFieldLabel,
               alignLabelWithHint: true,
-              hintText: 'Write your note here.',
+              hintText: AppLocalizations.of(context)!.noteFieldHint,
             ),
             onChanged: _setNoteText,
           ),
           const SizedBox(height: 16),
           Text(
-            'Linked Verses',
+            AppLocalizations.of(context)!.linkedVersesTitle,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 10),
           _LinkedVerseCard(
-            title: 'Primary Verse',
+            title: AppLocalizations.of(context)!.primaryVerseTitle,
             link: _draft.primaryVerse,
             books: booksAsync.value ?? const [],
             onRemove: _draft.linkedVerses.isNotEmpty
                 ? _removePrimaryVerse
                 : null,
           ),
-          for (final link in _draft.linkedVerses) ...[
+          if (_draft.linkedVerses.isNotEmpty) ...[
             const SizedBox(height: 10),
-            _LinkedVerseCard(
-              title: 'Linked Verse',
-              link: link,
+            LinkedVersesSection(
               books: booksAsync.value ?? const [],
-              onRemove: () => _removeLinkedVerse(link),
+              links: _draft.linkedVerses,
+              maxVisible: 20,
+              emptyMessage: null,
+              onPreviewVerses: (_) async {},
+              onDeleteLink: (link) async {
+                final confirm = ref.read(confirmRemoveLinkedVerseProvider);
+                if (confirm) {
+                  final allBooks = booksAsync.value ?? const <BibleBook>[];
+                  final ok = await showDialog<bool>(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      title: Text(
+                        AppLocalizations.of(context)!.removeVerseTitle,
+                      ),
+                      content: Text(
+                        '${displayBookNameForReference(allBooks, link.bookId)} '
+                        '${link.chapter}:${link.verse} will be unlinked from this note.',
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.of(ctx).pop(false),
+                          child: Text(
+                            AppLocalizations.of(context)!.cancelAction,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.of(ctx).pop(true),
+                          child: Text(
+                            AppLocalizations.of(context)!.removeAction,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (ok != true || !mounted) return;
+                }
+                _removeLinkedVerse(link);
+              },
             ),
           ],
           const SizedBox(height: 10),
@@ -260,11 +306,11 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                 ? null
                 : () => _addVerse(context, booksAsync.value!),
             icon: const Icon(Icons.add_circle_outline),
-            label: const Text('Add Verse'),
+            label: Text(AppLocalizations.of(context)!.addVerseAction),
           ),
           const SizedBox(height: 20),
           Text(
-            'Connected Highlight',
+            AppLocalizations.of(context)!.connectedHighlightTitle,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
             ),
@@ -276,7 +322,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
             children: [
               _HighlightChoice(
                 isSelected: _draft.highlightColorValue == null,
-                label: 'None',
+                label: AppLocalizations.of(context)!.noneOption,
                 fillColor: theme.colorScheme.surfaceContainerHighest,
                 onTap: () => _setHighlightColor(null),
               ),
@@ -297,17 +343,17 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                 color: highlightColor.withValues(alpha: 0.28),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: const Text(
-                'This note will keep a connected verse highlight on its primary verse.',
+              child: Text(
+                AppLocalizations.of(context)!.connectedHighlightDescription,
               ),
             ),
           ],
           const SizedBox(height: 20),
           TextField(
             controller: _labelsController,
-            decoration: const InputDecoration(
-              labelText: 'Labels',
-              hintText: 'Comma separated labels',
+            decoration: InputDecoration(
+              labelText: AppLocalizations.of(context)!.labelsFieldLabel,
+              hintText: AppLocalizations.of(context)!.labelsFieldHint,
             ),
             onChanged: (value) {
               final labels = value

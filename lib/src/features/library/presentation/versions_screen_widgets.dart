@@ -120,7 +120,12 @@ class TranslationSectionHeader extends StatelessWidget {
 // Translation list tile
 // =============================================================================
 
-enum TranslationTileAction { removeDownloaded, deleteImported, openForSession }
+enum TranslationTileAction {
+  about,
+  removeDownloaded,
+  deleteImported,
+  openForSession,
+}
 
 class TranslationTile extends StatelessWidget {
   const TranslationTile({
@@ -128,21 +133,29 @@ class TranslationTile extends StatelessWidget {
     required this.translation,
     required this.isSelected,
     required this.isLoading,
+    this.progress,
     required this.onTap,
     this.onOpenForSession,
     this.onDownload,
     this.onRemoveDownloaded,
     this.onDeleteImported,
+    this.onShowInfo,
   });
 
   final BibleTranslation translation;
   final bool isSelected;
   final bool isLoading;
+
+  /// 0..1 while a download's size is known (#55); null = indeterminate.
+  final double? progress;
   final VoidCallback? onTap;
   final VoidCallback? onOpenForSession;
   final VoidCallback? onDownload;
   final VoidCallback? onRemoveDownloaded;
   final VoidCallback? onDeleteImported;
+
+  /// Opens the translation's copyright/license sheet.
+  final VoidCallback? onShowInfo;
 
   @override
   Widget build(BuildContext context) {
@@ -151,32 +164,36 @@ class TranslationTile extends StatelessWidget {
     final t = AppLocalizations.of(context)!;
 
     final hasMenu = onRemoveDownloaded != null || onDeleteImported != null;
-    final hasSecondaryActions = hasMenu || onOpenForSession != null;
+    final hasSecondaryActions =
+        hasMenu || onOpenForSession != null || onShowInfo != null;
     final isStoredLocally =
         translation.availability == BibleTranslationAvailability.bundled ||
         translation.availability == BibleTranslationAvailability.downloaded ||
         translation.availability == BibleTranslationAvailability.imported;
 
-    final Widget statusAction = isLoading
+    final Widget? statusAction = isLoading
         ? SizedBox(
             width: 20,
             height: 20,
             child: CircularProgressIndicator(
+              value: progress,
               strokeWidth: 2,
               color: colors.primary,
             ),
+          )
+        : onDownload != null
+        ? IconButton(
+            tooltip: t.downloadAction,
+            onPressed: onDownload,
+            icon: const Icon(Icons.download_rounded),
+            color: colors.primary,
           )
         : isStoredLocally
         ? Tooltip(
             message: t.availableOfflineTooltip,
             child: Icon(Icons.check_circle, color: colors.primary),
           )
-        : IconButton(
-            tooltip: t.downloadAction,
-            onPressed: onDownload,
-            icon: const Icon(Icons.download_rounded),
-            color: colors.primary,
-          );
+        : null;
 
     final Widget? overflowMenu = !hasSecondaryActions
         ? null
@@ -184,6 +201,8 @@ class TranslationTile extends StatelessWidget {
             icon: const Icon(Icons.more_vert),
             onSelected: (action) {
               switch (action) {
+                case TranslationTileAction.about:
+                  onShowInfo?.call();
                 case TranslationTileAction.removeDownloaded:
                   onRemoveDownloaded?.call();
                 case TranslationTileAction.deleteImported:
@@ -193,6 +212,11 @@ class TranslationTile extends StatelessWidget {
               }
             },
             itemBuilder: (context) => [
+              if (onShowInfo != null)
+                PopupMenuItem(
+                  value: TranslationTileAction.about,
+                  child: Text(t.translationAboutAction),
+                ),
               if (onOpenForSession != null)
                 PopupMenuItem(
                   value: TranslationTileAction.openForSession,
@@ -227,9 +251,9 @@ class TranslationTile extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          statusAction,
+          if (statusAction != null) statusAction,
           if (overflowMenu != null) ...[
-            const SizedBox(width: 4),
+            if (statusAction != null) const SizedBox(width: 4),
             overflowMenu,
           ],
         ],

@@ -150,6 +150,12 @@ ThemeData _buildSoftDarkTheme() {
       surfaceTintColor: Colors.transparent,
       elevation: 0,
     ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: scheme.onSurface,
+        textStyle: const TextStyle(fontWeight: FontWeight.w600),
+      ),
+    ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: scheme.onSurface,
@@ -200,6 +206,12 @@ ThemeData _buildSeedTheme({
     brightness: brightness,
     colorScheme: scheme,
     scaffoldBackgroundColor: scheme.surface,
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: scheme.onSurface,
+        textStyle: const TextStyle(fontWeight: FontWeight.w600),
+      ),
+    ),
   );
 }
 
@@ -286,6 +298,9 @@ ThemeData _buildMonochromeTheme({required Brightness brightness}) {
       }),
     ),
     bottomNavigationBarTheme: BottomNavigationBarThemeData(
+      // Fixed for any number of tabs (4+ would default to transparent
+      // "shifting"); see home_screen.dart.
+      type: BottomNavigationBarType.fixed,
       backgroundColor: background,
       selectedItemColor: foreground,
       unselectedItemColor: onSurfaceVariant,
