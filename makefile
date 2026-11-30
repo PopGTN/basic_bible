@@ -12,12 +12,21 @@ else
 BASE_HREF := /
 endif
 
+# Hymnals to bundle. Override to hold one back, e.g. while publishing
+# permission is pending:  make deploy HYMNALS=bhb
+# A book left out here must also be commented out of kBundledHymnals in
+# lib/src/features/hymns/data/hymnal_repository.dart.
+HYMNALS ?= bhb nbhb
+
 # Builds assets/hymnals/*.json.gz from the private hymnal sources submodule
 # (PopGTN/basic_bible_hymnals). The built files hold full hymn text, so they
 # are gitignored here and generated before every build that ships them.
+# Old .json.gz files are removed first, so a hymnal left out of HYMNALS is
+# never shipped from an earlier build.
 hymnals:
 	git submodule update --init tool/hymnals/sources
-	dart run tool/hymnals/build_hymnal.dart bhb nbhb
+	rm -f assets/hymnals/*.json.gz
+	dart run tool/hymnals/build_hymnal.dart $(HYMNALS)
 
 deploy:
 	@echo "Cleaning previous build artifacts..."
