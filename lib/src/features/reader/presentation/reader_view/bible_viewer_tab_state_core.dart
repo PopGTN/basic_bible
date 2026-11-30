@@ -513,11 +513,13 @@ extension _BibleTextViewStateCore on _BibleTextViewState {
     final initialAnnotations = _savedVerseAnnotations(verseAnnotations);
     if (initialAnnotations.isEmpty) return;
 
+    // Above the reader font, so the sheet's interface keeps the app font.
+    final appContext = ReaderFontScope.outside(context);
     await showModalBottomSheet<void>(
-      context: context,
+      context: appContext,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: inReaderScope(context, (sheetContext) {
+      builder: inReaderScope(appContext, (sheetContext) {
         var isClosing = false;
         return Consumer(
           builder: (context, ref, _) {

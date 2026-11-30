@@ -13,11 +13,13 @@ extension _BibleTextViewStateAnnotations on _BibleTextViewState {
       references: references,
     );
 
+    // Above the reader font, so the sheet's interface keeps the app font.
+    final appContext = ReaderFontScope.outside(context);
     showModalBottomSheet<void>(
-      context: context,
+      context: appContext,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: inReaderScope(context, (sheetContext) {
+      builder: inReaderScope(appContext, (sheetContext) {
         return _VerseDetailsSheet(
           referenceLabel:
               '${displayBookNameForReference(widget.books, widget.reference.bookId)} $chapterNumber:${verse.number}',

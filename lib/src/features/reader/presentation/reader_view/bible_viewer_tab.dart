@@ -23,6 +23,7 @@ import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:basic_bible/src/platform/runtime_support.dart';
 import 'package:basic_bible/src/services/font_size_service.dart';
 import 'package:basic_bible/src/services/line_spacing_service.dart';
+import 'package:basic_bible/src/features/reader/presentation/reader_view/reader_font_scope.dart';
 import 'package:basic_bible/src/features/reader/presentation/reader_view/translation_rights_footer.dart';
 import 'package:basic_bible/src/utils/reference_range_parser.dart';
 import 'package:basic_bible/src/utils/reference_utils.dart';
@@ -182,7 +183,7 @@ class _BibleViewerTabState extends ConsumerState<BibleViewerTab> {
           left: false,
           top: false,
           right: false,
-          child: _ReaderFontScope(
+          child: ReaderFontScope(
             child: _buildReaderContentLayer(readerState, contentBottomPadding),
           ),
         ),
@@ -522,36 +523,4 @@ BibleVerse? _findVerseInChapter(BibleChapter? chapter, int? verseNumber) {
     if (verse.number == verseNumber) return verse;
   }
   return null;
-}
-
-/// Applies the user's chosen reader font to the Bible text only (not the bar
-/// or overlays). Overriding the text theme covers styles derived from
-/// `Theme.of(context).textTheme`; the DefaultTextStyle merge covers bare
-/// `Text` widgets. A null family leaves everything untouched.
-///
-/// Its own widget, watching only the family, so font-picker state changes
-/// (busy/error) never rebuild the reader, and a font change rebuilds only the
-/// text that depends on the theme.
-class _ReaderFontScope extends ConsumerWidget {
-  const _ReaderFontScope({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final family = ref.watch(
-      readerFontProvider.select((state) => state.selected.family),
-    );
-    if (family == null) return child;
-    final theme = Theme.of(context);
-    return Theme(
-      data: theme.copyWith(
-        textTheme: theme.textTheme.apply(fontFamily: family),
-      ),
-      child: DefaultTextStyle.merge(
-        style: TextStyle(fontFamily: family),
-        child: child,
-      ),
-    );
-  }
 }
