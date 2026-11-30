@@ -33,8 +33,8 @@ class PrayerItem {
     deleted: deleted ?? this.deleted,
   );
 
-  /// Key order is fixed so the encoded form doubles as a canonical string
-  /// for equality checks and for the sync digest.
+  /// Key order is fixed so equal entries always encode to the same text
+  /// (the sync compares files by digest).
   Map<String, Object?> toJson() => {
     'id': id,
     'text': text,
@@ -76,10 +76,15 @@ class PrayerItem {
 
   @override
   bool operator ==(Object other) =>
-      other is PrayerItem && other.toJsonString() == toJsonString();
+      other is PrayerItem &&
+      other.id == id &&
+      other.text == text &&
+      other.createdAt == createdAt &&
+      other.updatedAt == updatedAt &&
+      other.deleted == deleted;
 
   @override
-  int get hashCode => toJsonString().hashCode;
+  int get hashCode => Object.hash(id, text, createdAt, updatedAt, deleted);
 }
 
 /// Oldest first; the id breaks ties so every device shows the same order.

@@ -73,22 +73,47 @@ void main() {
     await notifier.remove(notifier.state.single.id);
 
     expect(notifier.state, isEmpty);
+    // A fresh instance reads what is on disk.
     final stored = PrayerListRepository(prefs).readAll().single;
     expect(stored.deleted, isTrue);
   });
 
-  test('every change asks for a sync', () async {
+  test('every change asks for a sync, a no-op does not', () async {
     final trigger = _CountingTrigger();
     final notifier = notifierFor(await freshPrefs(), trigger: trigger);
     await notifier.add('Mary');
-    await notifier.remove(notifier.state.single.id);
+    final id = notifier.state.single.id;
+    await notifier.remove(id);
+    await notifier.remove(id); // already removed
     expect(trigger.count, 2);
   });
 
+  test(
+    'the list updates in the same frame, before the write finishes',
+    () async {
+      final notifier = notifierFor(await freshPrefs());
+      await notifier.add('Mary');
+      // A swiped-away Dismissible must be out of the list immediately.
+      final pending = notifier.remove(notifier.state.single.id);
+      expect(notifier.state, isEmpty);
+      await pending;
+    },
+  );
+
+  test('very long entries are capped', () async {
+    final notifier = notifierFor(await freshPrefs());
+    await notifier.add('x' * 2000);
+    expect(
+      notifier.state.single.text.length,
+      PrayerListRepository.maxTextLength,
+    );
+  });
+
   test('reload picks up changes made by a sync', () async {
-    final prefs = await freshPrefs();
-    final notifier = notifierFor(prefs);
-    await PrayerListRepository(prefs).writeAll([
+    // The sync writes through the same repository instance (a provider).
+    final repository = PrayerListRepository(await freshPrefs(), clock: clock);
+    final notifier = PrayerListNotifier(repository, clock: clock);
+    await repository.mergeIn([
       const PrayerItem(
         id: 'remote-1',
         text: 'From another device',

@@ -1,104 +1,81 @@
-import 'dart:convert';
-
 import 'package:basic_bible/src/features/prayer/data/prayer_list_repository.dart';
 import 'package:basic_bible/src/features/prayer/models/prayer_item.dart';
-import 'package:basic_bible/src/features/sync/data/drive_prayer_api.dart';
-import 'package:basic_bible/src/features/sync/data/google_auth_service.dart';
+import 'package:basic_bible/src/features/sync/data/app_data_sync.dart';
+import 'package:basic_bible/src/features/sync/data/drive_app_data_file_api.dart';
 import 'package:basic_bible/src/features/sync/data/prayer_merge_engine.dart';
 import 'package:basic_bible/src/features/sync/models/prayer_sync_codec.dart';
-import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 
-class PrayerSyncSummary {
-  const PrayerSyncSummary({this.changedLocally = false, this.uploaded = false});
-
-  static const none = PrayerSyncSummary();
-
-  /// Entries from another device were written to this one (the screen must
-  /// reload).
-  final bool changedLocally;
-
-  /// The list in Drive was updated.
-  final bool uploaded;
-}
-
-/// One prayer-list sync pass against the Drive appDataFolder.
+/// Keeps the prayer list in sync as `prayer_list.sync`, one small file
+/// holding the whole list (tombstones included).
 ///
-/// The whole list is a single small file, so a pass is: look the file up
-/// (one request, which also tells us whether anything changed through its
-/// digest), and only when it differs download, merge and upload. An
-/// unchanged list therefore costs one HTTP call, like notes.
-class PrayerSyncRepository {
+/// A pass downloads only when the cloud file's digest differs from this
+/// device's list, and uploads only when the merged list differs from the
+/// cloud copy. A list that never had an entry never creates a file.
+class PrayerSyncRepository implements AppDataDocumentSync {
   PrayerSyncRepository({
     required PrayerListRepository store,
-    required GoogleAuthService auth,
-    required DrivePrayerApi api,
+    required DriveAppDataFileApi api,
+    this.onChangedLocally,
     int Function()? clock,
   }) : _store = store,
-       _auth = auth,
        _api = api,
        _clock = clock ?? (() => DateTime.now().millisecondsSinceEpoch);
 
   final PrayerListRepository _store;
-  final GoogleAuthService _auth;
-  final DrivePrayerApi _api;
+  final DriveAppDataFileApi _api;
   final int Function() _clock;
 
-  /// Identifies the exact content of a list. The list is sorted and every
-  /// entry has a fixed key order, so equal lists give equal digests on every
-  /// device and platform.
-  static String digestOf(List<PrayerItem> items) =>
-      sha256.convert(utf8.encode(encodePrayerSyncDoc(items))).toString();
+  /// Called when entries from another device were written to this one, so
+  /// the screen can reload.
+  final void Function()? onChangedLocally;
 
-  Future<PrayerSyncSummary> syncOnce() async {
-    final token = await _auth.getAccessToken();
-    final file = await _api.findPrayerFile(token);
+  @override
+  String get fileName => AppDataFiles.prayerList;
 
+  @override
+  Future<void> sync(String accessToken, DriveAppDataFile? file) async {
     final local = _store.readAll();
-    if (file != null && file.digest == digestOf(local)) {
-      return PrayerSyncSummary.none; // already identical to the cloud copy
+    if (file == null && local.isEmpty) return; // nothing anywhere yet
+    if (file != null &&
+        file.digest == contentDigest(encodePrayerSyncDoc(local))) {
+      return; // identical to the cloud copy
     }
 
     var remote = const <PrayerItem>[];
     if (file != null) {
-      final parsed = decodePrayerSyncDoc(
-        await _api.downloadPrayerFile(token, file.fileId),
-      );
-      // An unreadable file is reported, never overwritten with our copy.
-      if (parsed == null) {
-        throw const FormatException(
-          'The prayer list in Google Drive is '
-          'not readable.',
-        );
+      switch (decodePrayerSyncDoc(
+        await _api.download(accessToken, file.fileId),
+      )) {
+        case PrayerSyncDocItems(:final items):
+          remote = items;
+        case PrayerSyncDocTooNew():
+          // A newer app version owns this format; never overwrite it. This
+          // device keeps its own list until the app is updated.
+          debugPrint('Prayer list sync skipped: file needs a newer app.');
+          return;
+        case PrayerSyncDocCorrupt():
+          // Replacing it is safe: every device still has its own entries
+          // and merges them back in on its next pass. Failing instead would
+          // fail (and retry) every sync forever.
+          debugPrint('Prayer list in Drive was unreadable; replacing it.');
       }
-      remote = parsed;
     }
 
     final merged = mergePrayerLists(local, remote, now: _clock());
-
-    var uploaded = false;
-    if (file == null || !samePrayerLists(merged, remote)) {
-      await _api.uploadPrayerFile(
-        accessToken: token,
-        content: encodePrayerSyncDoc(merged),
-        digest: digestOf(merged),
+    final mergedDoc = encodePrayerSyncDoc(merged);
+    // Also re-upload equal content whose digest stamp is missing or stale:
+    // it costs one small request once and lets later passes skip the
+    // download.
+    if (file == null || file.digest != contentDigest(mergedDoc)) {
+      await _api.upload(
+        accessToken: accessToken,
+        name: fileName,
+        content: mergedDoc,
         existingFileId: file?.fileId,
-      );
-      uploaded = true;
-    } else if (file.digest != digestOf(merged)) {
-      // Same content, but written without (or with a stale) digest: stamp it
-      // so the next pass can skip the download.
-      await _api.uploadPrayerFile(
-        accessToken: token,
-        content: encodePrayerSyncDoc(merged),
-        digest: digestOf(merged),
-        existingFileId: file.fileId,
       );
     }
 
-    final changedLocally = await _store.mergeIn(merged);
-    return PrayerSyncSummary(
-      changedLocally: changedLocally,
-      uploaded: uploaded,
-    );
+    if (await _store.mergeIn(merged)) onChangedLocally?.call();
   }
 }

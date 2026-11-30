@@ -27,7 +27,15 @@ Use `TODO_STATUS.md` beside this file as the execution tracker:
   in `sync/data/prayer_merge_engine.dart`: newest `updatedAt` per entry wins, a removal
   wins ties). The `.sync` suffix is deliberate: notes sync treats every `.json` file there
   as a note. It runs inside the same `SyncController` pass as notes (same debounce,
-  throttle and backoff); an unchanged list costs one Drive request (content digest).
+  throttle and backoff) through `AppDataSyncRunner` (`sync/data/app_data_sync.dart`).
+- Battery rules for single-file syncs (keep them when adding more):
+  - one access token and ONE Drive lookup per pass for all such files (`findAll`),
+    right after the notes listing while the radio is awake; all Drive calls share
+    one `http.Client` (`driveHttpClientProvider`) so the connection is reused;
+  - a file is downloaded only when its `digest` appProperty differs from local, and
+    uploaded only when the merged content differs; nothing is created for empty data;
+  - a corrupt file is replaced (each device re-merges its own data), a file with a
+    newer `schema` is left alone; neither fails the pass, so no endless retry loop.
 - Several non-reader features are still placeholders, "coming soon" destinations, or partially scaffolded.
 - Localization support exists in code/assets for English, French, Spanish, German, and Chinese.
   - `lib/l10n/app_en.arb` is the template; `flutter gen-l10n` (via `generate: true`) writes `AppLocalizations` into `lib/l10n/`. Every key in `app_en.arb` must also be in the other four ARB files; check with `flutter gen-l10n --untranslated-messages-file=<file>`.
