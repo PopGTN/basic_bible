@@ -502,7 +502,11 @@ class _FontTilePrototype extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       // Text content is irrelevant: only the row's height is measured.
-      title: Text('Font', maxLines: 1, strutStyle: _FontTile.strut(context)),
+      title: Text(
+        AppLocalizations.of(context)!.readerFontTitle,
+        maxLines: 1,
+        strutStyle: _FontTile.strut(context),
+      ),
       trailing: const IconButton(onPressed: null, icon: Icon(Icons.circle)),
     );
   }

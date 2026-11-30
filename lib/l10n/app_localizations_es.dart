@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1276,4 +1277,381 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get hymnOpenOnNumberSubtitle =>
       'Al escribir 122 en la búsqueda se abre el himno 122. Si hay números más largos que empiezan igual (12 → 120–129), se abre tras una breve pausa.';
+
+  @override
+  String get settingsAppStartup => 'Inicio de la aplicación';
+
+  @override
+  String get settingsOpenBibleTabTitle => 'Abrir la pestaña Biblia por defecto';
+
+  @override
+  String get settingsOpenBibleTabSubtitle =>
+      'Al abrir la aplicación, empezar en la página de la Biblia en lugar de la pestaña Inicio.';
+
+  @override
+  String get settingsRequireDummyLoginTitle =>
+      'Requerir inicio de sesión de prueba';
+
+  @override
+  String get settingsRequireDummyLoginSubtitle =>
+      'Mantener activada la pantalla de inicio de sesión de ejemplo antes de entrar en la aplicación.';
+
+  @override
+  String get settingsBibleViewerSection => 'Visor de la Biblia';
+
+  @override
+  String get settingsShowIntroductionsTitle => 'Mostrar introducciones';
+
+  @override
+  String get settingsShowIntroductionsSubtitle =>
+      'Mostrar las introducciones de los libros y los textos preliminares cuando existan.';
+
+  @override
+  String get settingsBoldDivineNameTitle => 'Nombre divino en negrita (SEÑOR)';
+
+  @override
+  String get settingsBoldDivineNameSubtitle =>
+      'Mostrar el nombre divino (SEÑOR / Yahveh) en negrita. Desactivado por defecto: actívalo si tu traducción lo marca.';
+
+  @override
+  String get settingsUnderlineProperNamesTitle => 'Subrayar nombres propios';
+
+  @override
+  String get settingsUnderlineProperNamesSubtitle =>
+      'Subrayar los nombres propios cuando la fuente los marca.';
+
+  @override
+  String get settingsHighlightStrongsTitle => 'Resaltar palabras de Strong';
+
+  @override
+  String get settingsHighlightStrongsSubtitle =>
+      'Subrayar y colorear las palabras que la fuente vincula a números de Strong u otras etiquetas de palabras. Desactivado por defecto.';
+
+  @override
+  String get settingsBracketAdditionsTitle =>
+      'Poner entre corchetes las adiciones del traductor';
+
+  @override
+  String get settingsBracketAdditionsSubtitle =>
+      'Mostrar entre [corchetes] las palabras añadidas por los traductores. Desactívalo si prefieres solo la cursiva.';
+
+  @override
+  String get settingsSourceBoldTitle => 'Usar la negrita de la fuente';
+
+  @override
+  String get settingsSourceBoldSubtitle =>
+      'Respetar el énfasis en negrita del formato de origen en etiquetas como palabras clave y tramos explícitamente en negrita.';
+
+  @override
+  String get settingsSourceDetailsTitle => 'Mostrar detalles de la fuente';
+
+  @override
+  String get settingsSourceDetailsSubtitle =>
+      'Mostrar en la hoja de detalles del versículo datos de estudio como números de Strong, lemas, morfología y hablantes de las citas. Desactivado por defecto.';
+
+  @override
+  String get settingsVerseSelectorTitle => 'Activar el selector de versículos';
+
+  @override
+  String get settingsVerseSelectorSubtitle =>
+      'Permitir que el selector de referencias llegue hasta la selección de versículos en lugar de solo elegir capítulos. Desactivado por defecto.';
+
+  @override
+  String get settingsNotesSection => 'Notas';
+
+  @override
+  String get settingsConfirmUnlinkTitle =>
+      'Confirmar antes de quitar versículos vinculados';
+
+  @override
+  String get settingsConfirmUnlinkSubtitle =>
+      'Mostrar un cuadro de confirmación antes de desvincular un versículo de una nota.';
+
+  @override
+  String get showNotesAcrossTranslationsSubtitle =>
+      'Mostrar las notas y los resaltados de un versículo aunque se hayan guardado al leer otra traducción. Desactivado por defecto.';
+
+  @override
+  String get settingsAdvancedTitle => 'Avanzado';
+
+  @override
+  String get settingsAdvancedSubtitle =>
+      'Herramientas de desarrollo: exportar bases de datos de traducciones';
+
+  @override
+  String get advancedWarning =>
+      'Estas herramientas están pensadas para desarrollo y depuración. Los archivos de base de datos exportados contienen el contenido bíblico procesado: comprueba que tienes derecho a redistribuir una traducción antes de compartirla.';
+
+  @override
+  String get advancedCatalogUrlSaved =>
+      'URL del catálogo de traducciones guardada.';
+
+  @override
+  String get advancedCatalogUrlReset =>
+      'URL del catálogo de traducciones restablecida a la predeterminada.';
+
+  @override
+  String advancedCouldNotSaveCatalog(Object error) {
+    return 'No se pudo guardar la URL del catálogo: $error';
+  }
+
+  @override
+  String advancedCouldNotResetCatalog(Object error) {
+    return 'No se pudo restablecer la URL del catálogo: $error';
+  }
+
+  @override
+  String get advancedExportHeading => 'Exportar bases de datos de traducciones';
+
+  @override
+  String get advancedWebExportNotice =>
+      'Las versiones para navegador pueden leer y almacenar traducciones en caché, pero exportar los archivos de base de datos en caché aún no está disponible en la web.';
+
+  @override
+  String advancedFailedToLoadTranslations(Object error) {
+    return 'No se pudieron cargar las traducciones: $error';
+  }
+
+  @override
+  String get advancedCatalogTitle => 'URL del catálogo de traducciones';
+
+  @override
+  String get advancedCatalogDescription =>
+      'Sustituye el catálogo JSON remoto que se usa para cargar las traducciones disponibles. Déjalo en blanco o toca Restablecer para volver a la fuente predeterminada integrada.';
+
+  @override
+  String get advancedCatalogUrlLabel => 'URL del catálogo';
+
+  @override
+  String get advancedCatalogUsingDefault =>
+      'Usando el punto de acceso al catálogo predeterminado integrado.';
+
+  @override
+  String get advancedCatalogUsingCustom =>
+      'Usando un punto de acceso al catálogo personalizado.';
+
+  @override
+  String advancedCatalogDefaultLabel(Object url) {
+    return 'Predeterminada: $url';
+  }
+
+  @override
+  String get advancedResetToDefault => 'Restablecer valores predeterminados';
+
+  @override
+  String get advancedCatalogUrlInvalid =>
+      'Introduce una URL completa como https://example.com/catalog.json';
+
+  @override
+  String get advancedCatalogUrlNeedsHttps =>
+      'Las URL del catálogo deben usar https:// (http:// solo se permite para localhost).';
+
+  @override
+  String advancedExportCompleted(Object name) {
+    return 'Exportación completada para $name.';
+  }
+
+  @override
+  String advancedExportFailed(Object error) {
+    return 'Error al exportar: $error';
+  }
+
+  @override
+  String get exportAction => 'Exportar';
+
+  @override
+  String get syncTitle => 'Sincronización';
+
+  @override
+  String get syncUnavailableOnWeb =>
+      'La sincronización con Google no está disponible en el navegador';
+
+  @override
+  String get syncUnavailableOnWebHint =>
+      'Usa la aplicación móvil o de escritorio para sincronizar las notas.';
+
+  @override
+  String get syncNotConfigured =>
+      'La sincronización con Google no está configurada en esta versión';
+
+  @override
+  String get syncNotConfiguredHint =>
+      'Faltan los ID de cliente de OAuth: consulta docs/google_sync_setup.md.';
+
+  @override
+  String get syncSignInTitle => 'Iniciar sesión con Google';
+
+  @override
+  String get syncSignInSubtitle =>
+      'Haz una copia de seguridad de tus notas y resaltados en tu propio Google Drive y sincronízalos entre tus dispositivos.';
+
+  @override
+  String get syncModeTitle => 'Modo de sincronización';
+
+  @override
+  String get syncModeDescription =>
+      'El modo automático sincroniza tras cambiar las notas y al reanudar la aplicación. El modo manual solo sincroniza al tocar Sincronizar ahora.';
+
+  @override
+  String get syncModeAutomatic => 'Automático';
+
+  @override
+  String get syncModeManual => 'Manual';
+
+  @override
+  String get syncSyncing => 'Sincronizando…';
+
+  @override
+  String get syncNotSyncedYet => 'Aún no sincronizado';
+
+  @override
+  String syncLastSynced(Object when) {
+    return 'Última sincronización: $when';
+  }
+
+  @override
+  String get syncJustNow => 'ahora mismo';
+
+  @override
+  String syncMinutesAgo(int count) {
+    return 'hace $count min';
+  }
+
+  @override
+  String syncHoursAgo(int count) {
+    return 'hace $count h';
+  }
+
+  @override
+  String get syncNowAction => 'Sincronizar ahora';
+
+  @override
+  String get signOutAction => 'Cerrar sesión';
+
+  @override
+  String get noteStorageTitle => 'Almacenamiento de notas';
+
+  @override
+  String get noteStorageCalculating =>
+      'Calculando el tamaño de la base de datos local de notas…';
+
+  @override
+  String noteStorageCounts(int active, int deleted) {
+    return '$active activas • $deleted marcas de eliminación';
+  }
+
+  @override
+  String get purgeDeletedNotesTitle => 'Eliminar notas borradas antiguas';
+
+  @override
+  String get purgeDeletedNotesSubtitle =>
+      'Elimina las marcas de eliminación de más de 30 días para mantener el almacenamiento ordenado sin borrar las notas activas.';
+
+  @override
+  String get resetNotesTitle => 'Restablecer todas las notas guardadas';
+
+  @override
+  String get resetNotesSubtitle =>
+      'Borra todas las notas y los resaltados de este dispositivo.';
+
+  @override
+  String get exportNotesTitle => 'Exportar notas';
+
+  @override
+  String get exportNotesSubtitle =>
+      'Guarda todas las notas y los resaltados en un archivo de copia de seguridad SQLite.';
+
+  @override
+  String get importNotesTitle => 'Importar notas';
+
+  @override
+  String get importNotesSubtitle =>
+      'Combina las notas de un archivo de copia de seguridad. Nunca sobrescribe ediciones locales más recientes.';
+
+  @override
+  String get notAvailableInBrowser => 'No disponible en el navegador.';
+
+  @override
+  String get notesExportedMessage => 'Notas exportadas.';
+
+  @override
+  String notesExportFailedMessage(Object error) {
+    return 'Error al exportar: $error';
+  }
+
+  @override
+  String notesImportAllUpToDate(int total) {
+    return 'Importación terminada: las $total notas ya estaban actualizadas.';
+  }
+
+  @override
+  String notesImportApplied(int applied, int total) {
+    return 'Se importaron $applied de $total notas.';
+  }
+
+  @override
+  String notesImportAppliedWithUpToDate(int applied, int total, int upToDate) {
+    return 'Se importaron $applied de $total notas ($upToDate ya estaban actualizadas).';
+  }
+
+  @override
+  String notesCleanupRemoved(int count) {
+    return 'Se eliminaron $count notas borradas antiguas.';
+  }
+
+  @override
+  String get notesCleanupNothing =>
+      'Todavía no hay notas borradas antiguas que limpiar.';
+
+  @override
+  String notesCleanupFailed(Object error) {
+    return 'Error al limpiar: $error';
+  }
+
+  @override
+  String get notesResetDialogTitle => '¿Restablecer todas las notas?';
+
+  @override
+  String get notesResetDialogSignedIn =>
+      'Esto elimina todas las notas y los resaltados guardados solo de este dispositivo. Las notas sincronizadas con Google Drive se volverán a descargar en la próxima sincronización: cierra sesión primero para mantener este dispositivo vacío.';
+
+  @override
+  String get notesResetDialogLocal =>
+      'Esto elimina de forma permanente todas las notas y los resaltados guardados en este dispositivo.';
+
+  @override
+  String get deleteAllAction => 'Eliminar todo';
+
+  @override
+  String get notesAllDeletedMessage =>
+      'Se eliminaron todas las notas de este dispositivo.';
+
+  @override
+  String notesResetFailed(Object error) {
+    return 'Error al restablecer: $error';
+  }
+
+  @override
+  String get themeSystem => 'Sistema';
+
+  @override
+  String get themeLight => 'Claro';
+
+  @override
+  String get themeDark => 'Oscuro';
+
+  @override
+  String get themeSoft => 'Suave';
+
+  @override
+  String get themeBlack => 'Negro';
+
+  @override
+  String get themeWhite => 'Blanco';
+
+  @override
+  String get themeBlue => 'Azul';
+
+  @override
+  String get themeRed => 'Rojo';
 }

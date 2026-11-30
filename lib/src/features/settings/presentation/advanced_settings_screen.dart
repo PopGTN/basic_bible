@@ -60,14 +60,14 @@ class _AdvancedSettingsScreenState
 
     final uri = Uri.tryParse(value);
     if (uri == null || !uri.hasScheme || !uri.hasAuthority) {
-      return 'Enter a full URL like https://example.com/catalog.json';
+      return AppLocalizations.of(context)!.advancedCatalogUrlInvalid;
     }
     // Plain http would let anyone on the same network swap the catalog (and
     // with it every download URL), so it is only allowed for local testing.
     final isLoopback =
         uri.host == 'localhost' || uri.host == '127.0.0.1' || uri.host == '::1';
     if (uri.scheme != 'https' && !(uri.scheme == 'http' && isLoopback)) {
-      return 'Catalog URLs must use https:// (http:// is only allowed for localhost).';
+      return AppLocalizations.of(context)!.advancedCatalogUrlNeedsHttps;
     }
     return null;
   }
@@ -76,9 +76,8 @@ class _AdvancedSettingsScreenState
     if (_savingCatalogUrl) return;
     final validationError = _catalogUrlValidationError;
     if (validationError != null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(validationError)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(validationError)));
       return;
     }
     FocusScope.of(context).unfocus();
@@ -97,15 +96,19 @@ class _AdvancedSettingsScreenState
         SnackBar(
           content: Text(
             _lastSyncedOverride == null
-                ? 'Translation catalog URL reset to default.'
-                : 'Translation catalog URL saved.',
+                ? AppLocalizations.of(context)!.advancedCatalogUrlReset
+                : AppLocalizations.of(context)!.advancedCatalogUrlSaved,
           ),
         ),
       );
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not save catalog URL: $error')),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)!.advancedCouldNotSaveCatalog('$error'),
+          ),
+        ),
       );
     } finally {
       if (mounted) {
@@ -132,14 +135,19 @@ class _AdvancedSettingsScreenState
       ref.invalidate(availableTranslationsProvider);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Translation catalog URL reset to default.'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.advancedCatalogUrlReset),
         ),
       );
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not reset catalog URL: $error')),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)!
+                .advancedCouldNotResetCatalog('$error'),
+          ),
+        ),
       );
     } finally {
       if (mounted) {
@@ -170,7 +178,7 @@ class _AdvancedSettingsScreenState
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
-        title: const Text('Advanced'),
+        title: Text(AppLocalizations.of(context)!.settingsAdvancedTitle),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -193,9 +201,7 @@ class _AdvancedSettingsScreenState
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'These tools are intended for development and debugging. '
-                      'Exported database files contain parsed Bible content — '
-                      'verify you have the right to redistribute a translation before sharing it.',
+                      AppLocalizations.of(context)!.advancedWarning,
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onErrorContainer,
                       ),
@@ -216,10 +222,9 @@ class _AdvancedSettingsScreenState
             ),
             const SizedBox(height: 24),
             Text(
-              'Export Translation Databases',
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              AppLocalizations.of(context)!.advancedExportHeading,
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
             Text(
@@ -233,7 +238,7 @@ class _AdvancedSettingsScreenState
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Text(
-                  'Browser builds can read and cache translations, but exporting cached database files is not available on web yet.',
+                  AppLocalizations.of(context)!.advancedWebExportNotice,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -245,9 +250,8 @@ class _AdvancedSettingsScreenState
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     child: Text(
-                      AppLocalizations.of(
-                        context,
-                      )!.noDownloadedTranslationsToExport,
+                      AppLocalizations.of(context)!
+                          .noDownloadedTranslationsToExport,
                     ),
                   );
                 }
@@ -267,7 +271,10 @@ class _AdvancedSettingsScreenState
                   child: CircularProgressIndicator(),
                 ),
               ),
-              error: (e, _) => Text('Failed to load translations: $e'),
+              error: (e, _) => Text(
+                AppLocalizations.of(context)!
+                    .advancedFailedToLoadTranslations('$e'),
+              ),
             ),
           ],
         ),
@@ -298,6 +305,7 @@ class _TranslationCatalogUrlCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final usingDefault = currentOverride == null || currentOverride!.isEmpty;
 
     return Container(
@@ -311,15 +319,14 @@ class _TranslationCatalogUrlCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Translation Catalog URL',
+            l10n.advancedCatalogTitle,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 4),
           Text(
-            'Override the remote JSON catalog used to load available translations. '
-            'Leave blank or tap Reset to go back to the built-in default source.',
+            l10n.advancedCatalogDescription,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -331,18 +338,20 @@ class _TranslationCatalogUrlCard extends StatelessWidget {
             keyboardType: TextInputType.url,
             textInputAction: TextInputAction.done,
             decoration: InputDecoration(
-              labelText: 'Catalog URL',
+              labelText: l10n.advancedCatalogUrlLabel,
               hintText: 'https://raw.githubusercontent.com/.../bibles.json',
               errorText: validationError,
               helperText: usingDefault
-                  ? 'Using built-in default catalog endpoint.'
-                  : 'Using custom catalog endpoint override.',
+                  ? l10n.advancedCatalogUsingDefault
+                  : l10n.advancedCatalogUsingCustom,
               border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 8),
           SelectableText(
-            'Default: ${RemoteTranslationCatalogService.defaultCatalogUrl}',
+            l10n.advancedCatalogDefaultLabel(
+              RemoteTranslationCatalogService.defaultCatalogUrl,
+            ),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -363,11 +372,11 @@ class _TranslationCatalogUrlCard extends StatelessWidget {
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text('Save'),
+                    : Text(l10n.saveAction),
               ),
               OutlinedButton(
                 onPressed: isSaving || usingDefault ? null : onReset,
-                child: const Text('Reset To Default'),
+                child: Text(l10n.advancedResetToDefault),
               ),
             ],
           ),
@@ -412,16 +421,23 @@ class _TranslationExportTileState extends State<_TranslationExportTile> {
       if (mounted && !isMobileRuntime) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Export completed for ${widget.translation.name}.'),
+            content: Text(
+              AppLocalizations.of(context)!
+                  .advancedExportCompleted(widget.translation.name),
+            ),
             duration: const Duration(seconds: 4),
           ),
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Export failed: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!.advancedExportFailed('$e'),
+            ),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _exporting = false);
@@ -468,7 +484,7 @@ class _TranslationExportTileState extends State<_TranslationExportTile> {
                 )
               : FilledButton.tonal(
                   onPressed: widget.enabled ? _export : null,
-                  child: const Text('Export'),
+                  child: Text(AppLocalizations.of(context)!.exportAction),
                 ),
         ],
       ),

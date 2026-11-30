@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1225,4 +1226,352 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get hymnOpenOnNumberSubtitle =>
       '在搜索框输入 122 会打开第 122 首。如果有更长的编号以相同数字开头（12 → 120–129），会在短暂停顿后打开。';
+
+  @override
+  String get settingsAppStartup => '应用启动';
+
+  @override
+  String get settingsOpenBibleTabTitle => '默认打开圣经标签页';
+
+  @override
+  String get settingsOpenBibleTabSubtitle => '打开应用时直接进入圣经页面，而不是主页标签页。';
+
+  @override
+  String get settingsRequireDummyLoginTitle => '需要演示登录';
+
+  @override
+  String get settingsRequireDummyLoginSubtitle => '进入应用前保留示例登录界面。';
+
+  @override
+  String get settingsBibleViewerSection => '圣经阅读器';
+
+  @override
+  String get settingsShowIntroductionsTitle => '显示简介';
+
+  @override
+  String get settingsShowIntroductionsSubtitle => '在有的情况下显示各卷简介和前言部分。';
+
+  @override
+  String get settingsBoldDivineNameTitle => '加粗神的名字（耶和华）';
+
+  @override
+  String get settingsBoldDivineNameSubtitle =>
+      '以粗体显示神的名字（耶和华 / Yahweh）。默认关闭——如果您的译本标注了该名字，可以开启。';
+
+  @override
+  String get settingsUnderlineProperNamesTitle => '为专有名词加下划线';
+
+  @override
+  String get settingsUnderlineProperNamesSubtitle => '当原文标注专有名词时，为其加下划线。';
+
+  @override
+  String get settingsHighlightStrongsTitle => '高亮显示斯特朗词汇';
+
+  @override
+  String get settingsHighlightStrongsSubtitle =>
+      '为原文关联了斯特朗编号或其他词汇标签的词加下划线并着色。默认关闭。';
+
+  @override
+  String get settingsBracketAdditionsTitle => '用方括号标出译者添加的词';
+
+  @override
+  String get settingsBracketAdditionsSubtitle =>
+      '将译者添加的词显示在 [方括号] 中。如果您只想使用斜体，请关闭此项。';
+
+  @override
+  String get settingsSourceBoldTitle => '使用原文的粗体样式';
+
+  @override
+  String get settingsSourceBoldSubtitle => '遵循原文格式中的粗体强调，例如关键词和明确标为粗体的文字。';
+
+  @override
+  String get settingsSourceDetailsTitle => '显示原文详情';
+
+  @override
+  String get settingsSourceDetailsSubtitle =>
+      '在经文详情页中显示斯特朗编号、词元、词形变化和引文说话者等研读信息。默认关闭。';
+
+  @override
+  String get settingsVerseSelectorTitle => '启用经文选择器';
+
+  @override
+  String get settingsVerseSelectorSubtitle => '允许经文选择器继续选择到具体经节，而不只是选择章。默认关闭。';
+
+  @override
+  String get settingsNotesSection => '笔记';
+
+  @override
+  String get settingsConfirmUnlinkTitle => '移除关联经文前先确认';
+
+  @override
+  String get settingsConfirmUnlinkSubtitle => '将经文与笔记取消关联前显示确认对话框。';
+
+  @override
+  String get showNotesAcrossTranslationsSubtitle =>
+      '即使笔记和高亮是在阅读其他译本时保存的，也在该经节上显示。默认关闭。';
+
+  @override
+  String get settingsAdvancedTitle => '高级';
+
+  @override
+  String get settingsAdvancedSubtitle => '开发者工具——导出译本数据库';
+
+  @override
+  String get advancedWarning =>
+      '这些工具仅用于开发和调试。导出的数据库文件包含已解析的圣经内容——分享之前，请确认您有权再分发该译本。';
+
+  @override
+  String get advancedCatalogUrlSaved => '译本目录网址已保存。';
+
+  @override
+  String get advancedCatalogUrlReset => '译本目录网址已恢复为默认值。';
+
+  @override
+  String advancedCouldNotSaveCatalog(Object error) {
+    return '无法保存目录网址：$error';
+  }
+
+  @override
+  String advancedCouldNotResetCatalog(Object error) {
+    return '无法重置目录网址：$error';
+  }
+
+  @override
+  String get advancedExportHeading => '导出译本数据库';
+
+  @override
+  String get advancedWebExportNotice => '网页版可以读取并缓存译本，但目前还不能导出缓存的数据库文件。';
+
+  @override
+  String advancedFailedToLoadTranslations(Object error) {
+    return '加载译本失败：$error';
+  }
+
+  @override
+  String get advancedCatalogTitle => '译本目录网址';
+
+  @override
+  String get advancedCatalogDescription =>
+      '覆盖用于加载可用译本的远程 JSON 目录。留空或点按“重置”即可恢复为内置的默认来源。';
+
+  @override
+  String get advancedCatalogUrlLabel => '目录网址';
+
+  @override
+  String get advancedCatalogUsingDefault => '正在使用内置的默认目录地址。';
+
+  @override
+  String get advancedCatalogUsingCustom => '正在使用自定义目录地址。';
+
+  @override
+  String advancedCatalogDefaultLabel(Object url) {
+    return '默认：$url';
+  }
+
+  @override
+  String get advancedResetToDefault => '恢复默认';
+
+  @override
+  String get advancedCatalogUrlInvalid =>
+      '请输入完整网址，例如 https://example.com/catalog.json';
+
+  @override
+  String get advancedCatalogUrlNeedsHttps =>
+      '目录网址必须使用 https://（仅 localhost 允许使用 http://）。';
+
+  @override
+  String advancedExportCompleted(Object name) {
+    return '已完成导出 $name。';
+  }
+
+  @override
+  String advancedExportFailed(Object error) {
+    return '导出失败：$error';
+  }
+
+  @override
+  String get exportAction => '导出';
+
+  @override
+  String get syncTitle => '同步';
+
+  @override
+  String get syncUnavailableOnWeb => '浏览器中无法使用 Google 同步';
+
+  @override
+  String get syncUnavailableOnWebHint => '请使用手机或桌面应用来同步笔记。';
+
+  @override
+  String get syncNotConfigured => '此版本未配置 Google 同步';
+
+  @override
+  String get syncNotConfiguredHint =>
+      '缺少 OAuth 客户端 ID——请参阅 docs/google_sync_setup.md。';
+
+  @override
+  String get syncSignInTitle => '使用 Google 登录';
+
+  @override
+  String get syncSignInSubtitle => '将笔记和高亮备份到您自己的 Google 云端硬盘，并在您的各台设备之间同步。';
+
+  @override
+  String get syncModeTitle => '同步模式';
+
+  @override
+  String get syncModeDescription => '自动模式会在笔记更改后以及应用恢复时同步。手动模式仅在您点按“立即同步”时同步。';
+
+  @override
+  String get syncModeAutomatic => '自动';
+
+  @override
+  String get syncModeManual => '手动';
+
+  @override
+  String get syncSyncing => '正在同步…';
+
+  @override
+  String get syncNotSyncedYet => '尚未同步';
+
+  @override
+  String syncLastSynced(Object when) {
+    return '上次同步：$when';
+  }
+
+  @override
+  String get syncJustNow => '刚刚';
+
+  @override
+  String syncMinutesAgo(int count) {
+    return '$count 分钟前';
+  }
+
+  @override
+  String syncHoursAgo(int count) {
+    return '$count 小时前';
+  }
+
+  @override
+  String get syncNowAction => '立即同步';
+
+  @override
+  String get signOutAction => '退出登录';
+
+  @override
+  String get noteStorageTitle => '笔记存储';
+
+  @override
+  String get noteStorageCalculating => '正在计算本地笔记数据库的大小…';
+
+  @override
+  String noteStorageCounts(int active, int deleted) {
+    return '$active 条有效 • $deleted 条删除标记';
+  }
+
+  @override
+  String get purgeDeletedNotesTitle => '清除旧的已删除笔记';
+
+  @override
+  String get purgeDeletedNotesSubtitle => '清除超过 30 天的删除标记，在不删除有效笔记的情况下保持存储整洁。';
+
+  @override
+  String get resetNotesTitle => '重置所有已保存的笔记';
+
+  @override
+  String get resetNotesSubtitle => '清除此设备上的所有笔记和高亮。';
+
+  @override
+  String get exportNotesTitle => '导出笔记';
+
+  @override
+  String get exportNotesSubtitle => '将所有笔记和高亮保存为 SQLite 备份文件。';
+
+  @override
+  String get importNotesTitle => '导入笔记';
+
+  @override
+  String get importNotesSubtitle => '合并备份文件中的笔记。不会覆盖较新的本地修改。';
+
+  @override
+  String get notAvailableInBrowser => '浏览器中不可用。';
+
+  @override
+  String get notesExportedMessage => '笔记已导出。';
+
+  @override
+  String notesExportFailedMessage(Object error) {
+    return '导出失败：$error';
+  }
+
+  @override
+  String notesImportAllUpToDate(int total) {
+    return '导入完成——全部 $total 条笔记都已是最新。';
+  }
+
+  @override
+  String notesImportApplied(int applied, int total) {
+    return '已导入 $applied / $total 条笔记。';
+  }
+
+  @override
+  String notesImportAppliedWithUpToDate(int applied, int total, int upToDate) {
+    return '已导入 $applied / $total 条笔记（$upToDate 条已是最新）。';
+  }
+
+  @override
+  String notesCleanupRemoved(int count) {
+    return '已清除 $count 条旧的已删除笔记。';
+  }
+
+  @override
+  String get notesCleanupNothing => '目前没有需要清理的旧的已删除笔记。';
+
+  @override
+  String notesCleanupFailed(Object error) {
+    return '清理失败：$error';
+  }
+
+  @override
+  String get notesResetDialogTitle => '重置所有笔记？';
+
+  @override
+  String get notesResetDialogSignedIn =>
+      '这只会删除此设备上保存的所有笔记和高亮。已同步到 Google 云端硬盘的笔记会在下次同步时重新下载——如要让此设备保持为空，请先退出登录。';
+
+  @override
+  String get notesResetDialogLocal => '这将永久删除此设备上保存的所有笔记和高亮。';
+
+  @override
+  String get deleteAllAction => '全部删除';
+
+  @override
+  String get notesAllDeletedMessage => '已从此设备删除所有笔记。';
+
+  @override
+  String notesResetFailed(Object error) {
+    return '重置失败：$error';
+  }
+
+  @override
+  String get themeSystem => '跟随系统';
+
+  @override
+  String get themeLight => '浅色';
+
+  @override
+  String get themeDark => '深色';
+
+  @override
+  String get themeSoft => '柔和';
+
+  @override
+  String get themeBlack => '纯黑';
+
+  @override
+  String get themeWhite => '纯白';
+
+  @override
+  String get themeBlue => '蓝色';
+
+  @override
+  String get themeRed => '红色';
 }

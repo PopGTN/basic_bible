@@ -1,3 +1,4 @@
+import 'package:basic_bible/l10n/app_localizations.dart';
 import 'package:basic_bible/src/features/sync/application/view_models/notes_backup_view_models.dart';
 import 'package:basic_bible/src/features/sync/application/view_models/sync_view_models.dart';
 import 'package:basic_bible/src/platform/runtime_support.dart';
@@ -56,10 +57,14 @@ class _NotesBackupTilesState extends ConsumerState<NotesBackupTiles> {
     try {
       final saved = await ref.read(notesBackupServiceProvider).exportNotes();
       if (mounted && saved && !isMobileRuntime) {
-        _showMessage('Notes exported.');
+        _showMessage(AppLocalizations.of(context)!.notesExportedMessage);
       }
     } catch (e) {
-      if (mounted) _showMessage('Export failed: $e');
+      if (mounted) {
+        _showMessage(
+          AppLocalizations.of(context)!.notesExportFailedMessage('$e'),
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -71,18 +76,25 @@ class _NotesBackupTilesState extends ConsumerState<NotesBackupTiles> {
     try {
       final result = await ref.read(notesBackupServiceProvider).importNotes();
       if (mounted && result != null) {
+        final l10n = AppLocalizations.of(context)!;
         final upToDate = result.total - result.applied;
         _showMessage(
           result.applied == 0
-              ? 'Import finished — all ${result.total} notes were already up '
-                    'to date.'
-              : 'Imported ${result.applied} of ${result.total} notes'
-                    '${upToDate > 0 ? ' ($upToDate already up to date)' : ''}.',
+              ? l10n.notesImportAllUpToDate(result.total)
+              : upToDate > 0
+              ? l10n.notesImportAppliedWithUpToDate(
+                  result.applied,
+                  result.total,
+                  upToDate,
+                )
+              : l10n.notesImportApplied(result.applied, result.total),
         );
       }
       await _refreshStorageSummary();
     } catch (e) {
-      if (mounted) _showMessage('Import failed: $e');
+      if (mounted) {
+        _showMessage(AppLocalizations.of(context)!.importFailedMessage('$e'));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -98,13 +110,15 @@ class _NotesBackupTilesState extends ConsumerState<NotesBackupTiles> {
       if (mounted) {
         _showMessage(
           removed > 0
-              ? 'Removed $removed old deleted notes.'
-              : 'No old deleted notes needed cleanup yet.',
+              ? AppLocalizations.of(context)!.notesCleanupRemoved(removed)
+              : AppLocalizations.of(context)!.notesCleanupNothing,
         );
         await _refreshStorageSummary();
       }
     } catch (e) {
-      if (mounted) _showMessage('Cleanup failed: $e');
+      if (mounted) {
+        _showMessage(AppLocalizations.of(context)!.notesCleanupFailed('$e'));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -118,23 +132,20 @@ class _NotesBackupTilesState extends ConsumerState<NotesBackupTiles> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Reset all notes?'),
+        title: Text(AppLocalizations.of(context)!.notesResetDialogTitle),
         content: Text(
           isSignedIn
-              ? 'This removes every saved note and highlight from this device '
-                    'only. Notes synced to Google Drive will download again on '
-                    'the next sync — sign out first to keep this device empty.'
-              : 'This permanently deletes every saved note and highlight on '
-                    'this device.',
+              ? AppLocalizations.of(context)!.notesResetDialogSignedIn
+              : AppLocalizations.of(context)!.notesResetDialogLocal,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context)!.cancelAction),
           ),
           FilledButton.tonal(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Delete all'),
+            child: Text(AppLocalizations.of(context)!.deleteAllAction),
           ),
         ],
       ),
@@ -146,11 +157,13 @@ class _NotesBackupTilesState extends ConsumerState<NotesBackupTiles> {
     try {
       await ref.read(appDatabaseProvider).deleteAllUserAnnotations();
       if (mounted) {
-        _showMessage('All notes deleted from this device.');
+        _showMessage(AppLocalizations.of(context)!.notesAllDeletedMessage);
         await _refreshStorageSummary();
       }
     } catch (e) {
-      if (mounted) _showMessage('Reset failed: $e');
+      if (mounted) {
+        _showMessage(AppLocalizations.of(context)!.notesResetFailed('$e'));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -159,6 +172,7 @@ class _NotesBackupTilesState extends ConsumerState<NotesBackupTiles> {
   @override
   Widget build(BuildContext context) {
     final enabled = !isWebRuntime && !_busy;
+    final l10n = AppLocalizations.of(context)!;
 
     return Column(
       children: [
@@ -167,14 +181,16 @@ class _NotesBackupTilesState extends ConsumerState<NotesBackupTiles> {
           builder: (context, snapshot) {
             final summary = snapshot.data;
             final detailText = summary == null
-                ? 'Calculating local note database size…'
-                : '${summary.activeNotes} active • '
-                      '${summary.deletedNotes} deleted tombstones';
+                ? l10n.noteStorageCalculating
+                : l10n.noteStorageCounts(
+                    summary.activeNotes,
+                    summary.deletedNotes,
+                  );
 
             return ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.storage_outlined),
-              title: const Text('Note storage'),
+              title: Text(l10n.noteStorageTitle),
               subtitle: Text(detailText),
               trailing: Text(
                 summary == null
@@ -188,31 +204,27 @@ class _NotesBackupTilesState extends ConsumerState<NotesBackupTiles> {
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.cleaning_services_outlined),
-          title: const Text('Delete old deleted notes'),
-          subtitle: const Text(
-            'Removes tombstones older than 30 days so storage stays tidy without deleting active notes.',
-          ),
+          title: Text(l10n.purgeDeletedNotesTitle),
+          subtitle: Text(l10n.purgeDeletedNotesSubtitle),
           enabled: enabled,
           onTap: _purgeDeletedNotes,
         ),
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.delete_forever_outlined),
-          title: const Text('Reset all saved notes'),
-          subtitle: const Text(
-            'Clears every note and highlight from this device.',
-          ),
+          title: Text(l10n.resetNotesTitle),
+          subtitle: Text(l10n.resetNotesSubtitle),
           enabled: enabled,
           onTap: _resetAllNotes,
         ),
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.upload_file_outlined),
-          title: const Text('Export Notes'),
+          title: Text(l10n.exportNotesTitle),
           subtitle: Text(
             isWebRuntime
-                ? 'Not available in the browser.'
-                : 'Save all notes and highlights as a SQLite backup file.',
+                ? l10n.notAvailableInBrowser
+                : l10n.exportNotesSubtitle,
           ),
           enabled: enabled,
           onTap: _export,
@@ -220,12 +232,11 @@ class _NotesBackupTilesState extends ConsumerState<NotesBackupTiles> {
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.download_outlined),
-          title: const Text('Import Notes'),
+          title: Text(l10n.importNotesTitle),
           subtitle: Text(
             isWebRuntime
-                ? 'Not available in the browser.'
-                : 'Merge notes from a backup file. Never overwrites newer '
-                      'local edits.',
+                ? l10n.notAvailableInBrowser
+                : l10n.importNotesSubtitle,
           ),
           enabled: enabled,
           onTap: _import,

@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1267,4 +1268,375 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get hymnOpenOnNumberSubtitle =>
       'Typing 122 in the search box opens hymn 122. If longer numbers start the same way (12 → 120–129), it opens after a short pause.';
+
+  @override
+  String get settingsAppStartup => 'App Startup';
+
+  @override
+  String get settingsOpenBibleTabTitle => 'Open Bible Tab By Default';
+
+  @override
+  String get settingsOpenBibleTabSubtitle =>
+      'Start on the Bible page instead of the Home tab when the app opens.';
+
+  @override
+  String get settingsRequireDummyLoginTitle => 'Require Dummy Login';
+
+  @override
+  String get settingsRequireDummyLoginSubtitle =>
+      'Keep the sample login screen turned on before entering the app.';
+
+  @override
+  String get settingsBibleViewerSection => 'Bible Viewer';
+
+  @override
+  String get settingsShowIntroductionsTitle => 'Show Introductions';
+
+  @override
+  String get settingsShowIntroductionsSubtitle =>
+      'Show book introductions and front-matter blocks when they exist.';
+
+  @override
+  String get settingsBoldDivineNameTitle => 'Bold Divine Name (LORD)';
+
+  @override
+  String get settingsBoldDivineNameSubtitle =>
+      'Display the divine name (LORD / Yahweh) in bold. Off by default — turn on if your translation marks it.';
+
+  @override
+  String get settingsUnderlineProperNamesTitle => 'Underline Proper Names';
+
+  @override
+  String get settingsUnderlineProperNamesSubtitle =>
+      'Underline proper nouns when the source marks them.';
+
+  @override
+  String get settingsHighlightStrongsTitle => 'Highlight Strong\'s Words';
+
+  @override
+  String get settingsHighlightStrongsSubtitle =>
+      'Underline and colour words the source links to Strong\'s numbers or other word tags. Off by default.';
+
+  @override
+  String get settingsBracketAdditionsTitle => 'Bracket Translator Additions';
+
+  @override
+  String get settingsBracketAdditionsSubtitle =>
+      'Show translator-supplied words in [brackets]. Turn this off if you prefer italic-only rendering.';
+
+  @override
+  String get settingsSourceBoldTitle => 'Use Source Bold Styling';
+
+  @override
+  String get settingsSourceBoldSubtitle =>
+      'Respect bold-style emphasis from the source format for tags such as keywords and explicit bold spans.';
+
+  @override
+  String get settingsSourceDetailsTitle => 'Show Source Details';
+
+  @override
+  String get settingsSourceDetailsSubtitle =>
+      'Show study metadata such as Strong\'s numbers, lemmas, morphology, and quote speakers in the verse details sheet. Off by default.';
+
+  @override
+  String get settingsVerseSelectorTitle => 'Enable Verse Selector';
+
+  @override
+  String get settingsVerseSelectorSubtitle =>
+      'Allow the reference picker to drill into verse selection instead of only picking chapters. Off by default.';
+
+  @override
+  String get settingsNotesSection => 'Notes';
+
+  @override
+  String get settingsConfirmUnlinkTitle =>
+      'Confirm Before Removing Linked Verses';
+
+  @override
+  String get settingsConfirmUnlinkSubtitle =>
+      'Show a confirmation dialog before unlinking a verse from a note.';
+
+  @override
+  String get showNotesAcrossTranslationsSubtitle =>
+      'Show notes and highlights on a verse even if they were saved while reading a different translation. Off by default.';
+
+  @override
+  String get settingsAdvancedTitle => 'Advanced';
+
+  @override
+  String get settingsAdvancedSubtitle =>
+      'Developer tools — export translation databases';
+
+  @override
+  String get advancedWarning =>
+      'These tools are intended for development and debugging. Exported database files contain parsed Bible content — verify you have the right to redistribute a translation before sharing it.';
+
+  @override
+  String get advancedCatalogUrlSaved => 'Translation catalog URL saved.';
+
+  @override
+  String get advancedCatalogUrlReset =>
+      'Translation catalog URL reset to default.';
+
+  @override
+  String advancedCouldNotSaveCatalog(Object error) {
+    return 'Could not save catalog URL: $error';
+  }
+
+  @override
+  String advancedCouldNotResetCatalog(Object error) {
+    return 'Could not reset catalog URL: $error';
+  }
+
+  @override
+  String get advancedExportHeading => 'Export Translation Databases';
+
+  @override
+  String get advancedWebExportNotice =>
+      'Browser builds can read and cache translations, but exporting cached database files is not available on web yet.';
+
+  @override
+  String advancedFailedToLoadTranslations(Object error) {
+    return 'Failed to load translations: $error';
+  }
+
+  @override
+  String get advancedCatalogTitle => 'Translation Catalog URL';
+
+  @override
+  String get advancedCatalogDescription =>
+      'Override the remote JSON catalog used to load available translations. Leave blank or tap Reset to go back to the built-in default source.';
+
+  @override
+  String get advancedCatalogUrlLabel => 'Catalog URL';
+
+  @override
+  String get advancedCatalogUsingDefault =>
+      'Using built-in default catalog endpoint.';
+
+  @override
+  String get advancedCatalogUsingCustom =>
+      'Using custom catalog endpoint override.';
+
+  @override
+  String advancedCatalogDefaultLabel(Object url) {
+    return 'Default: $url';
+  }
+
+  @override
+  String get advancedResetToDefault => 'Reset To Default';
+
+  @override
+  String get advancedCatalogUrlInvalid =>
+      'Enter a full URL like https://example.com/catalog.json';
+
+  @override
+  String get advancedCatalogUrlNeedsHttps =>
+      'Catalog URLs must use https:// (http:// is only allowed for localhost).';
+
+  @override
+  String advancedExportCompleted(Object name) {
+    return 'Export completed for $name.';
+  }
+
+  @override
+  String advancedExportFailed(Object error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String get exportAction => 'Export';
+
+  @override
+  String get syncTitle => 'Sync';
+
+  @override
+  String get syncUnavailableOnWeb =>
+      'Google sync is not available in the browser';
+
+  @override
+  String get syncUnavailableOnWebHint =>
+      'Use the mobile or desktop app to sync notes.';
+
+  @override
+  String get syncNotConfigured =>
+      'Google sync is not configured for this build';
+
+  @override
+  String get syncNotConfiguredHint =>
+      'OAuth client ids are missing — see docs/google_sync_setup.md.';
+
+  @override
+  String get syncSignInTitle => 'Sign in with Google';
+
+  @override
+  String get syncSignInSubtitle =>
+      'Back up notes and highlights to your own Google Drive and sync them across your devices.';
+
+  @override
+  String get syncModeTitle => 'Sync mode';
+
+  @override
+  String get syncModeDescription =>
+      'Automatic syncs after note changes and on app resume. Manual sync only runs when you tap Sync now.';
+
+  @override
+  String get syncModeAutomatic => 'Automatic';
+
+  @override
+  String get syncModeManual => 'Manual';
+
+  @override
+  String get syncSyncing => 'Syncing…';
+
+  @override
+  String get syncNotSyncedYet => 'Not synced yet';
+
+  @override
+  String syncLastSynced(Object when) {
+    return 'Last synced $when';
+  }
+
+  @override
+  String get syncJustNow => 'just now';
+
+  @override
+  String syncMinutesAgo(int count) {
+    return '$count min ago';
+  }
+
+  @override
+  String syncHoursAgo(int count) {
+    return '$count h ago';
+  }
+
+  @override
+  String get syncNowAction => 'Sync now';
+
+  @override
+  String get signOutAction => 'Sign out';
+
+  @override
+  String get noteStorageTitle => 'Note storage';
+
+  @override
+  String get noteStorageCalculating => 'Calculating local note database size…';
+
+  @override
+  String noteStorageCounts(int active, int deleted) {
+    return '$active active • $deleted deleted tombstones';
+  }
+
+  @override
+  String get purgeDeletedNotesTitle => 'Delete old deleted notes';
+
+  @override
+  String get purgeDeletedNotesSubtitle =>
+      'Removes tombstones older than 30 days so storage stays tidy without deleting active notes.';
+
+  @override
+  String get resetNotesTitle => 'Reset all saved notes';
+
+  @override
+  String get resetNotesSubtitle =>
+      'Clears every note and highlight from this device.';
+
+  @override
+  String get exportNotesTitle => 'Export Notes';
+
+  @override
+  String get exportNotesSubtitle =>
+      'Save all notes and highlights as a SQLite backup file.';
+
+  @override
+  String get importNotesTitle => 'Import Notes';
+
+  @override
+  String get importNotesSubtitle =>
+      'Merge notes from a backup file. Never overwrites newer local edits.';
+
+  @override
+  String get notAvailableInBrowser => 'Not available in the browser.';
+
+  @override
+  String get notesExportedMessage => 'Notes exported.';
+
+  @override
+  String notesExportFailedMessage(Object error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String notesImportAllUpToDate(int total) {
+    return 'Import finished — all $total notes were already up to date.';
+  }
+
+  @override
+  String notesImportApplied(int applied, int total) {
+    return 'Imported $applied of $total notes.';
+  }
+
+  @override
+  String notesImportAppliedWithUpToDate(int applied, int total, int upToDate) {
+    return 'Imported $applied of $total notes ($upToDate already up to date).';
+  }
+
+  @override
+  String notesCleanupRemoved(int count) {
+    return 'Removed $count old deleted notes.';
+  }
+
+  @override
+  String get notesCleanupNothing => 'No old deleted notes needed cleanup yet.';
+
+  @override
+  String notesCleanupFailed(Object error) {
+    return 'Cleanup failed: $error';
+  }
+
+  @override
+  String get notesResetDialogTitle => 'Reset all notes?';
+
+  @override
+  String get notesResetDialogSignedIn =>
+      'This removes every saved note and highlight from this device only. Notes synced to Google Drive will download again on the next sync — sign out first to keep this device empty.';
+
+  @override
+  String get notesResetDialogLocal =>
+      'This permanently deletes every saved note and highlight on this device.';
+
+  @override
+  String get deleteAllAction => 'Delete all';
+
+  @override
+  String get notesAllDeletedMessage => 'All notes deleted from this device.';
+
+  @override
+  String notesResetFailed(Object error) {
+    return 'Reset failed: $error';
+  }
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeSoft => 'Soft';
+
+  @override
+  String get themeBlack => 'Black';
+
+  @override
+  String get themeWhite => 'White';
+
+  @override
+  String get themeBlue => 'Blue';
+
+  @override
+  String get themeRed => 'Red';
 }
