@@ -1,4 +1,5 @@
 import 'package:basic_bible/l10n/app_localizations.dart';
+import 'package:basic_bible/src/features/settings/application/view_models/book_name_view_models.dart';
 import 'package:basic_bible/src/utils/localized_labels.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/bible_books_notifier.dart';
 import 'package:basic_bible/src/features/annotations/application/view_models/annotation_data_view_models.dart';
@@ -160,6 +161,8 @@ class _BibleViewerTabState extends ConsumerState<BibleViewerTab> {
 
   @override
   Widget build(BuildContext context) {
+    // Rebuild when the "Book names" setting or app language changes.
+    ref.watch(bookNameStyleProvider);
     final readerState = _watchReaderShellState();
     final contentBottomPadding = _contentBottomPadding(
       hasSelection: readerState.selectedVerses.isNotEmpty,

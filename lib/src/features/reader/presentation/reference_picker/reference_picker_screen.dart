@@ -5,6 +5,8 @@ import 'package:basic_bible/src/features/reader/application/view_models/bible_li
 import 'package:basic_bible/src/features/reader/application/view_models/reader_session_view_models.dart';
 import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:basic_bible/src/utils/reference_utils.dart';
+import 'package:basic_bible/src/features/settings/application/view_models/book_name_view_models.dart';
+import 'package:basic_bible/src/widgets/book_name_label.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -128,6 +130,10 @@ class _ReferencePickerScreenState extends ConsumerState<ReferencePickerScreen> {
                   preferredBookName(
                     book,
                   ).toLowerCase().contains(query.toLowerCase()) ||
+                  (secondaryBookName(
+                        book,
+                      )?.toLowerCase().contains(query.toLowerCase()) ??
+                      false) ||
                   book.shortName.toLowerCase().contains(query.toLowerCase()) ||
                   book.id.toLowerCase().contains(query.toLowerCase()),
             )
@@ -281,6 +287,8 @@ class _ReferencePickerScreenState extends ConsumerState<ReferencePickerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Rebuild when the "Book names" setting or app language changes.
+    ref.watch(bookNameStyleProvider);
     if (widget.books.isEmpty) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
@@ -628,8 +636,8 @@ class _ReferenceBookList extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        preferredBookName(book),
+                      child: BookNameLabel(
+                        book: book,
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(
                               fontWeight: isSelected
@@ -699,8 +707,8 @@ class _ReferenceBookCard extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      preferredBookName(book),
+                    child: BookNameLabel(
+                      book: book,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),

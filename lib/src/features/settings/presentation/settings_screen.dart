@@ -4,6 +4,8 @@ import 'package:basic_bible/src/features/hymns/presentation/hymn_display_setting
 import 'package:basic_bible/src/features/reader/application/view_models/reader_preferences_view_models.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/split_view_view_models.dart';
 import 'package:basic_bible/src/features/settings/application/view_models/app_launch_preferences_view_models.dart';
+import 'package:basic_bible/src/features/settings/application/view_models/book_name_view_models.dart';
+import 'package:basic_bible/src/utils/reference_utils.dart';
 import 'package:basic_bible/src/features/settings/application/view_models/reader_display_preferences_view_models.dart';
 import 'package:basic_bible/src/features/sync/presentation/notes_backup_tiles.dart';
 import 'package:basic_bible/src/features/sync/presentation/sync_settings_section.dart';
@@ -43,6 +45,7 @@ class SettingsScreen extends ConsumerWidget {
     final showSourceDetails = ref.watch(showSourceDetailsProvider);
     final openBibleTabByDefault = ref.watch(openBibleTabByDefaultProvider);
     final requireDummyLogin = ref.watch(requireDummyLoginProvider);
+    final bookNameMode = ref.watch(bookNameModeProvider);
     final colors = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
 
@@ -145,6 +148,29 @@ class SettingsScreen extends ConsumerWidget {
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.settingsBookNamesTitle),
+              subtitle: Text(l10n.settingsBookNamesSubtitle),
+            ),
+            Wrap(
+              spacing: 12,
+              children: [
+                for (final (mode, label) in [
+                  (BookNameMode.translation, l10n.bookNamesFromTranslation),
+                  (BookNameMode.appLanguage, l10n.bookNamesAppLanguage),
+                  (BookNameMode.both, l10n.bookNamesBoth),
+                ])
+                  _SettingsChoiceChip(
+                    label: label,
+                    isSelected: bookNameMode == mode,
+                    colors: colors,
+                    onSelected: () =>
+                        ref.read(bookNameModeProvider.notifier).setMode(mode),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(l10n.settingsShowIntroductionsTitle),

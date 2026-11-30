@@ -500,5 +500,10 @@
   "highlightSavedMessage": "{count, plural, =1{Markierung gespeichert.} other{Markierungen für {count} Verse gespeichert.}}",
   "highlightRemovedMessage": "{count, plural, =1{Markierung entfernt.} other{Markierungen entfernt.}}",
   "introductionLabel": "Einleitung",
-  "strongsLabel": "Strong"
+  "strongsLabel": "Strong",
+  "settingsBookNamesTitle": "Buchnamen",
+  "settingsBookNamesSubtitle": "Legen Sie fest, woher die Namen der Bibelbücher stammen.",
+  "bookNamesFromTranslation": "Aus der Übersetzung",
+  "bookNamesAppLanguage": "App-Sprache",
+  "bookNamesBoth": "Beides"
 }

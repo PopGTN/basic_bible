@@ -946,5 +946,10 @@
     }
   },
   "introductionLabel": "Introduction",
-  "strongsLabel": "Strong's"
+  "strongsLabel": "Strong's",
+  "settingsBookNamesTitle": "Book names",
+  "settingsBookNamesSubtitle": "Choose where the names of the Bible books come from.",
+  "bookNamesFromTranslation": "From the translation",
+  "bookNamesAppLanguage": "App language",
+  "bookNamesBoth": "Both"
 }

@@ -500,5 +500,10 @@
   "highlightSavedMessage": "{count, plural, other{已为 {count} 节经文保存高亮。}}",
   "highlightRemovedMessage": "{count, plural, other{已移除高亮。}}",
   "introductionLabel": "简介",
-  "strongsLabel": "斯特朗编号"
+  "strongsLabel": "斯特朗编号",
+  "settingsBookNamesTitle": "书卷名称",
+  "settingsBookNamesSubtitle": "选择圣经各卷名称的来源。",
+  "bookNamesFromTranslation": "来自译本",
+  "bookNamesAppLanguage": "应用语言",
+  "bookNamesBoth": "两者都显示"
 }

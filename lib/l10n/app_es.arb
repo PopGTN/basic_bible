@@ -500,5 +500,10 @@
   "highlightSavedMessage": "{count, plural, =1{Resaltado guardado.} other{Resaltados guardados para {count} versículos.}}",
   "highlightRemovedMessage": "{count, plural, =1{Resaltado eliminado.} other{Resaltados eliminados.}}",
   "introductionLabel": "Introducción",
-  "strongsLabel": "Strong"
+  "strongsLabel": "Strong",
+  "settingsBookNamesTitle": "Nombres de los libros",
+  "settingsBookNamesSubtitle": "Elige de dónde provienen los nombres de los libros de la Biblia.",
+  "bookNamesFromTranslation": "De la traducción",
+  "bookNamesAppLanguage": "Idioma de la aplicación",
+  "bookNamesBoth": "Ambos"
 }

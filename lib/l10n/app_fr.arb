@@ -500,5 +500,10 @@
   "highlightSavedMessage": "{count, plural, =1{Surlignage enregistré.} other{Surlignages enregistrés pour {count} versets.}}",
   "highlightRemovedMessage": "{count, plural, =1{Surlignage supprimé.} other{Surlignages supprimés.}}",
   "introductionLabel": "Introduction",
-  "strongsLabel": "Strong"
+  "strongsLabel": "Strong",
+  "settingsBookNamesTitle": "Noms des livres",
+  "settingsBookNamesSubtitle": "Choisissez d'où viennent les noms des livres de la Bible.",
+  "bookNamesFromTranslation": "De la traduction",
+  "bookNamesAppLanguage": "Langue de l'application",
+  "bookNamesBoth": "Les deux"
 }
