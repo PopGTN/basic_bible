@@ -99,6 +99,7 @@ class _VerseOfDayScreenState extends ConsumerState<VerseOfDayScreen>
     final verseAsync = ref.watch(
       verseOfDayProvider((
         translationId: translationId,
+        year: now.year,
         month: now.month,
         day: now.day,
       )),
