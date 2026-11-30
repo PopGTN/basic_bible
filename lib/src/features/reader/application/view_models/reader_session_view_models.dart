@@ -1,3 +1,4 @@
+import 'package:basic_bible/src/features/reader/data/reader_position_keys.dart';
 import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:basic_bible/src/services/shared_preferences_provider.dart';
 import 'package:basic_bible/src/utils/reference_utils.dart';
@@ -82,9 +83,9 @@ class ReferenceNotifier extends StateNotifier<BibleReference> {
   ReferenceNotifier(SharedPreferences this._prefs)
     : super(
         BibleReference(
-          bookId: _prefs.getString('bible_book') ?? 'GEN',
-          chapter: _prefs.getInt('bible_chapter') ?? 1,
-          verse: _prefs.getInt('bible_verse'),
+          bookId: _prefs.getString(ReaderPositionKeys.book) ?? 'GEN',
+          chapter: _prefs.getInt(ReaderPositionKeys.chapter) ?? 1,
+          verse: _prefs.getInt(ReaderPositionKeys.verse),
         ),
       );
 
@@ -132,11 +133,11 @@ class ReferenceNotifier extends StateNotifier<BibleReference> {
     if (prefs == null) return;
     // Persist all three fields in parallel rather than sequentially.
     await Future.wait<bool>([
-      prefs.setString('bible_book', reference.bookId),
-      prefs.setInt('bible_chapter', reference.chapter),
+      prefs.setString(ReaderPositionKeys.book, reference.bookId),
+      prefs.setInt(ReaderPositionKeys.chapter, reference.chapter),
       reference.verse != null
-          ? prefs.setInt('bible_verse', reference.verse!)
-          : prefs.remove('bible_verse'),
+          ? prefs.setInt(ReaderPositionKeys.verse, reference.verse!)
+          : prefs.remove(ReaderPositionKeys.verse),
     ]);
   }
 

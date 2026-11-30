@@ -34,6 +34,7 @@ import 'features/settings/application/view_models/language_view_model.dart';
 import 'features/settings/application/view_models/book_name_view_models.dart';
 import 'utils/app_strings.dart';
 import 'features/sync/application/view_models/sync_view_models.dart';
+import 'features/sync/application/view_models/app_data_sync_view_models.dart';
 import 'services/app_database.dart';
 import 'services/shared_preferences_provider.dart';
 
@@ -77,6 +78,16 @@ class _MyAppState extends ConsumerState<MyApp> {
     ref.read(autoSyncSchedulerProvider).schedule();
   }
 
+  /// Leaving the app is when a reader is most likely to pick up another
+  /// device, so send pending changes (notably the reading position, which
+  /// does not trigger a sync on its own) right away instead of after the
+  /// debounce, which would not fire while suspended. Best-effort: mobile
+  /// platforms give a backgrounded app a few seconds.
+  void _syncBeforeLeaving() {
+    if (ref.read(syncModeProvider) == SyncMode.manual) return;
+    ref.read(syncControllerProvider.notifier).requestAutoSync();
+  }
+
   /// Only listens while the app is in the foreground, and only reacts to an
   /// offline → online transition (not Wi-Fi ↔ cellular handoffs, and not the
   /// initial status some platforms emit on subscribe).
@@ -101,6 +112,8 @@ class _MyAppState extends ConsumerState<MyApp> {
   @override
   void initState() {
     super.initState();
+    // Starts recording settings edits and reader moves for sync.
+    ref.read(syncChangeTrackerProvider);
     _startConnectivityListener();
     _appLifecycleListener = AppLifecycleListener(
       onResume: () {
@@ -108,7 +121,10 @@ class _MyAppState extends ConsumerState<MyApp> {
         _runRetentionCleanupIfDue();
         _scheduleAutoSync();
       },
-      onHide: _stopConnectivityListener,
+      onHide: () {
+        _stopConnectivityListener();
+        _syncBeforeLeaving();
+      },
     );
     // Keep the redirect logic reactive to auth/login-requirement changes via
     // refreshListenable instead of rebuilding the whole GoRouter on every

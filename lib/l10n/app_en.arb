@@ -773,9 +773,16 @@
   "syncNotConfigured": "Google sync is not configured for this build",
   "syncNotConfiguredHint": "OAuth client ids are missing — see docs/google_sync_setup.md.",
   "syncSignInTitle": "Sign in with Google",
-  "syncSignInSubtitle": "Back up notes and highlights to your own Google Drive and sync them across your devices.",
+  "syncSignInSubtitle": "Back up your notes, highlights, prayer list and settings to your own Google Drive and sync them, along with where you are reading, across your devices.",
   "syncModeTitle": "Sync mode",
-  "syncModeDescription": "Automatic syncs after note changes and on app resume. Manual sync only runs when you tap Sync now.",
+  "syncModeDescription": "Automatic syncs after you change notes, your prayer list or settings, when you open the app and when you leave it. Manual sync only runs when you tap Sync now.",
+  "syncContinueReading": "Continue reading {place} from your other device?",
+  "@syncContinueReading": {
+    "placeholders": {
+      "place": {}
+    }
+  },
+  "syncContinueReadingAction": "Open",
   "syncModeAutomatic": "Automatic",
   "syncModeManual": "Manual",
   "syncSyncing": "Syncing…",

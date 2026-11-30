@@ -90,6 +90,11 @@ app works normally.
 - Merging is per-note last-write-wins with deterministic tie-breaking;
   deletes are tombstones, so a device that syncs late sees the deletion
   instead of resurrecting the note.
+- The prayer list, settings and reading position are each one file
+  (`prayer_list.sync`, `settings.sync`, `reading_position.sync`) in the same
+  folder. They do not end in `.json`, so notes sync never reads them. Each
+  carries a content digest in `appProperties`, so an unchanged file costs one
+  lookup.
 - An unchanged library syncs with a single HTTP call (each file's
   `updatedAt` is stamped into Drive `appProperties`, so planning happens on
   the listing alone).

@@ -51,13 +51,17 @@ void main() {
     now = DateTime(2026, 11, 3, 12);
   });
 
-  Future<SyncController> controllerWith(Map<String, Object> prefs) async {
+  Future<SyncController> controllerWith(
+    Map<String, Object> prefs, {
+    List<SyncStep> extraSteps = const [],
+  }) async {
     SharedPreferences.setMockInitialValues(prefs);
     final controller = SyncController(
       auth,
       repository,
       await SharedPreferences.getInstance(),
       clock: () => now,
+      extraSteps: extraSteps,
     );
     addTearDown(controller.dispose);
     // Let the async restore in the constructor settle.
@@ -120,4 +124,32 @@ void main() {
     expect(repository.syncCalls, 3);
     expect(controller.state.phase, SyncPhase.idle);
   });
+
+  test(
+    'extra steps all run even when one fails, then the pass fails',
+    () async {
+      final ran = <String>[];
+      var settingsBroken = true;
+      final controller = await controllerWith(
+        {'googleSyncSignedIn': true},
+        extraSteps: [
+          () async => ran.add('prayer'),
+          () async {
+            ran.add('settings');
+            if (settingsBroken) throw const FormatException('bad file');
+          },
+          () async => ran.add('position'),
+        ],
+      );
+
+      expect(ran, ['prayer', 'settings', 'position']);
+      expect(controller.state.phase, SyncPhase.error);
+
+      settingsBroken = false;
+      ran.clear();
+      await controller.triggerSync();
+      expect(ran, ['prayer', 'settings', 'position']);
+      expect(controller.state.phase, SyncPhase.idle);
+    },
+  );
 }

@@ -28,6 +28,20 @@ Use `TODO_STATUS.md` beside this file as the execution tracker:
   wins ties). The `.sync` suffix is deliberate: notes sync treats every `.json` file there
   as a note. It runs inside the same `SyncController` pass as notes (same debounce,
   throttle and backoff); an unchanged list costs one Drive request (content digest).
+- Settings sync (#103) and reading-position sync run in the same pass, each as one
+  `.sync` file (`AppDataFiles` in `sync/data/drive_app_data_file_api.dart`):
+  - `settings.sync`: the list of synced settings is `syncedSettings` in
+    `settings/application/synced_settings.dart`. Add a setting there to sync it;
+    device-specific settings (sync mode, split view, selected font, catalog URL) stay out
+    on purpose. `syncChangeTrackerProvider` stamps each edit with its edit time; the
+    merge (`settings_merge_engine.dart`) is three-way against the last synced baseline,
+    newest edit wins per setting. On a device's first sync the cloud wins, so a new
+    device adopts the account's settings.
+  - `reading_position.sync`: the reader is never moved by sync. A newer position from
+    another device is offered once ("Continue reading ...", `reading_position_offer.dart`)
+    and opened through `ReaderLinkOpener`. Reader moves only mark sync pending (no
+    network per page turn); the app syncs when it goes to the background.
+  - Each step runs even if another fails; the first failure is then reported.
 - Several non-reader features are still placeholders, "coming soon" destinations, or partially scaffolded.
 - Localization support exists in code/assets for English, French, Spanish, German, and Chinese.
   - `lib/l10n/app_en.arb` is the template; `flutter gen-l10n` (via `generate: true`) writes `AppLocalizations` into `lib/l10n/`. Every key in `app_en.arb` must also be in the other four ARB files; check with `flutter gen-l10n --untranslated-messages-file=<file>`.

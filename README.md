@@ -92,7 +92,7 @@ flutter run --profile -d linux --dart-define-from-file=dart_defines.json
 
 ### Not done yet
 
-- Sync
+- Sync (notes, prayer list, settings and reading position sync through Google Drive)
 - Audio / TTS playback
 - Daily verse features
 - Prayer features (prayer list with Google Drive sync is built; reminders and groups are not)
