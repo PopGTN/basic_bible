@@ -30,7 +30,8 @@ class _VerseDetailsSheet extends ConsumerWidget {
     );
     final useSourceBoldStyling = ref.watch(useSourceBoldStylingProvider);
     final showSourceDetails = ref.watch(showSourceDetailsProvider);
-    // Only the verse uses the reader font; the rest of the sheet is app UI.
+    // The verse and the footnote/reference text use the reader font; the
+    // rest of the sheet is app UI.
     final readerFontFamily = ref.watch(
       readerFontProvider.select((state) => state.selected.family),
     );
@@ -103,6 +104,7 @@ class _VerseDetailsSheet extends ConsumerWidget {
               for (final entry in annotationEntries)
                 _VerseAnnotationRow(
                   entry: entry,
+                  fontFamily: readerFontFamily,
                   onReferenceTap: onReferenceTap,
                 ),
             ],
@@ -570,9 +572,16 @@ class _VersePreviewText {
 }
 
 class _VerseAnnotationRow extends StatelessWidget {
-  const _VerseAnnotationRow({required this.entry, this.onReferenceTap});
+  const _VerseAnnotationRow({
+    required this.entry,
+    this.fontFamily,
+    this.onReferenceTap,
+  });
 
   final _VerseAnnotationEntry entry;
+
+  /// The reader font, for the footnote or reference text.
+  final String? fontFamily;
   final ValueChanged<_ReferenceTarget>? onReferenceTap;
 
   @override
@@ -614,6 +623,7 @@ class _VerseAnnotationRow extends StatelessWidget {
                             fontWeight: FontWeight.w400,
                             height: 1.5,
                             color: colors.onSurface,
+                            fontFamily: fontFamily,
                           ),
                           children: [
                             if (entry.originRef != null)
@@ -642,6 +652,7 @@ class _VerseAnnotationRow extends StatelessWidget {
                           fontSize: 18,
                           fontWeight: FontWeight.w400,
                           height: 1.5,
+                          fontFamily: fontFamily,
                         ),
                       ),
                 if (entry.showTargetChips) ...[

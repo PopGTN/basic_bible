@@ -1,5 +1,5 @@
 // Issue #100: with a custom reader font, the sheets the reader opens must use
-// it for the verse only. Drives the real reader, because the sheets inherit
+// it for the verse and footnote text only. Drives the real reader, because the sheets inherit
 // theme and text style from whichever context opened them.
 
 import 'package:basic_bible/l10n/app_localizations.dart';
@@ -132,7 +132,7 @@ Future<void> _pumpReader(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('verse details sheet: only the verse uses the reader font', (
+  testWidgets('verse details sheet: verse and footnote use the reader font', (
     tester,
   ) async {
     await _pumpReader(tester);
@@ -142,7 +142,7 @@ void main() {
 
     expect(_familiesOf(tester, _verseText, sheet), {_family});
     expect(_familiesOf(tester, 'Genesis 1:1', sheet), isNot(contains(_family)));
-    expect(_familiesOf(tester, 'A footnote', sheet), isNot(contains(_family)));
+    expect(_familiesOf(tester, 'A footnote', sheet), {_family});
   });
 
   testWidgets('notes sheet: only the verse uses the reader font', (
