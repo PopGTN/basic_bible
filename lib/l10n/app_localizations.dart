@@ -128,12 +128,6 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settings;
 
-  /// No description provided for @logout.
-  ///
-  /// In en, this message translates to:
-  /// **'Logout'**
-  String get logout;
-
   /// No description provided for @goToOther.
   ///
   /// In en, this message translates to:
@@ -157,12 +151,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Theme'**
   String get theme;
-
-  /// No description provided for @login.
-  ///
-  /// In en, this message translates to:
-  /// **'Login'**
-  String get login;
 
   /// No description provided for @english.
   ///
@@ -2293,18 +2281,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start on the Bible page instead of the Home tab when the app opens.'**
   String get settingsOpenBibleTabSubtitle;
-
-  /// No description provided for @settingsRequireDummyLoginTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Require Dummy Login'**
-  String get settingsRequireDummyLoginTitle;
-
-  /// No description provided for @settingsRequireDummyLoginSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep the sample login screen turned on before entering the app.'**
-  String get settingsRequireDummyLoginSubtitle;
 
   /// No description provided for @settingsBibleViewerSection.
   ///

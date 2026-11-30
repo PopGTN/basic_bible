@@ -34,9 +34,6 @@ If the logic exists to help a screen load, react, select, filter, or navigate, i
 
 ## Current feature map
 
-- `features/auth`
-  - ViewModel: `application/view_models/auth_view_model.dart`
-  - View: `presentation/login_screen.dart`
 - `features/home`
   - ViewModel: `application/view_models/home_navigation_view_model.dart`
   - View: `presentation/home_screen.dart`

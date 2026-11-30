@@ -21,9 +21,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings => 'Paramètres';
 
   @override
-  String get logout => 'Se déconnecter';
-
-  @override
   String get goToOther => 'Aller à l\'autre page';
 
   @override
@@ -35,9 +32,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get theme => 'Thème';
-
-  @override
-  String get login => 'Connexion';
 
   @override
   String get english => 'Anglais';
@@ -1290,13 +1284,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsOpenBibleTabSubtitle =>
       'Démarrer sur la page Bible plutôt que sur l\'onglet Accueil à l\'ouverture de l\'application.';
-
-  @override
-  String get settingsRequireDummyLoginTitle => 'Exiger la connexion factice';
-
-  @override
-  String get settingsRequireDummyLoginSubtitle =>
-      'Garder l\'écran de connexion d\'exemple activé avant d\'entrer dans l\'application.';
 
   @override
   String get settingsBibleViewerSection => 'Lecteur de la Bible';

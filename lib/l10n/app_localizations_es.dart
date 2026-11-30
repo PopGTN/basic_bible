@@ -21,9 +21,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings => 'Configuración';
 
   @override
-  String get logout => 'Cerrar sesión';
-
-  @override
   String get goToOther => 'Ir a otra página';
 
   @override
@@ -35,9 +32,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get theme => 'Tema';
-
-  @override
-  String get login => 'Iniciar sesión';
 
   @override
   String get english => 'Inglés';
@@ -1286,14 +1280,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsOpenBibleTabSubtitle =>
       'Al abrir la aplicación, empezar en la página de la Biblia en lugar de la pestaña Inicio.';
-
-  @override
-  String get settingsRequireDummyLoginTitle =>
-      'Requerir inicio de sesión de prueba';
-
-  @override
-  String get settingsRequireDummyLoginSubtitle =>
-      'Mantener activada la pantalla de inicio de sesión de ejemplo antes de entrar en la aplicación.';
 
   @override
   String get settingsBibleViewerSection => 'Visor de la Biblia';

@@ -45,7 +45,6 @@ class SettingsScreen extends ConsumerWidget {
     final useSourceBoldStyling = ref.watch(useSourceBoldStylingProvider);
     final showSourceDetails = ref.watch(showSourceDetailsProvider);
     final openBibleTabByDefault = ref.watch(openBibleTabByDefaultProvider);
-    final requireDummyLogin = ref.watch(requireDummyLoginProvider);
     final bookNameMode = ref.watch(bookNameModeProvider);
     final colors = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
@@ -131,15 +130,6 @@ class SettingsScreen extends ConsumerWidget {
                 ref
                     .read(openBibleTabByDefaultProvider.notifier)
                     .setEnabled(value);
-              },
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.settingsRequireDummyLoginTitle),
-              subtitle: Text(l10n.settingsRequireDummyLoginSubtitle),
-              value: requireDummyLogin,
-              onChanged: (value) {
-                ref.read(requireDummyLoginProvider.notifier).setEnabled(value);
               },
             ),
             const SizedBox(height: 20),

@@ -21,9 +21,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings => 'Einstellungen';
 
   @override
-  String get logout => 'Abmelden';
-
-  @override
   String get goToOther => 'Zur anderen Seite gehen';
 
   @override
@@ -35,9 +32,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get theme => 'Thema';
-
-  @override
-  String get login => 'Anmelden';
 
   @override
   String get english => 'Englisch';
@@ -1290,13 +1284,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsOpenBibleTabSubtitle =>
       'Beim Öffnen der App auf der Bibelseite statt im Tab „Start“ beginnen.';
-
-  @override
-  String get settingsRequireDummyLoginTitle => 'Test-Anmeldung verlangen';
-
-  @override
-  String get settingsRequireDummyLoginSubtitle =>
-      'Den Beispiel-Anmeldebildschirm vor dem Öffnen der App eingeschaltet lassen.';
 
   @override
   String get settingsBibleViewerSection => 'Bibelleser';

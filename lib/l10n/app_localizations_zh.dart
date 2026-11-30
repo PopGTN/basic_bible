@@ -21,9 +21,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings => '设置';
 
   @override
-  String get logout => '登出';
-
-  @override
   String get goToOther => '前往其他页面';
 
   @override
@@ -35,9 +32,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get theme => '主题';
-
-  @override
-  String get login => '登录';
 
   @override
   String get english => '英语';
@@ -1234,12 +1228,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsOpenBibleTabSubtitle => '打开应用时直接进入圣经页面，而不是主页标签页。';
-
-  @override
-  String get settingsRequireDummyLoginTitle => '需要演示登录';
-
-  @override
-  String get settingsRequireDummyLoginSubtitle => '进入应用前保留示例登录界面。';
 
   @override
   String get settingsBibleViewerSection => '圣经阅读器';

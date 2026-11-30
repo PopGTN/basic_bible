@@ -18,7 +18,6 @@ type: project
 - **library** — translation management: 3 built-in (KJV, WEB, ASV), downloadable, user-importable
 - **home** — bottom-tab navigation shell
 - **settings** — font size, layout, reading preferences
-- **auth** — stub/in-progress login screen
 - **menu** — additional nav tab
 
 ## Data layer

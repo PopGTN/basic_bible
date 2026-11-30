@@ -140,9 +140,6 @@ This split is a structural maintenance improvement, not a feature change. Treat 
 - Bible content loading is exposed through Riverpod state notifiers and `AsyncValue`.
 
 ### Feature-by-feature MVVM map
-- `lib/src/features/auth/`
-  - `application/view_models/auth_view_model.dart`
-  - `presentation/login_screen.dart`
 - `lib/src/features/home/`
   - `application/view_models/home_navigation_view_model.dart`
   - `presentation/home_screen.dart`
