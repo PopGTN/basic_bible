@@ -65,8 +65,7 @@ import 'app_localizations_zh.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -74,8 +73,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations);
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -87,13 +85,12 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
@@ -101,7 +98,7 @@ abstract class AppLocalizations {
     Locale('en'),
     Locale('es'),
     Locale('fr'),
-    Locale('zh'),
+    Locale('zh')
   ];
 
   /// No description provided for @home.
@@ -2275,10 +2272,1089 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Typing 122 in the search box opens hymn 122. If longer numbers start the same way (12 → 120–129), it opens after a short pause.'**
   String get hymnOpenOnNumberSubtitle;
+
+  /// No description provided for @settingsAppStartup.
+  ///
+  /// In en, this message translates to:
+  /// **'App Startup'**
+  String get settingsAppStartup;
+
+  /// No description provided for @settingsOpenBibleTabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Bible Tab By Default'**
+  String get settingsOpenBibleTabTitle;
+
+  /// No description provided for @settingsOpenBibleTabSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start on the Bible page instead of the Home tab when the app opens.'**
+  String get settingsOpenBibleTabSubtitle;
+
+  /// No description provided for @settingsRequireDummyLoginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Require Dummy Login'**
+  String get settingsRequireDummyLoginTitle;
+
+  /// No description provided for @settingsRequireDummyLoginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the sample login screen turned on before entering the app.'**
+  String get settingsRequireDummyLoginSubtitle;
+
+  /// No description provided for @settingsBibleViewerSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Bible Viewer'**
+  String get settingsBibleViewerSection;
+
+  /// No description provided for @settingsShowIntroductionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Introductions'**
+  String get settingsShowIntroductionsTitle;
+
+  /// No description provided for @settingsShowIntroductionsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show book introductions and front-matter blocks when they exist.'**
+  String get settingsShowIntroductionsSubtitle;
+
+  /// No description provided for @settingsBoldDivineNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold Divine Name (LORD)'**
+  String get settingsBoldDivineNameTitle;
+
+  /// No description provided for @settingsBoldDivineNameSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Display the divine name (LORD / Yahweh) in bold. Off by default — turn on if your translation marks it.'**
+  String get settingsBoldDivineNameSubtitle;
+
+  /// No description provided for @settingsUnderlineProperNamesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Underline Proper Names'**
+  String get settingsUnderlineProperNamesTitle;
+
+  /// No description provided for @settingsUnderlineProperNamesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Underline proper nouns when the source marks them.'**
+  String get settingsUnderlineProperNamesSubtitle;
+
+  /// No description provided for @settingsHighlightStrongsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight Strong\'s Words'**
+  String get settingsHighlightStrongsTitle;
+
+  /// No description provided for @settingsHighlightStrongsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Underline and colour words the source links to Strong\'s numbers or other word tags. Off by default.'**
+  String get settingsHighlightStrongsSubtitle;
+
+  /// No description provided for @settingsBracketAdditionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bracket Translator Additions'**
+  String get settingsBracketAdditionsTitle;
+
+  /// No description provided for @settingsBracketAdditionsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show translator-supplied words in [brackets]. Turn this off if you prefer italic-only rendering.'**
+  String get settingsBracketAdditionsSubtitle;
+
+  /// No description provided for @settingsSourceBoldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Source Bold Styling'**
+  String get settingsSourceBoldTitle;
+
+  /// No description provided for @settingsSourceBoldSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Respect bold-style emphasis from the source format for tags such as keywords and explicit bold spans.'**
+  String get settingsSourceBoldSubtitle;
+
+  /// No description provided for @settingsSourceDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Source Details'**
+  String get settingsSourceDetailsTitle;
+
+  /// No description provided for @settingsSourceDetailsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show study metadata such as Strong\'s numbers, lemmas, morphology, and quote speakers in the verse details sheet. Off by default.'**
+  String get settingsSourceDetailsSubtitle;
+
+  /// No description provided for @settingsVerseSelectorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Verse Selector'**
+  String get settingsVerseSelectorTitle;
+
+  /// No description provided for @settingsVerseSelectorSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the reference picker to drill into verse selection instead of only picking chapters. Off by default.'**
+  String get settingsVerseSelectorSubtitle;
+
+  /// No description provided for @settingsNotesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get settingsNotesSection;
+
+  /// No description provided for @settingsConfirmUnlinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Before Removing Linked Verses'**
+  String get settingsConfirmUnlinkTitle;
+
+  /// No description provided for @settingsConfirmUnlinkSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a confirmation dialog before unlinking a verse from a note.'**
+  String get settingsConfirmUnlinkSubtitle;
+
+  /// No description provided for @showNotesAcrossTranslationsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show notes and highlights on a verse even if they were saved while reading a different translation. Off by default.'**
+  String get showNotesAcrossTranslationsSubtitle;
+
+  /// No description provided for @settingsAdvancedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get settingsAdvancedTitle;
+
+  /// No description provided for @settingsAdvancedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer tools — export translation databases'**
+  String get settingsAdvancedSubtitle;
+
+  /// No description provided for @advancedWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'These tools are intended for development and debugging. Exported database files contain parsed Bible content — verify you have the right to redistribute a translation before sharing it.'**
+  String get advancedWarning;
+
+  /// No description provided for @advancedCatalogUrlSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation catalog URL saved.'**
+  String get advancedCatalogUrlSaved;
+
+  /// No description provided for @advancedCatalogUrlReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation catalog URL reset to default.'**
+  String get advancedCatalogUrlReset;
+
+  /// No description provided for @advancedCouldNotSaveCatalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save catalog URL: {error}'**
+  String advancedCouldNotSaveCatalog(Object error);
+
+  /// No description provided for @advancedCouldNotResetCatalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reset catalog URL: {error}'**
+  String advancedCouldNotResetCatalog(Object error);
+
+  /// No description provided for @advancedExportHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Translation Databases'**
+  String get advancedExportHeading;
+
+  /// No description provided for @advancedWebExportNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Browser builds can read and cache translations, but exporting cached database files is not available on web yet.'**
+  String get advancedWebExportNotice;
+
+  /// No description provided for @advancedFailedToLoadTranslations.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load translations: {error}'**
+  String advancedFailedToLoadTranslations(Object error);
+
+  /// No description provided for @advancedCatalogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation Catalog URL'**
+  String get advancedCatalogTitle;
+
+  /// No description provided for @advancedCatalogDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Override the remote JSON catalog used to load available translations. Leave blank or tap Reset to go back to the built-in default source.'**
+  String get advancedCatalogDescription;
+
+  /// No description provided for @advancedCatalogUrlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog URL'**
+  String get advancedCatalogUrlLabel;
+
+  /// No description provided for @advancedCatalogUsingDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Using built-in default catalog endpoint.'**
+  String get advancedCatalogUsingDefault;
+
+  /// No description provided for @advancedCatalogUsingCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Using custom catalog endpoint override.'**
+  String get advancedCatalogUsingCustom;
+
+  /// No description provided for @advancedCatalogDefaultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Default: {url}'**
+  String advancedCatalogDefaultLabel(Object url);
+
+  /// No description provided for @advancedResetToDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset To Default'**
+  String get advancedResetToDefault;
+
+  /// No description provided for @advancedCatalogUrlInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a full URL like https://example.com/catalog.json'**
+  String get advancedCatalogUrlInvalid;
+
+  /// No description provided for @advancedCatalogUrlNeedsHttps.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog URLs must use https:// (http:// is only allowed for localhost).'**
+  String get advancedCatalogUrlNeedsHttps;
+
+  /// No description provided for @advancedExportCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Export completed for {name}.'**
+  String advancedExportCompleted(Object name);
+
+  /// No description provided for @advancedExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed: {error}'**
+  String advancedExportFailed(Object error);
+
+  /// No description provided for @exportAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportAction;
+
+  /// No description provided for @syncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get syncTitle;
+
+  /// No description provided for @syncUnavailableOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sync is not available in the browser'**
+  String get syncUnavailableOnWeb;
+
+  /// No description provided for @syncUnavailableOnWebHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the mobile or desktop app to sync notes.'**
+  String get syncUnavailableOnWebHint;
+
+  /// No description provided for @syncNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sync is not configured for this build'**
+  String get syncNotConfigured;
+
+  /// No description provided for @syncNotConfiguredHint.
+  ///
+  /// In en, this message translates to:
+  /// **'OAuth client ids are missing — see docs/google_sync_setup.md.'**
+  String get syncNotConfiguredHint;
+
+  /// No description provided for @syncSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google'**
+  String get syncSignInTitle;
+
+  /// No description provided for @syncSignInSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up notes and highlights to your own Google Drive and sync them across your devices.'**
+  String get syncSignInSubtitle;
+
+  /// No description provided for @syncModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync mode'**
+  String get syncModeTitle;
+
+  /// No description provided for @syncModeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic syncs after note changes and on app resume. Manual sync only runs when you tap Sync now.'**
+  String get syncModeDescription;
+
+  /// No description provided for @syncModeAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get syncModeAutomatic;
+
+  /// No description provided for @syncModeManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get syncModeManual;
+
+  /// No description provided for @syncSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get syncSyncing;
+
+  /// No description provided for @syncNotSyncedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get syncNotSyncedYet;
+
+  /// No description provided for @syncLastSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced {when}'**
+  String syncLastSynced(Object when);
+
+  /// No description provided for @syncJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get syncJustNow;
+
+  /// No description provided for @syncMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min ago'**
+  String syncMinutesAgo(int count);
+
+  /// No description provided for @syncHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h ago'**
+  String syncHoursAgo(int count);
+
+  /// No description provided for @syncNowAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNowAction;
+
+  /// No description provided for @signOutAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOutAction;
+
+  /// No description provided for @noteStorageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Note storage'**
+  String get noteStorageTitle;
+
+  /// No description provided for @noteStorageCalculating.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculating local note database size…'**
+  String get noteStorageCalculating;
+
+  /// No description provided for @noteStorageCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{active} active • {deleted} deleted tombstones'**
+  String noteStorageCounts(int active, int deleted);
+
+  /// No description provided for @purgeDeletedNotesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete old deleted notes'**
+  String get purgeDeletedNotesTitle;
+
+  /// No description provided for @purgeDeletedNotesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes tombstones older than 30 days so storage stays tidy without deleting active notes.'**
+  String get purgeDeletedNotesSubtitle;
+
+  /// No description provided for @resetNotesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset all saved notes'**
+  String get resetNotesTitle;
+
+  /// No description provided for @resetNotesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clears every note and highlight from this device.'**
+  String get resetNotesSubtitle;
+
+  /// No description provided for @exportNotesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Notes'**
+  String get exportNotesTitle;
+
+  /// No description provided for @exportNotesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save all notes and highlights as a SQLite backup file.'**
+  String get exportNotesSubtitle;
+
+  /// No description provided for @importNotesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Notes'**
+  String get importNotesTitle;
+
+  /// No description provided for @importNotesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge notes from a backup file. Never overwrites newer local edits.'**
+  String get importNotesSubtitle;
+
+  /// No description provided for @notAvailableInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available in the browser.'**
+  String get notAvailableInBrowser;
+
+  /// No description provided for @notesExportedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes exported.'**
+  String get notesExportedMessage;
+
+  /// No description provided for @notesExportFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed: {error}'**
+  String notesExportFailedMessage(Object error);
+
+  /// No description provided for @notesImportAllUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Import finished — all {total} notes were already up to date.'**
+  String notesImportAllUpToDate(int total);
+
+  /// No description provided for @notesImportApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {applied} of {total} notes.'**
+  String notesImportApplied(int applied, int total);
+
+  /// No description provided for @notesImportAppliedWithUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {applied} of {total} notes ({upToDate} already up to date).'**
+  String notesImportAppliedWithUpToDate(int applied, int total, int upToDate);
+
+  /// No description provided for @notesCleanupRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {count} old deleted notes.'**
+  String notesCleanupRemoved(int count);
+
+  /// No description provided for @notesCleanupNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No old deleted notes needed cleanup yet.'**
+  String get notesCleanupNothing;
+
+  /// No description provided for @notesCleanupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleanup failed: {error}'**
+  String notesCleanupFailed(Object error);
+
+  /// No description provided for @notesResetDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset all notes?'**
+  String get notesResetDialogTitle;
+
+  /// No description provided for @notesResetDialogSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes every saved note and highlight from this device only. Notes synced to Google Drive will download again on the next sync — sign out first to keep this device empty.'**
+  String get notesResetDialogSignedIn;
+
+  /// No description provided for @notesResetDialogLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes every saved note and highlight on this device.'**
+  String get notesResetDialogLocal;
+
+  /// No description provided for @deleteAllAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all'**
+  String get deleteAllAction;
+
+  /// No description provided for @notesAllDeletedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'All notes deleted from this device.'**
+  String get notesAllDeletedMessage;
+
+  /// No description provided for @notesResetFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset failed: {error}'**
+  String notesResetFailed(Object error);
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @themeSoft.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft'**
+  String get themeSoft;
+
+  /// No description provided for @themeBlack.
+  ///
+  /// In en, this message translates to:
+  /// **'Black'**
+  String get themeBlack;
+
+  /// No description provided for @themeWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get themeWhite;
+
+  /// No description provided for @themeBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get themeBlue;
+
+  /// No description provided for @themeRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get themeRed;
+
+  /// No description provided for @bibleLoadErrorParse.
+  ///
+  /// In en, this message translates to:
+  /// **'There was an error parsing the Bible file. Please try a different translation or contact support.'**
+  String get bibleLoadErrorParse;
+
+  /// No description provided for @bibleLoadErrorOpenForSession.
+  ///
+  /// In en, this message translates to:
+  /// **'There was an error opening the Bible file for this session.'**
+  String get bibleLoadErrorOpenForSession;
+
+  /// No description provided for @bibleLoadErrorImport.
+  ///
+  /// In en, this message translates to:
+  /// **'There was an error importing the Bible file. Please make sure the selected file is a valid XML Bible or exported SQLite translation database.'**
+  String get bibleLoadErrorImport;
+
+  /// No description provided for @bibleLoadErrorLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'There was an error loading the Bible. Please try a different translation or contact support.'**
+  String get bibleLoadErrorLoad;
+
+  /// No description provided for @readerSortAlphabeticallyTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort alphabetically'**
+  String get readerSortAlphabeticallyTooltip;
+
+  /// No description provided for @readerSortCanonicalTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Show canonical order'**
+  String get readerSortCanonicalTooltip;
+
+  /// No description provided for @pickChapterPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a chapter.'**
+  String get pickChapterPrompt;
+
+  /// No description provided for @pickChapterOrVersePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a chapter and optionally a verse.'**
+  String get pickChapterOrVersePrompt;
+
+  /// No description provided for @savedAnnotationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Saved Annotation} other{Saved Annotations}}'**
+  String savedAnnotationsTitle(int count);
+
+  /// No description provided for @savedHighlightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved highlight'**
+  String get savedHighlightLabel;
+
+  /// No description provided for @versesSelectedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 verse selected} other{{count} verses selected}}'**
+  String versesSelectedLabel(int count);
+
+  /// No description provided for @savedNoteBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'saved note'**
+  String get savedNoteBadge;
+
+  /// No description provided for @savedHighlightBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'saved highlight'**
+  String get savedHighlightBadge;
+
+  /// No description provided for @verseCopiedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Verse copied.'**
+  String get verseCopiedMessage;
+
+  /// No description provided for @highlightSavedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Highlight saved.} other{Highlights saved for {count} verses.}}'**
+  String highlightSavedMessage(int count);
+
+  /// No description provided for @highlightRemovedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Highlight removed.} other{Highlights removed.}}'**
+  String highlightRemovedMessage(int count);
+
+  /// No description provided for @introductionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Introduction'**
+  String get introductionLabel;
+
+  /// No description provided for @strongsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong\'s'**
+  String get strongsLabel;
+
+  /// No description provided for @settingsBookNamesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Book names'**
+  String get settingsBookNamesTitle;
+
+  /// No description provided for @settingsBookNamesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where the names of the Bible books come from.'**
+  String get settingsBookNamesSubtitle;
+
+  /// No description provided for @bookNamesFromTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'From the translation'**
+  String get bookNamesFromTranslation;
+
+  /// No description provided for @bookNamesAppLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'App language'**
+  String get bookNamesAppLanguage;
+
+  /// No description provided for @bookNamesBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get bookNamesBoth;
+
+  /// No description provided for @noteDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Note Details'**
+  String get noteDetailsTitle;
+
+  /// No description provided for @highlightDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight Details'**
+  String get highlightDetailsTitle;
+
+  /// No description provided for @openInReaderAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Reader'**
+  String get openInReaderAction;
+
+  /// No description provided for @newNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Note'**
+  String get newNoteTitle;
+
+  /// No description provided for @editNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Note'**
+  String get editNoteTitle;
+
+  /// No description provided for @removeVerseDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'{reference} will be unlinked from this note.'**
+  String removeVerseDescription(Object reference);
+
+  /// No description provided for @translationNotInstalledOpeningIn.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{translation}\" is not installed. Opening in {fallback}.'**
+  String translationNotInstalledOpeningIn(Object translation, Object fallback);
+
+  /// No description provided for @translationNotInstalledOpeningCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{translation}\" is not installed. Opening in the current translation.'**
+  String translationNotInstalledOpeningCurrent(Object translation);
+
+  /// No description provided for @couldNotOpenReferenceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to open reference.'**
+  String get couldNotOpenReferenceMessage;
+
+  /// No description provided for @notesEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved notes or highlights yet. Select a verse in the reader to create one.'**
+  String get notesEmptyMessage;
+
+  /// No description provided for @notesNoMatchMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes match your search or filters.'**
+  String get notesNoMatchMessage;
+
+  /// No description provided for @clearFiltersAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFiltersAction;
+
+  /// No description provided for @deleteNoteDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This note and all its linked verses will be permanently removed.'**
+  String get deleteNoteDescription;
+
+  /// No description provided for @failedToDeleteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete note.'**
+  String get failedToDeleteNote;
+
+  /// No description provided for @failedToLoadNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load notes: {error}'**
+  String failedToLoadNotes(Object error);
+
+  /// No description provided for @notesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notesTitle;
+
+  /// No description provided for @searchNotesTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Search notes'**
+  String get searchNotesTooltip;
+
+  /// No description provided for @searchNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search notes, tags, or a verse like John 3:16'**
+  String get searchNotesHint;
+
+  /// No description provided for @filterTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get filterTypeLabel;
+
+  /// No description provided for @filterTranslationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation'**
+  String get filterTranslationLabel;
+
+  /// No description provided for @filterTagsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get filterTagsLabel;
+
+  /// No description provided for @downloadOnlyHttps.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads must use https:// (got \"{scheme}://\").'**
+  String downloadOnlyHttps(Object scheme);
+
+  /// No description provided for @downloadTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is larger than the {limit} MB download limit.'**
+  String downloadTooLarge(int limit);
+
+  /// No description provided for @downloadExceededLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The download exceeded the {limit} MB limit and was aborted.'**
+  String downloadExceededLimit(int limit);
+
+  /// No description provided for @downloadTimedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed out. Please check your internet connection and try again.'**
+  String get downloadTimedOut;
+
+  /// No description provided for @downloadRequestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The request failed: {error}'**
+  String downloadRequestFailed(Object error);
+
+  /// No description provided for @downloadIntegrityFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file failed its integrity check (SHA-256 mismatch). It may have been corrupted or tampered with — please try again.'**
+  String get downloadIntegrityFailed;
+
+  /// No description provided for @translationNotFoundMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation {id} not found.'**
+  String translationNotFoundMessage(Object id);
+
+  /// No description provided for @onlyImportedCanBeDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Only imported translations can be deleted.'**
+  String get onlyImportedCanBeDeleted;
+
+  /// No description provided for @importedMustBeDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported translations must be deleted, not removed as downloads.'**
+  String get importedMustBeDeleted;
+
+  /// No description provided for @bundledCannotBeRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Bundled translations cannot be removed.'**
+  String get bundledCannotBeRemoved;
+
+  /// No description provided for @importFileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected Bible file does not exist.'**
+  String get importFileMissing;
+
+  /// No description provided for @importNoBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected file did not contain any Bible books.'**
+  String get importNoBooks;
+
+  /// No description provided for @importInvalidAbbreviation.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid abbreviation.'**
+  String get importInvalidAbbreviation;
+
+  /// No description provided for @importSqliteNoBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected SQLite database did not contain any Bible books.'**
+  String get importSqliteNoBooks;
+
+  /// No description provided for @importAbbreviationExists.
+  ///
+  /// In en, this message translates to:
+  /// **'A translation with the abbreviation {abbreviation} already exists.'**
+  String importAbbreviationExists(Object abbreviation);
+
+  /// No description provided for @archiveTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This ZIP file declares more uncompressed data than the app allows and was rejected.'**
+  String get archiveTooLarge;
+
+  /// No description provided for @archiveInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This ZIP file could not be opened. The archive appears to be invalid or corrupted.'**
+  String get archiveInvalid;
+
+  /// No description provided for @archiveNotText.
+  ///
+  /// In en, this message translates to:
+  /// **'This file could not be decoded as Bible text.'**
+  String get archiveNotText;
+
+  /// No description provided for @archiveUsfmUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This ZIP contains USFM files, but USFM import is not connected yet. Please use a USFX ZIP or XML translation instead.'**
+  String get archiveUsfmUnsupported;
+
+  /// No description provided for @archiveNoXml.
+  ///
+  /// In en, this message translates to:
+  /// **'This ZIP file did not contain a supported Bible XML file.'**
+  String get archiveNoXml;
+
+  /// No description provided for @noDownloadArtifactMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No supported download is available for {name}.'**
+  String noDownloadArtifactMessage(Object name);
+
+  /// No description provided for @sessionReadUnavailableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening {name} for this session is not available yet. Download it first instead.'**
+  String sessionReadUnavailableMessage(Object name);
+
+  /// No description provided for @remoteNoBooksMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The translation {name} did not contain any Bible books.'**
+  String remoteNoBooksMessage(Object name);
+
+  /// No description provided for @downloadedSqliteNoBooksMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded translation {id} did not contain any Bible books.'**
+  String downloadedSqliteNoBooksMessage(Object id);
+
+  /// No description provided for @menuPrayerList.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer List'**
+  String get menuPrayerList;
+
+  /// No description provided for @menuVersesOfTheDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Verses of the Day'**
+  String get menuVersesOfTheDay;
+
+  /// No description provided for @menuHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get menuHelp;
+
+  /// No description provided for @menuDonate.
+  ///
+  /// In en, this message translates to:
+  /// **'Donate'**
+  String get menuDonate;
+
+  /// No description provided for @menuGitHubRepository.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub Repository'**
+  String get menuGitHubRepository;
+
+  /// No description provided for @comingSoonFeatureFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Feature'**
+  String get comingSoonFeatureFallback;
+
+  /// No description provided for @comingSoonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} is not built yet.'**
+  String comingSoonTitle(Object title);
+
+  /// No description provided for @comingSoonBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This menu entry is now routed intentionally instead of pointing to a missing screen.'**
+  String get comingSoonBody;
+
+  /// No description provided for @openSettingsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get openSettingsAction;
+
+  /// No description provided for @otherPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Other Page'**
+  String get otherPageTitle;
+
+  /// No description provided for @otherPageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This page is not part of the bottom tabs'**
+  String get otherPageBody;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -2287,32 +3363,28 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['de', 'en', 'es', 'fr', 'zh'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['de', 'en', 'es', 'fr', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'de':
-      return AppLocalizationsDe();
-    case 'en':
-      return AppLocalizationsEn();
-    case 'es':
-      return AppLocalizationsEs();
-    case 'fr':
-      return AppLocalizationsFr();
-    case 'zh':
-      return AppLocalizationsZh();
+    case 'de': return AppLocalizationsDe();
+    case 'en': return AppLocalizationsEn();
+    case 'es': return AppLocalizationsEs();
+    case 'fr': return AppLocalizationsFr();
+    case 'zh': return AppLocalizationsZh();
   }
 
   throw FlutterError(
     'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
+    'that was used.'
   );
 }

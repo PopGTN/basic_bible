@@ -1,4 +1,5 @@
 import 'package:basic_bible/src/models/bible_models.dart';
+import 'package:basic_bible/src/utils/book_names.dart';
 
 /// Parse a reference string like "John 3:16" into a [BibleReference].
 BibleReference? parseReferenceString(String refString) {
@@ -197,7 +198,72 @@ BibleBook? resolveBookFromReference(
   return null;
 }
 
-String preferredBookName(BibleBook book) {
+/// Where the reader gets book names from (#99).
+enum BookNameMode {
+  /// The names written in the Bible translation's own file.
+  translation,
+
+  /// The app language's standard names, whatever language the translation is.
+  appLanguage,
+
+  /// The translation's names, with the app-language name shown underneath
+  /// when it is different.
+  both,
+}
+
+/// How book names are shown right now. [current] is kept in sync with the
+/// "Book names" setting and the app language by `bookNameStyleProvider`, so
+/// the many places that format a reference don't each need the settings.
+class BookNameStyle {
+  const BookNameStyle({
+    this.mode = BookNameMode.translation,
+    this.languageCode = 'en',
+  });
+
+  final BookNameMode mode;
+  final String languageCode;
+
+  static BookNameStyle current = const BookNameStyle();
+
+  @override
+  bool operator ==(Object other) =>
+      other is BookNameStyle &&
+      other.mode == mode &&
+      other.languageCode == languageCode;
+
+  @override
+  int get hashCode => Object.hash(mode, languageCode);
+}
+
+/// A book's standard name in [languageCode], or null when the book is not one
+/// of the 66 canonical books (front matter, deuterocanon, ...).
+String? canonicalBookName(String bookId, String languageCode) {
+  final id = bookId.trim().toUpperCase();
+  if (languageCode != 'en') {
+    final localized = kLocalizedBookNames[languageCode]?[id];
+    if (localized != null) return localized;
+  }
+  return _canonicalBookNameOrNull(bookId);
+}
+
+/// The name the Bible translation's own file gives the book.
+///
+/// The parser fills [BibleBook.name] from a built-in English table, so for a
+/// non-English translation it is English no matter what the file says. The
+/// file's real names are its table-of-contents labels (USFM `\toc1`/`\toc2`),
+/// so those come first; of the long and short labels the shorter one reads
+/// best in lists. Abbreviations (level 3) are never used here.
+String fileBookName(BibleBook book) {
+  String? best;
+  for (final label in book.tocLabels) {
+    if (label.level != 1 && label.level != 2) continue;
+    final text = label.text.trim();
+    if (text.length < 2 || text.length > 40 || text.contains('\n')) continue;
+    if (_isPlaceholderBookName(text, book.id)) continue;
+    if (best == null || text.length < best.length) best = text;
+  }
+  if (best != null) return best;
+
   final primaryName = book.name.trim();
   if (primaryName.isNotEmpty && !_isPlaceholderBookName(primaryName, book.id)) {
     return primaryName;
@@ -223,6 +289,27 @@ String preferredBookName(BibleBook book) {
   return humanizeBookId(book.id);
 }
 
+/// The book name to show, following the "Book names" setting.
+String preferredBookName(BibleBook book, {BookNameStyle? style}) {
+  style ??= BookNameStyle.current;
+  final own = fileBookName(book);
+  if (style.mode == BookNameMode.appLanguage) {
+    return canonicalBookName(book.id, style.languageCode) ?? own;
+  }
+  return own;
+}
+
+/// The app-language name to show underneath [preferredBookName] when the
+/// setting is [BookNameMode.both], or null when there is nothing to add.
+String? secondaryBookName(BibleBook book, {BookNameStyle? style}) {
+  style ??= BookNameStyle.current;
+  if (style.mode != BookNameMode.both) return null;
+  final other = canonicalBookName(book.id, style.languageCode);
+  if (other == null) return null;
+  final own = fileBookName(book);
+  return other.toLowerCase() == own.toLowerCase() ? null : other;
+}
+
 bool _isPlaceholderBookName(String rawName, String bookId) {
   final normalizedName = rawName.trim().toUpperCase();
   if (normalizedName.isEmpty) return true;
@@ -243,7 +330,11 @@ String displayBookNameForReference(
     return preferredBookName(currentBook);
   }
 
-  return _canonicalBookNameOrNull(referenceBookId) ??
+  final style = BookNameStyle.current;
+  return (style.mode == BookNameMode.appLanguage
+          ? canonicalBookName(referenceBookId, style.languageCode)
+          : _canonicalBookNameOrNull(referenceBookId)) ??
+      _canonicalBookNameOrNull(referenceBookId) ??
       humanizeBookId(referenceBookId);
 }
 

@@ -1,3 +1,4 @@
+import 'package:basic_bible/src/utils/app_strings.dart';
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -44,15 +45,13 @@ Future<Uint8List> fetchVerifiedHttps(
       (uri.host == 'localhost' || uri.host == '127.0.0.1');
   if (uri.scheme != 'https' && !isLocalHttp) {
     throw VerifiedDownloadException(
-      'Refusing to $actionLabel: only https:// download URLs are allowed '
-      '(got "${uri.scheme}://").',
+      AppStrings.current.downloadOnlyHttps(uri.scheme),
     );
   }
   final limitMb = maxBytes ~/ (1024 * 1024);
   if (expectedSize != null && expectedSize > maxBytes) {
     throw VerifiedDownloadException(
-      'Refusing to $actionLabel: the file is larger than the $limitMb MB '
-      'download limit.',
+      AppStrings.current.downloadTooLarge(limitMb),
     );
   }
 
@@ -65,7 +64,7 @@ Future<Uint8List> fetchVerifiedHttps(
     }
     if ((response.contentLength ?? 0) > maxBytes) {
       throw VerifiedDownloadException(
-        'The file is larger than the $limitMb MB download limit.',
+        AppStrings.current.downloadTooLarge(limitMb),
       );
     }
 
@@ -77,7 +76,7 @@ Future<Uint8List> fetchVerifiedHttps(
       onProgress?.call(builder.length, total);
       if (builder.length > maxBytes) {
         throw VerifiedDownloadException(
-          'The download exceeded the $limitMb MB limit and was aborted.',
+          AppStrings.current.downloadExceededLimit(limitMb),
         );
       }
     }
@@ -85,12 +84,11 @@ Future<Uint8List> fetchVerifiedHttps(
     verifySha256(bytes, expectedSha256);
     return bytes;
   } on TimeoutException {
-    throw VerifiedDownloadException(
-      'Timed out trying to $actionLabel. Please check your internet '
-      'connection and try again.',
-    );
+    throw VerifiedDownloadException(AppStrings.current.downloadTimedOut);
   } catch (error) {
-    throw VerifiedDownloadException('Failed to $actionLabel: $error');
+    throw VerifiedDownloadException(
+      AppStrings.current.downloadRequestFailed('$error'),
+    );
   }
 }
 
@@ -99,9 +97,6 @@ void verifySha256(List<int> bytes, String? expected) {
   final want = expected?.trim().toLowerCase();
   if (want == null || want.isEmpty) return;
   if (sha256.convert(bytes).toString() != want) {
-    throw const VerifiedDownloadException(
-      'The downloaded file failed its integrity check (SHA-256 mismatch). '
-      'It may have been corrupted or tampered with — please try again.',
-    );
+    throw VerifiedDownloadException(AppStrings.current.downloadIntegrityFailed);
   }
 }

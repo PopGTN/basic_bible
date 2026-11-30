@@ -30,6 +30,8 @@ import 'features/auth/application/view_models/auth_view_model.dart';
 import 'features/settings/application/view_models/theme_view_model.dart'
     hide themeDataMap;
 import 'features/settings/application/view_models/language_view_model.dart';
+import 'features/settings/application/view_models/book_name_view_models.dart';
+import 'utils/app_strings.dart';
 import 'features/sync/application/view_models/sync_view_models.dart';
 import 'services/app_database.dart';
 import 'services/shared_preferences_provider.dart';
@@ -270,6 +272,10 @@ class _MyAppState extends ConsumerState<MyApp> {
   Widget build(BuildContext context) {
     final appTheme = ref.watch(themeProvider);
     final localelang = ref.watch(languageProvider);
+    // Keeps the reader's book-name style in step with the setting and language.
+    ref.watch(bookNameStyleProvider);
+    // Lets code with no BuildContext (download/import errors) use the language.
+    AppStrings.languageCode = localelang;
 
     return MaterialApp.router(
       title: 'The Basic Bible App',

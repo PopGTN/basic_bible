@@ -4,7 +4,8 @@ import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
-import 'bible_books_notifier.dart' show initialBibleBooksState;
+import 'bible_books_notifier.dart'
+    show BibleLoadError, BibleLoadFailure, initialBibleBooksState;
 
 /// Shell-load notifier: books + chapter metadata but no verse content.
 /// Displayed immediately on launch so the navigation drawer is responsive
@@ -49,7 +50,7 @@ class BibleBooksShellNotifier
       } on BibleParserException catch (e, st) {
         if (mounted && loadGeneration == _loadGeneration) {
           state = AsyncValue.error(
-            'There was an error loading the Bible. Please try a different translation or contact support.',
+            const BibleLoadError(BibleLoadFailure.load),
             st,
           );
         }
@@ -79,7 +80,7 @@ class BibleBooksShellNotifier
     } on BibleParserException catch (e, st) {
       if (mounted && loadGeneration == _loadGeneration) {
         state = AsyncValue.error(
-          'There was an error loading the Bible. Please try a different translation or contact support.',
+          const BibleLoadError(BibleLoadFailure.load),
           st,
         );
       }

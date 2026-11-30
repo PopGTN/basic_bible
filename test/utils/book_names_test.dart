@@ -1,0 +1,78 @@
+import 'package:basic_bible/src/models/bible_models.dart';
+import 'package:basic_bible/src/utils/reference_utils.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+BibleBook _book(
+  String id,
+  String name, {
+  List<BibleTocLabel> toc = const [],
+}) => BibleBook(
+  id: id,
+  name: name,
+  shortName: id,
+  bookNumber: 1,
+  tocLabels: toc,
+);
+
+void main() {
+  tearDown(() => BookNameStyle.current = const BookNameStyle());
+
+  // The parser names every book from an English table, so a French file's
+  // real names only exist in its table-of-contents labels (#99).
+  final genese = _book(
+    'GEN',
+    'Genesis',
+    toc: const [
+      BibleTocLabel(text: 'Le livre de la Genèse', level: 1),
+      BibleTocLabel(text: 'Genèse', level: 2),
+      BibleTocLabel(text: 'Gen', level: 3),
+    ],
+  );
+
+  test('a translation shows the names written in its own file', () {
+    expect(preferredBookName(genese), 'Genèse');
+  });
+
+  test('an English file without labels keeps the parser name', () {
+    expect(preferredBookName(_book('EXO', 'Exodus')), 'Exodus');
+  });
+
+  test('abbreviation labels are not used as the name', () {
+    final book = _book(
+      'EXO',
+      'Exodus',
+      toc: const [BibleTocLabel(text: 'Exo', level: 3)],
+    );
+    expect(preferredBookName(book), 'Exodus');
+  });
+
+  test('app language mode uses the standard name in that language', () {
+    const style = BookNameStyle(
+      mode: BookNameMode.appLanguage,
+      languageCode: 'de',
+    );
+    expect(preferredBookName(genese, style: style), '1. Mose');
+    expect(secondaryBookName(genese, style: style), isNull);
+  });
+
+  test('both mode adds the app-language name when it differs', () {
+    const style = BookNameStyle(mode: BookNameMode.both, languageCode: 'en');
+    expect(preferredBookName(genese, style: style), 'Genèse');
+    expect(secondaryBookName(genese, style: style), 'Genesis');
+    // Nothing to add when both names are the same.
+    expect(secondaryBookName(_book('EXO', 'Exodus'), style: style), isNull);
+  });
+
+  test('the default style adds nothing underneath', () {
+    expect(secondaryBookName(genese), isNull);
+  });
+
+  test('references follow the current style', () {
+    BookNameStyle.current = const BookNameStyle(
+      mode: BookNameMode.appLanguage,
+      languageCode: 'es',
+    );
+    expect(displayBookNameForReference([genese], 'GEN'), 'Génesis');
+    expect(displayBookNameForReference(const [], 'JHN'), 'Juan');
+  });
+}

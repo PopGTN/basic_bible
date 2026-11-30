@@ -509,7 +509,7 @@ extension _BibleTextViewStateCore on _BibleTextViewState {
             .where((t) => t.id == translationId)
             .firstOrNull
             ?.name ??
-        'Current translation';
+        AppLocalizations.of(context)!.currentTranslationLabel;
     final initialAnnotations = _savedVerseAnnotations(verseAnnotations);
     if (initialAnnotations.isEmpty) return;
 

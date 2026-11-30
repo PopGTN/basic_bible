@@ -160,9 +160,9 @@ extension _BibleViewerTabStateSelection on _BibleViewerTabState {
     messenger.showSnackBar(
       SnackBar(
         content: Text(
-          references.length == 1
-              ? 'Highlight saved.'
-              : 'Highlights saved for ${references.length} verses.',
+          AppLocalizations.of(
+            context,
+          )!.highlightSavedMessage(references.length),
         ),
       ),
     );
@@ -202,9 +202,9 @@ extension _BibleViewerTabStateSelection on _BibleViewerTabState {
     messenger.showSnackBar(
       SnackBar(
         content: Text(
-          highlightAnnotations.length == 1
-              ? 'Highlight removed.'
-              : 'Highlights removed.',
+          AppLocalizations.of(
+            context,
+          )!.highlightRemovedMessage(highlightAnnotations.length),
         ),
       ),
     );

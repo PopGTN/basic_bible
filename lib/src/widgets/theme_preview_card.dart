@@ -1,3 +1,4 @@
+import 'package:basic_bible/l10n/app_localizations.dart';
 import 'package:basic_bible/src/features/settings/application/view_models/theme_view_model.dart';
 import 'package:flutter/material.dart';
 
@@ -94,7 +95,7 @@ class ThemePreviewCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              preview.label,
+              _themeLabel(AppLocalizations.of(context)!, mode),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: labelStyle,
@@ -109,13 +110,11 @@ class ThemePreviewCard extends StatelessWidget {
 /// Colors + label used to render [ThemePreviewCard] for a given mode.
 class ThemePreview {
   const ThemePreview({
-    required this.label,
     required this.background,
     required this.foreground,
     this.outline,
   });
 
-  final String label;
   final Color background;
   final Color foreground;
   final Color? outline;
@@ -124,47 +123,52 @@ class ThemePreview {
 ThemePreview themePreviewForMode(AppThemeMode mode) {
   return switch (mode) {
     AppThemeMode.system => const ThemePreview(
-      label: 'System',
       background: Color(0xFFF8F6F1),
       foreground: Color(0xFF1C1A17),
       outline: Color(0x22000000),
     ),
     AppThemeMode.light => const ThemePreview(
-      label: 'Light',
       background: Color(0xFFF4EEE6),
       foreground: Color(0xFF3A3028),
       outline: Color(0x22000000),
     ),
     AppThemeMode.dark => const ThemePreview(
-      label: 'Dark',
       background: Color(0xFF181614),
       foreground: Color(0xFFF3EEE8),
     ),
     AppThemeMode.softDark => const ThemePreview(
-      label: 'Soft',
       background: Color(0xFF1B1D22),
       foreground: Color(0xFFF2F4F7),
     ),
     AppThemeMode.black => const ThemePreview(
-      label: 'Black',
       background: Color(0xFF000000),
       foreground: Color(0xFFF5F5F5),
     ),
     AppThemeMode.white => const ThemePreview(
-      label: 'White',
       background: Color(0xFFFFFFFF),
       foreground: Color(0xFF111111),
       outline: Color(0x33000000),
     ),
     AppThemeMode.blue => const ThemePreview(
-      label: 'Blue',
       background: Color(0xFF1E2D42),
       foreground: Color(0xFFF2F6FB),
     ),
     AppThemeMode.red => const ThemePreview(
-      label: 'Red',
       background: Color(0xFF35211D),
       foreground: Color(0xFFFAF1EC),
     ),
+  };
+}
+
+String _themeLabel(AppLocalizations l10n, AppThemeMode mode) {
+  return switch (mode) {
+    AppThemeMode.system => l10n.themeSystem,
+    AppThemeMode.light => l10n.themeLight,
+    AppThemeMode.dark => l10n.themeDark,
+    AppThemeMode.softDark => l10n.themeSoft,
+    AppThemeMode.black => l10n.themeBlack,
+    AppThemeMode.white => l10n.themeWhite,
+    AppThemeMode.blue => l10n.themeBlue,
+    AppThemeMode.red => l10n.themeRed,
   };
 }

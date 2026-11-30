@@ -1,5 +1,6 @@
 import 'package:basic_bible/l10n/app_localizations.dart';
 import 'package:basic_bible/src/features/annotations/models/note_filters.dart';
+import 'package:basic_bible/src/features/reader/application/view_models/bible_books_notifier.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/bible_search_view_models.dart';
 
 // Display names for filter/scope enums in the app's current language. The
@@ -36,5 +37,14 @@ extension BibleSearchScopeL10n on BibleSearchScope {
     BibleSearchScope.newTestament => t.searchScopeNewTestament,
     BibleSearchScope.currentBook => t.searchScopeCurrentBook,
     BibleSearchScope.currentChapter => t.searchScopeCurrentChapter,
+  };
+}
+
+extension BibleLoadErrorL10n on BibleLoadError {
+  String localizedMessage(AppLocalizations t) => switch (kind) {
+    BibleLoadFailure.parse => t.bibleLoadErrorParse,
+    BibleLoadFailure.openForSession => t.bibleLoadErrorOpenForSession,
+    BibleLoadFailure.importFile => t.bibleLoadErrorImport,
+    BibleLoadFailure.load => t.bibleLoadErrorLoad,
   };
 }
