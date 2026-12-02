@@ -1,7 +1,28 @@
+import 'package:basic_bible/src/features/hymns/application/view_models/hymnal_library_view_models.dart'
+    show hymnBooksFromOtherDevicesProvider;
+import 'package:basic_bible/src/features/hymns/application/view_models/hymnal_view_models.dart'
+    show
+        currentHymnalProvider,
+        hymnFavoritesProvider,
+        hymnFavoritesStoreProvider,
+        hymnalListProvider,
+        hymnalRepositoryProvider,
+        hymnalStoreProvider;
+import 'package:basic_bible/src/features/hymns/models/hymn_favorite.dart';
+import 'package:basic_bible/src/features/prayer/application/prayer_providers.dart';
 import 'package:basic_bible/src/features/sync/application/auto_sync_scheduler.dart';
+import 'package:basic_bible/src/features/sync/application/view_models/app_data_sync_view_models.dart';
+import 'package:basic_bible/src/features/sync/application/view_models/sync_choices_view_models.dart';
+import 'package:basic_bible/src/features/sync/data/app_data_sync.dart';
+import 'package:basic_bible/src/features/sync/data/drive_app_data_file_api.dart';
+import 'package:basic_bible/src/features/sync/data/hymn_library_sync_repository.dart';
+import 'package:basic_bible/src/features/sync/data/hymn_library_sync_store.dart';
+import 'package:basic_bible/src/features/sync/data/lww_document_sync.dart';
+import 'package:basic_bible/src/features/prayer/models/prayer_item.dart';
 import 'package:basic_bible/src/features/sync/data/google_auth_service.dart';
 import 'package:basic_bible/src/features/sync/data/google_drive_notes_api.dart';
 import 'package:basic_bible/src/features/sync/data/notes_sync_repository.dart';
+import 'package:basic_bible/src/features/sync/models/sync_choices.dart';
 import 'package:basic_bible/src/services/app_database.dart';
 import 'package:basic_bible/src/services/shared_preferences_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,10 +34,17 @@ final googleAuthServiceProvider = Provider<GoogleAuthService>((ref) {
   return createGoogleAuthService();
 });
 
-final driveNotesApiProvider = Provider<DriveNotesApi>((ref) {
+/// One HTTP client for every Drive call, so a sync pass reuses a single
+/// kept-alive connection (one TLS handshake) instead of opening one per
+/// feature.
+final driveHttpClientProvider = Provider<http.Client>((ref) {
   final client = http.Client();
   ref.onDispose(client.close);
-  return GoogleDriveNotesApi(client);
+  return client;
+});
+
+final driveNotesApiProvider = Provider<DriveNotesApi>((ref) {
+  return GoogleDriveNotesApi(ref.watch(driveHttpClientProvider));
 });
 
 final notesSyncRepositoryProvider = Provider<NotesSyncRepository>((ref) {
@@ -24,6 +52,65 @@ final notesSyncRepositoryProvider = Provider<NotesSyncRepository>((ref) {
     db: ref.watch(appDatabaseProvider),
     auth: ref.watch(googleAuthServiceProvider),
     api: ref.watch(driveNotesApiProvider),
+  );
+});
+
+final driveAppDataFileApiProvider = Provider<DriveAppDataFileApi>((ref) {
+  return GoogleDriveAppDataFileApi(ref.watch(driveHttpClientProvider));
+});
+
+final hymnLibrarySyncStoreProvider = Provider<HymnLibrarySyncStore>(
+  (ref) => HymnLibrarySyncStore(ref.read(sharedPreferencesProvider)),
+);
+
+final Provider<HymnLibrarySyncRepository> hymnLibrarySyncRepositoryProvider =
+    Provider<HymnLibrarySyncRepository>(
+      (ref) => HymnLibrarySyncRepository(
+        hymnals: ref.watch(hymnalStoreProvider),
+        repository: ref.watch(hymnalRepositoryProvider),
+        state: ref.watch(hymnLibrarySyncStoreProvider),
+        api: ref.watch(driveAppDataFileApiProvider),
+        uploadImportedFiles: () =>
+            ref.read(syncChoicesProvider).isOn(SyncDataType.importedHymnBooks),
+        onChangedLocally: ({required booksRenamed}) {
+          ref
+            ..invalidate(hymnBooksFromOtherDevicesProvider)
+            ..invalidate(hymnalListProvider);
+          if (booksRenamed) ref.invalidate(currentHymnalProvider);
+        },
+      ),
+    );
+
+/// Documents synced as single files beside the notes (prayer list,
+/// settings, reading position), in one lookup per pass.
+final appDataSyncRunnerProvider = Provider<AppDataSyncRunner>((ref) {
+  final api = ref.watch(driveAppDataFileApiProvider);
+  return AppDataSyncRunner(
+    accessToken: ref.watch(googleAuthServiceProvider).getAccessToken,
+    api: api,
+    documents: [
+      LwwDocumentSync<PrayerItem>(
+        fileName: AppDataFiles.prayerList,
+        dataType: SyncDataType.prayerList,
+        schema: 1,
+        fromJson: PrayerItem.tryFromJson,
+        store: ref.watch(prayerListRepositoryProvider),
+        api: api,
+        onChangedLocally: () => ref.read(prayerListProvider.notifier).reload(),
+      ),
+      ref.watch(settingsSyncRepositoryProvider),
+      ref.watch(readingPositionSyncRepositoryProvider),
+      LwwDocumentSync<HymnFavorite>(
+        fileName: AppDataFiles.hymnFavorites,
+        dataType: SyncDataType.hymnFavorites,
+        schema: 1,
+        fromJson: HymnFavorite.tryFromJson,
+        store: ref.watch(hymnFavoritesStoreProvider),
+        api: api,
+        onChangedLocally: () => ref.invalidate(hymnFavoritesProvider),
+      ),
+      ref.watch(hymnLibrarySyncRepositoryProvider),
+    ],
   );
 });
 
@@ -100,7 +187,11 @@ class SyncController extends StateNotifier<SyncState> {
     this._repository,
     this._prefs, {
     DateTime Function()? clock,
+    AppDataSyncRunner? appData,
+    Set<SyncDataType> Function()? enabledTypes,
   }) : _now = clock ?? DateTime.now,
+       _appData = appData,
+       _enabledTypes = enabledTypes ?? SyncDataType.values.toSet,
        super(const SyncState()) {
     _restore();
   }
@@ -119,6 +210,14 @@ class SyncController extends StateNotifier<SyncState> {
   final NotesSyncRepository _repository;
   final SharedPreferences _prefs;
   final DateTime Function() _now;
+
+  /// Single-file documents (prayer list, settings, reading position) synced
+  /// after notes.
+  final AppDataSyncRunner? _appData;
+
+  /// What the user chose to sync on this device, read at the start of each
+  /// pass so a change applies to the next pass without rebuilding anything.
+  final Set<SyncDataType> Function() _enabledTypes;
 
   bool _pendingResync = false;
   Duration? _backoff;
@@ -217,6 +316,17 @@ class SyncController extends StateNotifier<SyncState> {
     await triggerSync();
   }
 
+  /// Syncs only if something changed on this device since the last sync
+  /// (still honouring failure backoff). Used when the app goes to the
+  /// background: sending a pending change then is worth waking the radio,
+  /// a routine check is not.
+  Future<void> syncPendingChanges() async {
+    if (!state.isSignedIn || !_hasLocalChanges) return;
+    final nextAttempt = _nextAutoAttemptAt;
+    if (nextAttempt != null && _now().isBefore(nextAttempt)) return;
+    await triggerSync();
+  }
+
   /// Runs a sync now (also used by "Sync now"; bypasses throttling). If a
   /// sync is already running, one more pass runs right after it so changes
   /// made mid-sync aren't left behind.
@@ -247,7 +357,9 @@ class SyncController extends StateNotifier<SyncState> {
     try {
       // Renew access first (the auth service caches it for the pass).
       if (interactive) await _auth.getAccessToken(interactive: true);
-      await _repository.syncOnce();
+      final enabled = _enabledTypes();
+      if (enabled.contains(SyncDataType.notes)) await _repository.syncOnce();
+      await _appData?.syncAll(only: enabled);
       final now = _now();
       await _prefs.setString(_lastSyncKey, now.toIso8601String());
       _resetBackoff();
@@ -309,6 +421,8 @@ final syncControllerProvider = StateNotifierProvider<SyncController, SyncState>(
       ref.watch(googleAuthServiceProvider),
       ref.watch(notesSyncRepositoryProvider),
       ref.read(sharedPreferencesProvider),
+      appData: ref.watch(appDataSyncRunnerProvider),
+      enabledTypes: () => ref.read(syncChoicesProvider).enabled,
     );
   },
 );
@@ -326,19 +440,25 @@ final autoSyncSchedulerProvider = Provider<AutoSyncScheduler>((ref) {
   return scheduler;
 });
 
-/// Handed to the annotation repository: every local note write marks the
-/// sync state dirty and schedules a debounced auto sync.
-final noteChangeSyncTriggerProvider = Provider<NoteSyncTrigger>((ref) {
-  return _NoteChangeSyncTrigger(ref);
-});
+/// Handed to whatever stores one kind of synced data (notes, prayer list,
+/// settings): every local write marks the sync state dirty and schedules a
+/// debounced auto sync, unless the user turned syncing that kind off. Then
+/// the edit wakes nothing; it still goes out with the first sync after the
+/// type is turned back on, because each sync compares full content.
+final localChangeSyncTriggerProvider =
+    Provider.family<NoteSyncTrigger, SyncDataType>(
+      (ref, type) => _LocalChangeSyncTrigger(ref, type),
+    );
 
-class _NoteChangeSyncTrigger implements NoteSyncTrigger {
-  _NoteChangeSyncTrigger(this._ref);
+class _LocalChangeSyncTrigger implements NoteSyncTrigger {
+  _LocalChangeSyncTrigger(this._ref, this._type);
 
   final Ref _ref;
+  final SyncDataType _type;
 
   @override
   void schedule() {
+    if (!_ref.read(syncChoicesProvider).isOn(_type)) return;
     _ref.read(syncControllerProvider.notifier).markLocalChange();
     _ref.read(autoSyncSchedulerProvider).schedule();
   }

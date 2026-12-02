@@ -1,8 +1,11 @@
 import 'package:basic_bible/l10n/app_localizations.dart';
+import 'package:basic_bible/src/features/sync/application/view_models/sync_choices_view_models.dart';
 import 'package:basic_bible/src/features/sync/application/view_models/sync_view_models.dart';
+import 'package:basic_bible/src/features/sync/presentation/sync_choices_screen.dart';
 import 'package:basic_bible/src/widgets/legal_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// "Sync" area for the settings screen: sign in with Google, sync now,
 /// last-synced time, sign out. Notes sync to the hidden app-data area of the
@@ -101,7 +104,17 @@ class SyncSettingsSection extends ConsumerWidget {
             syncModeController.setMode(selection.first);
           },
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 4),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.checklist),
+          title: Text(l10n.syncChooseTitle),
+          subtitle: Text(
+            syncChoicesSummary(l10n, ref.watch(syncChoicesProvider)),
+          ),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(SyncChoicesScreen.routePath),
+        ),
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.cloud_done_outlined),

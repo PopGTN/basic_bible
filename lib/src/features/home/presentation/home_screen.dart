@@ -18,6 +18,7 @@ import 'package:basic_bible/src/features/reader/application/view_models/reader_s
 import 'package:basic_bible/src/features/reader/presentation/reader_view/bible_viewer_tab.dart';
 import 'package:basic_bible/src/features/settings/application/view_models/theme_view_model.dart';
 import 'package:basic_bible/src/features/sync/presentation/web_sync_intro.dart';
+import 'package:basic_bible/src/features/sync/presentation/reading_position_offer.dart';
 import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:basic_bible/src/services/font_size_service.dart';
 import 'package:basic_bible/src/services/line_spacing_service.dart';
@@ -252,6 +253,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
+    listenForReadingPositionOffers(context, ref);
     final syncedTabIndex = ref.watch(homeTabIndexProvider);
     if (syncedTabIndex != _currentIndex) {
       _currentIndex = syncedTabIndex;

@@ -189,6 +189,11 @@ String _plain(Object? value) =>
 String _str(Object? value) => _plain(value).trim();
 
 /// Accepts a list of lines or a single string with embedded newlines.
+///
+/// Lines are trimmed on both sides: some sources indent every line after a
+/// verse's first one, which would leave them out of line with it. The app
+/// does its own indenting (choruses, optional verses), so source whitespace
+/// carries no meaning.
 List<String> _lines(Object? value) {
   final Iterable<Object?> raw = switch (value) {
     List() => value,
@@ -197,7 +202,7 @@ List<String> _lines(Object? value) {
   };
   return [
     for (final line in raw)
-      if (_plain(line).trim().isNotEmpty) _plain(line).trimRight(),
+      if (_str(line) case final text when text.isNotEmpty) text,
   ];
 }
 

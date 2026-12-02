@@ -17,6 +17,9 @@ import 'features/hymns/presentation/manage_repos_screen.dart';
 import 'features/reader/models/reader_deep_link.dart';
 import 'features/library/presentation/versions_screen.dart';
 import 'features/annotations/presentation/notes_screen.dart';
+import 'features/prayer/presentation/prayer_list_screen.dart';
+import 'features/sync/presentation/delete_data_screen.dart';
+import 'features/sync/presentation/sync_choices_screen.dart';
 import 'views/placeholder/other_screen.dart';
 import 'features/settings/presentation/settings_screen.dart';
 import 'features/settings/presentation/advanced_settings_screen.dart';
@@ -31,6 +34,7 @@ import 'features/settings/application/view_models/book_name_view_models.dart';
 import 'utils/app_strings.dart';
 import 'utils/reference_utils.dart';
 import 'features/sync/application/view_models/sync_view_models.dart';
+import 'features/sync/application/view_models/app_data_sync_view_models.dart';
 import 'services/app_database.dart';
 import 'services/shared_preferences_provider.dart';
 
@@ -73,6 +77,17 @@ class _MyAppState extends ConsumerState<MyApp> {
     ref.read(autoSyncSchedulerProvider).schedule();
   }
 
+  /// Leaving the app is when a reader is most likely to pick up another
+  /// device, so send pending changes (notably the reading position, which
+  /// does not trigger a sync on its own) right away instead of after the
+  /// debounce, which would not fire while suspended. Nothing pending means
+  /// no network at all. Best-effort: mobile platforms give a backgrounded
+  /// app a few seconds.
+  void _syncBeforeLeaving() {
+    if (ref.read(syncModeProvider) == SyncMode.manual) return;
+    ref.read(syncControllerProvider.notifier).syncPendingChanges();
+  }
+
   /// Only listens while the app is in the foreground, and only reacts to an
   /// offline → online transition (not Wi-Fi ↔ cellular handoffs, and not the
   /// initial status some platforms emit on subscribe).
@@ -97,6 +112,8 @@ class _MyAppState extends ConsumerState<MyApp> {
   @override
   void initState() {
     super.initState();
+    // Starts recording settings edits and reader moves for sync.
+    ref.read(syncChangeTrackerProvider);
     _startConnectivityListener();
     _appLifecycleListener = AppLifecycleListener(
       onResume: () {
@@ -104,7 +121,10 @@ class _MyAppState extends ConsumerState<MyApp> {
         _runRetentionCleanupIfDue();
         _scheduleAutoSync();
       },
-      onHide: _stopConnectivityListener,
+      onHide: () {
+        _stopConnectivityListener();
+        _syncBeforeLeaving();
+      },
     );
     _router = GoRouter(
       initialLocation: '/home',
@@ -124,6 +144,10 @@ class _MyAppState extends ConsumerState<MyApp> {
           routes: [
             GoRoute(path: 'other', builder: (context, state) => OtherScreen()),
             GoRoute(
+              path: 'prayer-list',
+              builder: (context, state) => const PrayerListScreen(),
+            ),
+            GoRoute(
               path: 'translations',
               builder: (context, state) => const VersionsScreen(),
             ),
@@ -138,6 +162,14 @@ class _MyAppState extends ConsumerState<MyApp> {
                 GoRoute(
                   path: 'legal',
                   builder: (context, state) => const LegalTakedownScreen(),
+                ),
+                GoRoute(
+                  path: 'sync',
+                  builder: (context, state) => const SyncChoicesScreen(),
+                ),
+                GoRoute(
+                  path: 'delete-data',
+                  builder: (context, state) => const DeleteDataScreen(),
                 ),
               ],
             ),

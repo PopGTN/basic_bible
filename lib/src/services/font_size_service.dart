@@ -28,9 +28,8 @@ class FontSizeService {
   void load(SharedPreferences prefs) {
     _prefs = prefs;
     final saved = prefs.getDouble(prefsKey);
-    if (saved != null) {
-      notifier.value = saved.clamp(minSize, maxSize);
-    }
+    // No saved size (first launch, or the settings were reset): default.
+    notifier.value = (saved ?? defaultSize).clamp(minSize, maxSize);
   }
 
   void setSize(double v) {

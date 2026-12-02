@@ -20,6 +20,56 @@ Use `TODO_STATUS.md` beside this file as the execution tracker:
 - The app has translation selection for Bible data with `kjv`, `asv`, and `web` currently defined in code.
 - UI scaffolding exists for authentication, settings, themes, language selection, and menu-driven feature areas.
 - Personal notes/highlights now exist as a separate user-data feature with a reader selection bar, note editor, and Notes screen.
+- The prayer list (`lib/src/features/prayer/`) is a persistent, undoable list at `/home/prayer-list`.
+  It is stored in SharedPreferences (`PrayerListRepository`); removals are kept as
+  hidden tombstones for 60 days. When signed in with Google it syncs as ONE file,
+  `prayer_list.sync`, in the Drive appDataFolder (`PrayerSyncRepository`, merge rules
+  in `sync/data/prayer_merge_engine.dart`: newest `updatedAt` per entry wins, a removal
+  wins ties). The `.sync` suffix is deliberate: notes sync treats every `.json` file there
+  as a note. It runs inside the same `SyncController` pass as notes (same debounce,
+  throttle and backoff) through `AppDataSyncRunner` (`sync/data/app_data_sync.dart`).
+- Battery rules for single-file syncs (keep them when adding more):
+  - one access token and ONE Drive lookup per pass for all such files (`findAll`),
+    right after the notes listing while the radio is awake; all Drive calls share
+    one `http.Client` (`driveHttpClientProvider`) so the connection is reused;
+  - a file is downloaded only when its `digest` appProperty differs from local, and
+    uploaded only when the merged content differs; nothing is created for empty data;
+  - a corrupt file is replaced (each device re-merges its own data), a file with a
+    newer `schema` is left alone; neither fails the pass, so no endless retry loop.
+- Settings sync (#103) and reading-position sync run in the same pass, each as one
+  `.sync` file (`AppDataFiles` in `sync/data/drive_app_data_file_api.dart`):
+  - `settings.sync`: the list of synced settings is `syncedSettings` in
+    `settings/application/synced_settings.dart`. Add a setting there to sync it;
+    device-specific settings (sync mode, split view, selected font, catalog URL) stay out
+    on purpose. `syncChangeTrackerProvider` stamps each edit with its edit time; the
+    merge (`settings_merge_engine.dart`) is three-way against the last synced baseline,
+    newest edit wins per setting. On a device's first sync the cloud wins, so a new
+    device adopts the account's settings.
+  - `reading_position.sync`: the reader is never moved by sync. A newer position from
+    another device is offered once ("Continue reading ...", `reading_position_offer.dart`)
+    and opened through `ReaderLinkOpener`. Reader moves only mark sync pending (no
+    network per page turn); the app syncs when it goes to the background.
+- "Choose what to sync" (`/home/settings/sync`, `sync_choices_screen.dart`) works like
+  Chrome: "Sync everything" (default; includes types added later) or one switch per
+  `SyncDataType` (notes, prayer list, settings, reading position). Device-only, not
+  synced. A turned-off type is skipped by the pass (`SyncController` reads the choice
+  each pass; `AppDataSyncRunner.syncAll(only:)` makes no network call if nothing is on)
+  and its edits don't wake sync (`localChangeSyncTriggerProvider(type)`). Edits are still
+  recorded, so they go out when the type is turned back on. A new single-file sync must
+  declare its `dataType` and get a switch.
+- Hymn favourites (`hymn_favorites.sync`) and the hymn book list (`hymn_library.sync`) use the
+  shared last-writer-wins engine in `sync/data/lww_document_sync.dart` (per-entry `updatedAt`,
+  removals kept 60 days as tombstones). Reuse it for any new keyed-list sync.
+  - Favourites: `HymnFavoritesStore` (one prefs key; migrates the old `hymn_favorites_<bookId>` lists).
+  - Book list: `HymnLibrarySyncRepository` finds edits by diffing installed books against the last
+    pass, so install/delete code only schedules a sync. Nothing from other devices is destructive:
+    books added elsewhere are *offered* ("From your other devices" in the hymn library), removals
+    elsewhere leave local copies alone, only renames are applied. Repository books sync by reference
+    (repo URL + id); imported files upload to Drive only with the opt-in `importedHymnBooks` switch
+    (not covered by "Sync everything").
+- "Delete your data" (`/home/settings/delete-data`, `AppDataEraser`): per type, on this device,
+  Google Drive, or both. One-sided deletes turn that type's sync off first, or the next sync would
+  copy it back; deleting from Drive also clears the device's copy of the cloud book list.
 - Several non-reader features are still placeholders, "coming soon" destinations, or partially scaffolded.
 - Localization support exists in code/assets for English, French, Spanish, German, and Chinese.
   - `lib/l10n/app_en.arb` is the template; `flutter gen-l10n` (via `generate: true`) writes `AppLocalizations` into `lib/l10n/`. Every key in `app_en.arb` must also be in the other four ARB files; check with `flutter gen-l10n --untranslated-messages-file=<file>`.

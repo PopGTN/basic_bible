@@ -769,9 +769,16 @@
   "syncNotConfigured": "Google sync is not configured for this build",
   "syncNotConfiguredHint": "OAuth client ids are missing — see docs/google_sync_setup.md.",
   "syncSignInTitle": "Sign in with Google",
-  "syncSignInSubtitle": "Back up notes and highlights to your own Google Drive and sync them across your devices.",
+  "syncSignInSubtitle": "Back up your notes, highlights, prayer list and settings to your own Google Drive and sync them, along with where you are reading, across your devices.",
   "syncModeTitle": "Sync mode",
-  "syncModeDescription": "Automatic syncs after note changes and on app resume. Manual sync only runs when you tap Sync now.",
+  "syncModeDescription": "Automatic syncs after you change notes, your prayer list or settings, when you open the app and when you leave it. Manual sync only runs when you tap Sync now.",
+  "syncContinueReading": "Continue reading {place} from your other device?",
+  "@syncContinueReading": {
+    "placeholders": {
+      "place": {}
+    }
+  },
+  "syncContinueReadingAction": "Open",
   "syncModeAutomatic": "Automatic",
   "syncModeManual": "Manual",
   "syncSyncing": "Syncing…",
@@ -799,6 +806,60 @@
       }
     }
   },
+  "syncChooseTitle": "Choose what to sync",
+  "syncChooseEverything": "Everything",
+  "syncChooseSome": "{count} of {total} items",
+  "@syncChooseSome": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "syncChooseNothing": "Nothing",
+  "syncEverythingTitle": "Sync everything",
+  "syncEverythingSubtitle": "Also includes anything added to sync in future versions.",
+  "syncTypeNotes": "Notes and highlights",
+  "syncTypeNotesSubtitle": "Your notes, highlights and the verses they are linked to",
+  "syncTypePrayerList": "Prayer list",
+  "syncTypePrayerListSubtitle": "Names and requests on your prayer list",
+  "syncTypeSettings": "Settings",
+  "syncTypeSettingsSubtitle": "Theme, language and how the Bible text is shown",
+  "syncTypeReadingPosition": "Reading position",
+  "syncTypeReadingPositionSubtitle": "Offers to continue where you stopped reading on another device",
+  "syncChooseFooter": "These choices apply to this device only. Turning an item off stops syncing it here; the copy already in your Google Drive is kept, and anything you change while it is off syncs when you turn it back on.",
+  "syncTypeHymnFavorites": "Hymn favourites",
+  "syncTypeHymnFavoritesSubtitle": "The hymns you starred, in every hymn book",
+  "syncTypeHymnBooks": "Hymn books",
+  "syncTypeHymnBooksSubtitle": "Which books you have. Books from a repository are offered for download on your other devices",
+  "syncTypeImportedHymnBooks": "Imported hymn book files",
+  "syncTypeImportedHymnBooksSubtitle": "Also copies books you imported from a file to your Google Drive, so your other devices can download them. Only sync books you have the right to copy.",
+  "deleteDataTitle": "Delete your data",
+  "deleteDataEntrySubtitle": "Remove notes, lists and other data from this device or your Google Drive",
+  "deleteDataWhat": "What to delete",
+  "deleteDataWhere": "Where",
+  "deleteDataHymnBooksHint": "Downloaded and imported books, and their synced files. Built-in books stay.",
+  "deleteDataSettingsHint": "On this device, settings go back to their defaults.",
+  "deleteDataOnDevice": "This device",
+  "deleteDataOnDrive": "Google Drive",
+  "deleteDataBoth": "Both",
+  "deleteDataOnDeviceHint": "Your Google Drive copy is kept. Syncing these items stops on this device, or the next sync would bring them back.",
+  "deleteDataOnDriveHint": "This device keeps its data. Syncing these items stops on this device, or the next sync would upload them again.",
+  "deleteDataBothHint": "Deleted here and from your Google Drive. Other devices that still sync these items will upload their own copy again; delete them there too or turn their sync off.",
+  "deleteDataSignedOutHint": "You are not signed in, so only this device's data can be deleted.",
+  "deleteDataAction": "Delete",
+  "deleteDataConfirmTitle": "Delete this data?",
+  "deleteDataConfirmBody": "{items} will be deleted from: {place}. This can't be undone.",
+  "@deleteDataConfirmBody": {"placeholders": {"items": {"type": "String"}, "place": {"type": "String"}}},
+  "deleteDataDone": "Deleted.",
+  "deleteDataFailed": "Could not delete everything: {error}",
+  "@deleteDataFailed": {"placeholders": {"error": {"type": "String"}}},
+  "hymnalFromOtherDevicesSection": "From your other devices",
+  "hymnalImportedOnOtherDevice": "Imported on another device",
+  "hymnalRemoveFromList": "Remove from list",
   "syncNowAction": "Sync now",
   "signOutAction": "Sign out",
   "noteStorageTitle": "Note storage",
@@ -1069,6 +1130,13 @@
     }
   },
   "menuPrayerList": "Prayer List",
+  "prayerAddHint": "Add a name, event or request",
+  "prayerAddTooltip": "Add to prayer list",
+  "prayerRemoveTooltip": "Remove",
+  "prayerRemoved": "Removed from your prayer list",
+  "prayerUndo": "Undo",
+  "prayerEmptyTitle": "Your prayer list is empty",
+  "prayerEmptyMessage": "Add the names of people, events or requests you want to remember in prayer. Swipe a name left, or tap the X, to remove it.",
   "menuVersesOfTheDay": "Verses of the Day",
   "menuHelp": "Help",
   "menuDonate": "Donate",

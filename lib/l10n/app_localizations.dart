@@ -65,8 +65,7 @@ import 'app_localizations_zh.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -74,8 +73,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations);
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -87,13 +85,12 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
@@ -101,7 +98,7 @@ abstract class AppLocalizations {
     Locale('en'),
     Locale('es'),
     Locale('fr'),
-    Locale('zh'),
+    Locale('zh')
   ];
 
   /// No description provided for @home.
@@ -2579,7 +2576,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncSignInSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Back up notes and highlights to your own Google Drive and sync them across your devices.'**
+  /// **'Back up your notes, highlights, prayer list and settings to your own Google Drive and sync them, along with where you are reading, across your devices.'**
   String get syncSignInSubtitle;
 
   /// No description provided for @syncModeTitle.
@@ -2591,8 +2588,20 @@ abstract class AppLocalizations {
   /// No description provided for @syncModeDescription.
   ///
   /// In en, this message translates to:
-  /// **'Automatic syncs after note changes and on app resume. Manual sync only runs when you tap Sync now.'**
+  /// **'Automatic syncs after you change notes, your prayer list or settings, when you open the app and when you leave it. Manual sync only runs when you tap Sync now.'**
   String get syncModeDescription;
+
+  /// No description provided for @syncContinueReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue reading {place} from your other device?'**
+  String syncContinueReading(Object place);
+
+  /// No description provided for @syncContinueReadingAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get syncContinueReadingAction;
 
   /// No description provided for @syncModeAutomatic.
   ///
@@ -2641,6 +2650,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} h ago'**
   String syncHoursAgo(int count);
+
+  /// No description provided for @syncChooseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to sync'**
+  String get syncChooseTitle;
+
+  /// No description provided for @syncChooseEverything.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything'**
+  String get syncChooseEverything;
+
+  /// No description provided for @syncChooseSome.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} items'**
+  String syncChooseSome(int count, int total);
+
+  /// No description provided for @syncChooseNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing'**
+  String get syncChooseNothing;
+
+  /// No description provided for @syncEverythingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync everything'**
+  String get syncEverythingTitle;
+
+  /// No description provided for @syncEverythingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Also includes anything added to sync in future versions.'**
+  String get syncEverythingSubtitle;
+
+  /// No description provided for @syncTypeNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes and highlights'**
+  String get syncTypeNotes;
+
+  /// No description provided for @syncTypeNotesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your notes, highlights and the verses they are linked to'**
+  String get syncTypeNotesSubtitle;
+
+  /// No description provided for @syncTypePrayerList.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer list'**
+  String get syncTypePrayerList;
+
+  /// No description provided for @syncTypePrayerListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Names and requests on your prayer list'**
+  String get syncTypePrayerListSubtitle;
+
+  /// No description provided for @syncTypeSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get syncTypeSettings;
+
+  /// No description provided for @syncTypeSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme, language and how the Bible text is shown'**
+  String get syncTypeSettingsSubtitle;
+
+  /// No description provided for @syncTypeReadingPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading position'**
+  String get syncTypeReadingPosition;
+
+  /// No description provided for @syncTypeReadingPositionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offers to continue where you stopped reading on another device'**
+  String get syncTypeReadingPositionSubtitle;
+
+  /// No description provided for @syncChooseFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'These choices apply to this device only. Turning an item off stops syncing it here; the copy already in your Google Drive is kept, and anything you change while it is off syncs when you turn it back on.'**
+  String get syncChooseFooter;
+
+  /// No description provided for @syncTypeHymnFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Hymn favourites'**
+  String get syncTypeHymnFavorites;
+
+  /// No description provided for @syncTypeHymnFavoritesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The hymns you starred, in every hymn book'**
+  String get syncTypeHymnFavoritesSubtitle;
+
+  /// No description provided for @syncTypeHymnBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Hymn books'**
+  String get syncTypeHymnBooks;
+
+  /// No description provided for @syncTypeHymnBooksSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which books you have. Books from a repository are offered for download on your other devices'**
+  String get syncTypeHymnBooksSubtitle;
+
+  /// No description provided for @syncTypeImportedHymnBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported hymn book files'**
+  String get syncTypeImportedHymnBooks;
+
+  /// No description provided for @syncTypeImportedHymnBooksSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Also copies books you imported from a file to your Google Drive, so your other devices can download them. Only sync books you have the right to copy.'**
+  String get syncTypeImportedHymnBooksSubtitle;
+
+  /// No description provided for @deleteDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your data'**
+  String get deleteDataTitle;
+
+  /// No description provided for @deleteDataEntrySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove notes, lists and other data from this device or your Google Drive'**
+  String get deleteDataEntrySubtitle;
+
+  /// No description provided for @deleteDataWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What to delete'**
+  String get deleteDataWhat;
+
+  /// No description provided for @deleteDataWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Where'**
+  String get deleteDataWhere;
+
+  /// No description provided for @deleteDataHymnBooksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded and imported books, and their synced files. Built-in books stay.'**
+  String get deleteDataHymnBooksHint;
+
+  /// No description provided for @deleteDataSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device, settings go back to their defaults.'**
+  String get deleteDataSettingsHint;
+
+  /// No description provided for @deleteDataOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get deleteDataOnDevice;
+
+  /// No description provided for @deleteDataOnDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive'**
+  String get deleteDataOnDrive;
+
+  /// No description provided for @deleteDataBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get deleteDataBoth;
+
+  /// No description provided for @deleteDataOnDeviceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Google Drive copy is kept. Syncing these items stops on this device, or the next sync would bring them back.'**
+  String get deleteDataOnDeviceHint;
+
+  /// No description provided for @deleteDataOnDriveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This device keeps its data. Syncing these items stops on this device, or the next sync would upload them again.'**
+  String get deleteDataOnDriveHint;
+
+  /// No description provided for @deleteDataBothHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted here and from your Google Drive. Other devices that still sync these items will upload their own copy again; delete them there too or turn their sync off.'**
+  String get deleteDataBothHint;
+
+  /// No description provided for @deleteDataSignedOutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not signed in, so only this device\'s data can be deleted.'**
+  String get deleteDataSignedOutHint;
+
+  /// No description provided for @deleteDataAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteDataAction;
+
+  /// No description provided for @deleteDataConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this data?'**
+  String get deleteDataConfirmTitle;
+
+  /// No description provided for @deleteDataConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{items} will be deleted from: {place}. This can\'t be undone.'**
+  String deleteDataConfirmBody(String items, String place);
+
+  /// No description provided for @deleteDataDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted.'**
+  String get deleteDataDone;
+
+  /// No description provided for @deleteDataFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete everything: {error}'**
+  String deleteDataFailed(String error);
+
+  /// No description provided for @hymnalFromOtherDevicesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'From your other devices'**
+  String get hymnalFromOtherDevicesSection;
+
+  /// No description provided for @hymnalImportedOnOtherDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported on another device'**
+  String get hymnalImportedOnOtherDevice;
+
+  /// No description provided for @hymnalRemoveFromList.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from list'**
+  String get hymnalRemoveFromList;
 
   /// No description provided for @syncNowAction.
   ///
@@ -3272,6 +3533,48 @@ abstract class AppLocalizations {
   /// **'Prayer List'**
   String get menuPrayerList;
 
+  /// No description provided for @prayerAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a name, event or request'**
+  String get prayerAddHint;
+
+  /// No description provided for @prayerAddTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to prayer list'**
+  String get prayerAddTooltip;
+
+  /// No description provided for @prayerRemoveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get prayerRemoveTooltip;
+
+  /// No description provided for @prayerRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from your prayer list'**
+  String get prayerRemoved;
+
+  /// No description provided for @prayerUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get prayerUndo;
+
+  /// No description provided for @prayerEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your prayer list is empty'**
+  String get prayerEmptyTitle;
+
+  /// No description provided for @prayerEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the names of people, events or requests you want to remember in prayer. Swipe a name left, or tap the X, to remove it.'**
+  String get prayerEmptyMessage;
+
   /// No description provided for @menuVersesOfTheDay.
   ///
   /// In en, this message translates to:
@@ -3399,8 +3702,7 @@ abstract class AppLocalizations {
   String syncSignedInAs(Object email);
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -3409,32 +3711,28 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['de', 'en', 'es', 'fr', 'zh'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['de', 'en', 'es', 'fr', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'de':
-      return AppLocalizationsDe();
-    case 'en':
-      return AppLocalizationsEn();
-    case 'es':
-      return AppLocalizationsEs();
-    case 'fr':
-      return AppLocalizationsFr();
-    case 'zh':
-      return AppLocalizationsZh();
+    case 'de': return AppLocalizationsDe();
+    case 'en': return AppLocalizationsEn();
+    case 'es': return AppLocalizationsEs();
+    case 'fr': return AppLocalizationsFr();
+    case 'zh': return AppLocalizationsZh();
   }
 
   throw FlutterError(
     'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
+    'that was used.'
   );
 }

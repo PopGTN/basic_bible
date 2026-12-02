@@ -24,8 +24,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get goToOther => '前往其他页面';
 
   @override
-  String get aboutDescription =>
-      '这个圣经应用是 PopGTN 的免费项目。它是学习 Flutter 和 Dart 的练习项目。该应用允许阅读圣经、做笔记、支持 TTS 等功能。它的灵感来自 YouVersion 圣经等应用，但具有额外功能和改进的界面。';
+  String get aboutDescription => '这个圣经应用是 PopGTN 的免费项目。它是学习 Flutter 和 Dart 的练习项目。该应用允许阅读圣经、做笔记、支持 TTS 等功能。它的灵感来自 YouVersion 圣经等应用，但具有额外功能和改进的界面。';
 
   @override
   String get language => '语言';
@@ -82,8 +81,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get clearTranslationCacheTitle => '清除译本缓存？';
 
   @override
-  String get clearTranslationCacheDescription =>
-      '这将从本地应用存储中删除已下载的译本文件、导入的源文件快照和过时的译本注册条目。内置译本仍可使用。';
+  String get clearTranslationCacheDescription => '这将从本地应用存储中删除已下载的译本文件、导入的源文件快照和过时的译本注册条目。内置译本仍可使用。';
 
   @override
   String get clearCacheAction => '清除缓存';
@@ -125,8 +123,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get deleteImportedTranslationDescription =>
-      '这将从应用资料库和缓存中删除导入的圣经。磁盘上的原始文件不会被删除。';
+  String get deleteImportedTranslationDescription => '这将从应用资料库和缓存中删除导入的圣经。磁盘上的原始文件不会被删除。';
 
   @override
   String get cancelAction => '取消';
@@ -150,8 +147,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get removeDownloadedTranslationDescription =>
-      '这将从本地应用存储中删除已下载的圣经。它仍会作为可下载项保留在资料库中，以便日后重新下载。';
+  String get removeDownloadedTranslationDescription => '这将从本地应用存储中删除已下载的圣经。它仍会作为可下载项保留在资料库中，以便日后重新下载。';
 
   @override
   String get removeAction => '移除';
@@ -250,8 +246,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get translationDescriptionLabel => '描述';
 
   @override
-  String get translationDescriptionHint =>
-      '从 my_local_bible.xml 或 my_translation.sqlite 导入';
+  String get translationDescriptionHint => '从 my_local_bible.xml 或 my_translation.sqlite 导入';
 
   @override
   String get importingAction => '正在导入...';
@@ -305,8 +300,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get importNotAvailableOnWeb =>
-      'Importing local Bible files is not available in the browser yet.';
+  String get importNotAvailableOnWeb => 'Importing local Bible files is not available in the browser yet.';
 
   @override
   String get languageFilterLabel => '语言';
@@ -454,8 +448,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get translationRightsUnknown => '此译本没有可用的版权或许可信息。';
 
   @override
-  String get translationRightsUnknownImported =>
-      '此译本是您从文件导入的，应用没有它的版权或许可信息。请确认您有权使用它。';
+  String get translationRightsUnknownImported => '此译本是您从文件导入的，应用没有它的版权或许可信息。请确认您有权使用它。';
 
   @override
   String get searchBibleHint => '搜索圣经';
@@ -592,8 +585,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get openSourceLicensesSubtitle => '本应用使用的库和代码';
 
   @override
-  String get exportTranslationHelp =>
-      '导出存储在此设备上的译本的 SQLite 文件。请先在“译本”中下载译本再导出。';
+  String get exportTranslationHelp => '导出存储在此设备上的译本的 SQLite 文件。请先在“译本”中下载译本再导出。';
 
   @override
   String get noDownloadedTranslationsToExport => '没有可导出的已下载译本。';
@@ -638,8 +630,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get splitFollowMainTitle => '分屏打开时跳到当前章节';
 
   @override
-  String get splitFollowMainSubtitle =>
-      '每次打开分屏时，第二个窗格从主阅读器所在的章节开始。默认关闭：窗格会停留在你离开的位置，直到重新启动应用。';
+  String get splitFollowMainSubtitle => '每次打开分屏时，第二个窗格从主阅读器所在的章节开始。默认关闭：窗格会停留在你离开的位置，直到重新启动应用。';
 
   @override
   String get searchTooltip => '搜索';
@@ -789,8 +780,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get labelsFieldHint => '用逗号分隔标签';
 
   @override
-  String get onlyStandaloneHighlightsRemovable =>
-      '此处只能移除独立高亮。如需更改笔记的高亮，请编辑该笔记。';
+  String get onlyStandaloneHighlightsRemovable => '此处只能移除独立高亮。如需更改笔记的高亮，请编辑该笔记。';
 
   @override
   String noteVerseLimit(int count) {
@@ -1084,8 +1074,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get repositoryDisclaimerTitle => '第三方资源库';
 
   @override
-  String get repositoryDisclaimerBody =>
-      '此资源库由第三方维护，而非本应用开发者。我们不托管、不审核也不分发其内容，也无法确认其所有者是否有权分享。你需要对自己下载的内容负责。如需报告某本书的版权问题，请在该书的“关于本书”页面使用“报告版权问题”，它会联系资源库所有者。';
+  String get repositoryDisclaimerBody => '此资源库由第三方维护，而非本应用开发者。我们不托管、不审核也不分发其内容，也无法确认其所有者是否有权分享。你需要对自己下载的内容负责。如需报告某本书的版权问题，请在该书的“关于本书”页面使用“报告版权问题”，它会联系资源库所有者。';
 
   @override
   String get repositoryDisclaimerAccept => '我了解此内容并非由本应用提供';
@@ -1100,15 +1089,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get legalBundledHeading => '随应用提供的内容';
 
   @override
-  String get legalBundledBody =>
-      '随应用提供的诗歌本已获得出版社授权分发。每本书的版权与授权声明显示在其“关于本书”页面，并会附在你复制、分享或打印的每首诗歌中。';
+  String get legalBundledBody => '随应用提供的诗歌本已获得出版社授权分发。每本书的版权与授权声明显示在其“关于本书”页面，并会附在你复制、分享或打印的每首诗歌中。';
 
   @override
   String get legalThirdPartyHeading => '第三方资源库';
 
   @override
-  String get legalThirdPartyBody =>
-      '你自行添加的资源库由他人维护。本应用开发者不托管、不审核也不分发其内容，也不保证其所有者有权分享。有关这些内容的请求请联系资源库所有者，联系方式显示在每本书的“关于本书”页面。';
+  String get legalThirdPartyBody => '你自行添加的资源库由他人维护。本应用开发者不托管、不审核也不分发其内容，也不保证其所有者有权分享。有关这些内容的请求请联系资源库所有者，联系方式显示在每本书的“关于本书”页面。';
 
   @override
   String get legalImportedHeading => '你导入的文件';
@@ -1120,8 +1107,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get legalTakedownHeading => '删除请求';
 
   @override
-  String get legalTakedownBody =>
-      '如果你拥有随应用提供或官方资源库中内容的权利并希望将其删除，请发送删除请求。请注明书名和诗歌编号、你拥有的作品以及联系方式。请求确认后，内容将从官方资源库撤下，被撤下的书会在应用下次刷新资源库时从设备中移除。';
+  String get legalTakedownBody => '如果你拥有随应用提供或官方资源库中内容的权利并希望将其删除，请发送删除请求。请注明书名和诗歌编号、你拥有的作品以及联系方式。请求确认后，内容将从官方资源库撤下，被撤下的书会在应用下次刷新资源库时从设备中移除。';
 
   @override
   String get legalReportButton => '发送删除请求';
@@ -1217,8 +1203,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hymnOpenOnNumber => '输入编号时直接打开诗歌';
 
   @override
-  String get hymnOpenOnNumberSubtitle =>
-      '在搜索框输入 122 会打开第 122 首。如果有更长的编号以相同数字开头（12 → 120–129），会在短暂停顿后打开。';
+  String get hymnOpenOnNumberSubtitle => '在搜索框输入 122 会打开第 122 首。如果有更长的编号以相同数字开头（12 → 120–129），会在短暂停顿后打开。';
 
   @override
   String get settingsAppStartup => '应用启动';
@@ -1242,8 +1227,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsBoldDivineNameTitle => '加粗神的名字（耶和华）';
 
   @override
-  String get settingsBoldDivineNameSubtitle =>
-      '以粗体显示神的名字（耶和华 / Yahweh）。默认关闭——如果您的译本标注了该名字，可以开启。';
+  String get settingsBoldDivineNameSubtitle => '以粗体显示神的名字（耶和华 / Yahweh）。默认关闭——如果您的译本标注了该名字，可以开启。';
 
   @override
   String get settingsUnderlineProperNamesTitle => '为专有名词加下划线';
@@ -1255,15 +1239,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsHighlightStrongsTitle => '高亮显示斯特朗词汇';
 
   @override
-  String get settingsHighlightStrongsSubtitle =>
-      '为原文关联了斯特朗编号或其他词汇标签的词加下划线并着色。默认关闭。';
+  String get settingsHighlightStrongsSubtitle => '为原文关联了斯特朗编号或其他词汇标签的词加下划线并着色。默认关闭。';
 
   @override
   String get settingsBracketAdditionsTitle => '用方括号标出译者添加的词';
 
   @override
-  String get settingsBracketAdditionsSubtitle =>
-      '将译者添加的词显示在 [方括号] 中。如果您只想使用斜体，请关闭此项。';
+  String get settingsBracketAdditionsSubtitle => '将译者添加的词显示在 [方括号] 中。如果您只想使用斜体，请关闭此项。';
 
   @override
   String get settingsSourceBoldTitle => '使用原文的粗体样式';
@@ -1275,8 +1257,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSourceDetailsTitle => '显示原文详情';
 
   @override
-  String get settingsSourceDetailsSubtitle =>
-      '在经文详情页中显示斯特朗编号、词元、词形变化和引文说话者等研读信息。默认关闭。';
+  String get settingsSourceDetailsSubtitle => '在经文详情页中显示斯特朗编号、词元、词形变化和引文说话者等研读信息。默认关闭。';
 
   @override
   String get settingsVerseSelectorTitle => '启用经文选择器';
@@ -1294,8 +1275,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsConfirmUnlinkSubtitle => '将经文与笔记取消关联前显示确认对话框。';
 
   @override
-  String get showNotesAcrossTranslationsSubtitle =>
-      '即使笔记和高亮是在阅读其他译本时保存的，也在该经节上显示。默认关闭。';
+  String get showNotesAcrossTranslationsSubtitle => '即使笔记和高亮是在阅读其他译本时保存的，也在该经节上显示。默认关闭。';
 
   @override
   String get settingsAdvancedTitle => '高级';
@@ -1304,8 +1284,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsAdvancedSubtitle => '开发者工具——导出译本数据库';
 
   @override
-  String get advancedWarning =>
-      '这些工具仅用于开发和调试。导出的数据库文件包含已解析的圣经内容——分享之前，请确认您有权再分发该译本。';
+  String get advancedWarning => '这些工具仅用于开发和调试。导出的数据库文件包含已解析的圣经内容——分享之前，请确认您有权再分发该译本。';
 
   @override
   String get advancedCatalogUrlSaved => '译本目录网址已保存。';
@@ -1338,8 +1317,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get advancedCatalogTitle => '译本目录网址';
 
   @override
-  String get advancedCatalogDescription =>
-      '覆盖用于加载可用译本的远程 JSON 目录。留空或点按“重置”即可恢复为内置的默认来源。';
+  String get advancedCatalogDescription => '覆盖用于加载可用译本的远程 JSON 目录。留空或点按“重置”即可恢复为内置的默认来源。';
 
   @override
   String get advancedCatalogUrlLabel => '目录网址';
@@ -1359,12 +1337,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get advancedResetToDefault => '恢复默认';
 
   @override
-  String get advancedCatalogUrlInvalid =>
-      '请输入完整网址，例如 https://example.com/catalog.json';
+  String get advancedCatalogUrlInvalid => '请输入完整网址，例如 https://example.com/catalog.json';
 
   @override
-  String get advancedCatalogUrlNeedsHttps =>
-      '目录网址必须使用 https://（仅 localhost 允许使用 http://）。';
+  String get advancedCatalogUrlNeedsHttps => '目录网址必须使用 https://（仅 localhost 允许使用 http://）。';
 
   @override
   String advancedExportCompleted(Object name) {
@@ -1392,20 +1368,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncNotConfigured => '此版本未配置 Google 同步';
 
   @override
-  String get syncNotConfiguredHint =>
-      '缺少 OAuth 客户端 ID——请参阅 docs/google_sync_setup.md。';
+  String get syncNotConfiguredHint => '缺少 OAuth 客户端 ID——请参阅 docs/google_sync_setup.md。';
 
   @override
   String get syncSignInTitle => '使用 Google 登录';
 
   @override
-  String get syncSignInSubtitle => '将笔记和高亮备份到您自己的 Google 云端硬盘，并在您的各台设备之间同步。';
+  String get syncSignInSubtitle => '将笔记、高亮、祷告清单和设置备份到您自己的 Google 云端硬盘，并连同阅读位置在您的各台设备之间同步。';
 
   @override
   String get syncModeTitle => '同步模式';
 
   @override
-  String get syncModeDescription => '自动模式会在笔记更改后以及应用恢复时同步。手动模式仅在您点按“立即同步”时同步。';
+  String get syncModeDescription => '自动模式会在您更改笔记、祷告清单或设置后、打开应用时以及离开应用时同步。手动模式仅在您点按“立即同步”时同步。';
+
+  @override
+  String syncContinueReading(Object place) {
+    return '要从您的另一台设备继续阅读$place吗？';
+  }
+
+  @override
+  String get syncContinueReadingAction => '打开';
 
   @override
   String get syncModeAutomatic => '自动';
@@ -1436,6 +1419,138 @@ class AppLocalizationsZh extends AppLocalizations {
   String syncHoursAgo(int count) {
     return '$count 小时前';
   }
+
+  @override
+  String get syncChooseTitle => '选择要同步的内容';
+
+  @override
+  String get syncChooseEverything => '全部';
+
+  @override
+  String syncChooseSome(int count, int total) {
+    return '$total 项中的 $count 项';
+  }
+
+  @override
+  String get syncChooseNothing => '无';
+
+  @override
+  String get syncEverythingTitle => '同步所有内容';
+
+  @override
+  String get syncEverythingSubtitle => '也包括以后版本新增的同步内容。';
+
+  @override
+  String get syncTypeNotes => '笔记和高亮';
+
+  @override
+  String get syncTypeNotesSubtitle => '你的笔记、高亮及其关联的经文';
+
+  @override
+  String get syncTypePrayerList => '祷告清单';
+
+  @override
+  String get syncTypePrayerListSubtitle => '祷告清单上的名字和代祷事项';
+
+  @override
+  String get syncTypeSettings => '设置';
+
+  @override
+  String get syncTypeSettingsSubtitle => '主题、语言和经文显示方式';
+
+  @override
+  String get syncTypeReadingPosition => '阅读位置';
+
+  @override
+  String get syncTypeReadingPositionSubtitle => '在另一台设备上提示从上次停下的地方继续阅读';
+
+  @override
+  String get syncChooseFooter => '这些选择仅适用于此设备。关闭某一项后，此设备将不再同步它；Google 云端硬盘中已有的副本会保留，关闭期间的更改会在重新开启时同步。';
+
+  @override
+  String get syncTypeHymnFavorites => '收藏的诗歌';
+
+  @override
+  String get syncTypeHymnFavoritesSubtitle => '你在各本诗歌本中加星标的诗歌';
+
+  @override
+  String get syncTypeHymnBooks => '诗歌本';
+
+  @override
+  String get syncTypeHymnBooksSubtitle => '你拥有哪些诗歌本。来自资源库的诗歌本会在你的其他设备上提供下载';
+
+  @override
+  String get syncTypeImportedHymnBooks => '导入的诗歌本文件';
+
+  @override
+  String get syncTypeImportedHymnBooksSubtitle => '同时把你从文件导入的诗歌本复制到你的 Google 云端硬盘，方便其他设备下载。请只同步你有权复制的诗歌本。';
+
+  @override
+  String get deleteDataTitle => '删除你的数据';
+
+  @override
+  String get deleteDataEntrySubtitle => '从此设备或你的 Google 云端硬盘中移除笔记、清单和其他数据';
+
+  @override
+  String get deleteDataWhat => '要删除的内容';
+
+  @override
+  String get deleteDataWhere => '位置';
+
+  @override
+  String get deleteDataHymnBooksHint => '下载和导入的诗歌本及其同步文件。内置诗歌本会保留。';
+
+  @override
+  String get deleteDataSettingsHint => '在此设备上，设置会恢复为默认值。';
+
+  @override
+  String get deleteDataOnDevice => '此设备';
+
+  @override
+  String get deleteDataOnDrive => 'Google 云端硬盘';
+
+  @override
+  String get deleteDataBoth => '两者';
+
+  @override
+  String get deleteDataOnDeviceHint => 'Google 云端硬盘中的副本会保留。此设备将停止同步这些内容，否则下次同步会把它们恢复。';
+
+  @override
+  String get deleteDataOnDriveHint => '此设备保留其数据。此设备将停止同步这些内容，否则下次同步会重新上传。';
+
+  @override
+  String get deleteDataBothHint => '将从此处和你的 Google 云端硬盘中删除。仍在同步这些内容的其他设备会重新上传它们自己的副本；请在那些设备上也删除或关闭同步。';
+
+  @override
+  String get deleteDataSignedOutHint => '你尚未登录，因此只能删除此设备上的数据。';
+
+  @override
+  String get deleteDataAction => '删除';
+
+  @override
+  String get deleteDataConfirmTitle => '删除这些数据？';
+
+  @override
+  String deleteDataConfirmBody(String items, String place) {
+    return '将从$place删除：$items。此操作无法撤销。';
+  }
+
+  @override
+  String get deleteDataDone => '已删除。';
+
+  @override
+  String deleteDataFailed(String error) {
+    return '未能全部删除：$error';
+  }
+
+  @override
+  String get hymnalFromOtherDevicesSection => '来自你的其他设备';
+
+  @override
+  String get hymnalImportedOnOtherDevice => '在另一台设备上导入';
+
+  @override
+  String get hymnalRemoveFromList => '从列表中移除';
 
   @override
   String get syncNowAction => '立即同步';
@@ -1521,8 +1636,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notesResetDialogTitle => '重置所有笔记？';
 
   @override
-  String get notesResetDialogSignedIn =>
-      '这只会删除此设备上保存的所有笔记和高亮。已同步到 Google 云端硬盘的笔记会在下次同步时重新下载——如要让此设备保持为空，请先退出登录。';
+  String get notesResetDialogSignedIn => '这只会删除此设备上保存的所有笔记和高亮。已同步到 Google 云端硬盘的笔记会在下次同步时重新下载——如要让此设备保持为空，请先退出登录。';
 
   @override
   String get notesResetDialogLocal => '这将永久删除此设备上保存的所有笔记和高亮。';
@@ -1569,8 +1683,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bibleLoadErrorOpenForSession => '为本次会话打开圣经文件时出错。';
 
   @override
-  String get bibleLoadErrorImport =>
-      '导入圣经文件时出错。请确认所选文件是有效的 XML 圣经或导出的 SQLite 译本数据库。';
+  String get bibleLoadErrorImport => '导入圣经文件时出错。请确认所选文件是有效的 XML 圣经或导出的 SQLite 译本数据库。';
 
   @override
   String get bibleLoadErrorLoad => '加载圣经时出错。请尝试其他译本或联系支持人员。';
@@ -1755,8 +1868,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get downloadIntegrityFailed =>
-      '下载的文件未通过完整性校验（SHA-256 不匹配）。文件可能已损坏或被篡改——请重试。';
+  String get downloadIntegrityFailed => '下载的文件未通过完整性校验（SHA-256 不匹配）。文件可能已损坏或被篡改——请重试。';
 
   @override
   String translationNotFoundMessage(Object id) {
@@ -1799,8 +1911,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get archiveNotText => '无法将此文件解码为圣经文本。';
 
   @override
-  String get archiveUsfmUnsupported =>
-      '此 ZIP 包含 USFM 文件，但尚未支持导入 USFM。请改用 USFX ZIP 或 XML 译本。';
+  String get archiveUsfmUnsupported => '此 ZIP 包含 USFM 文件，但尚未支持导入 USFM。请改用 USFX ZIP 或 XML 译本。';
 
   @override
   String get archiveNoXml => '此 ZIP 文件中没有受支持的圣经 XML 文件。';
@@ -1827,6 +1938,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get menuPrayerList => '祷告清单';
+
+  @override
+  String get prayerAddHint => '添加姓名、事件或请求';
+
+  @override
+  String get prayerAddTooltip => '添加到祷告清单';
+
+  @override
+  String get prayerRemoveTooltip => '移除';
+
+  @override
+  String get prayerRemoved => '已从祷告清单中移除';
+
+  @override
+  String get prayerUndo => '撤销';
+
+  @override
+  String get prayerEmptyTitle => '你的祷告清单是空的';
+
+  @override
+  String get prayerEmptyMessage => '添加你想在祷告中记念的人、事件或请求。向左滑动某一项，或点按 X，即可将其移除。';
 
   @override
   String get menuVersesOfTheDay => '每日经文';
@@ -1881,12 +2013,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get webSyncIntroTitle => '保护您的笔记？';
 
   @override
-  String get webSyncIntroWhy =>
-      '使用 Google 登录，即可备份您的笔记和高亮，并在所有设备上保持一致。在网页版中这一点尤其重要：笔记保存在此浏览器中，清除浏览数据会将其删除。';
+  String get webSyncIntroWhy => '使用 Google 登录，即可备份您的笔记和高亮，并在所有设备上保持一致。在网页版中这一点尤其重要：笔记保存在此浏览器中，清除浏览数据会将其删除。';
 
   @override
-  String get webSyncIntroPrivacy =>
-      '笔记只保存在您自己的 Google 云端硬盘中的私有应用文件夹里。应用无法查看您的其他文件，也没有 Basic Bible 服务器。';
+  String get webSyncIntroPrivacy => '笔记只保存在您自己的 Google 云端硬盘中的私有应用文件夹里。应用无法查看您的其他文件，也没有 Basic Bible 服务器。';
 
   @override
   String get webSyncIntroLater => '您可以随时在“设置 → 同步”中开启。';

@@ -54,7 +54,7 @@ class MenuTab extends ConsumerWidget {
         ListTile(
           leading: const Icon(Icons.list_alt),
           title: Text(t.menuPrayerList),
-          onTap: () => context.go('/coming-soon/prayer'),
+          onTap: () => context.go('/home/prayer-list'),
         ),
 
         // Verses of the Day

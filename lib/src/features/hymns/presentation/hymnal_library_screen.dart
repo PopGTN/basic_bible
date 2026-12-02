@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../application/view_models/hymnal_library_view_models.dart';
 import '../application/view_models/hymnal_view_models.dart';
 import '../models/content_repository.dart';
+import '../models/hymn_library_entry.dart';
 import '../models/hymnal.dart';
 import '../data/content_reporting.dart';
 import 'guide_links.dart';
@@ -24,6 +25,9 @@ class HymnalLibraryScreen extends ConsumerWidget {
     final t = AppLocalizations.of(context)!;
     final installed = ref.watch(hymnalListProvider);
     final indexes = ref.watch(repoIndexesProvider);
+    final fromOtherDevices =
+        ref.watch(hymnBooksFromOtherDevicesProvider).value ??
+        const <HymnLibraryEntry>[];
     final installedIds = {
       for (final info in installed.value ?? const <HymnalInfo>[]) info.id,
     };
@@ -70,6 +74,12 @@ class HymnalLibraryScreen extends ConsumerWidget {
                 ],
               ),
             ),
+            if (fromOtherDevices.isNotEmpty) ...[
+              const Divider(),
+              _SectionHeader(t.hymnalFromOtherDevicesSection),
+              for (final entry in fromOtherDevices)
+                _OtherDeviceTile(entry: entry),
+            ],
             const Divider(),
             _SectionHeader(t.hymnalAvailableSection),
             ...switch (indexes) {
@@ -355,6 +365,81 @@ class _AvailableTile extends ConsumerWidget {
       final info = await ref
           .read(hymnalInstallsProvider.notifier)
           .install(repo, entry);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(t.hymnalImported(info.title)),
+          action: SnackBarAction(
+            label: t.hymnalOpenBook,
+            onPressed: () =>
+                ref.read(selectedHymnalIdProvider.notifier).select(info.id),
+          ),
+        ),
+      );
+    } catch (error) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(t.hymnalDownloadFailed('$error'))),
+      );
+    }
+  }
+}
+
+/// A book on the user's list from another device that is not installed
+/// here: download it, or take it off the list.
+class _OtherDeviceTile extends ConsumerWidget {
+  const _OtherDeviceTile({required this.entry});
+
+  final HymnLibraryEntry entry;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context)!;
+    final installs = ref.watch(hymnalInstallsProvider);
+    final downloading = installs.containsKey(entry.id);
+    final source = switch (entry.kind) {
+      HymnLibraryEntryKind.repository =>
+        Uri.tryParse(entry.repoUrl ?? '')?.host ?? '',
+      HymnLibraryEntryKind.imported => t.hymnalImportedOnOtherDevice,
+    };
+
+    return ListTile(
+      leading: const Icon(Icons.devices_outlined),
+      title: Text(entry.title),
+      subtitle: Text(source),
+      trailing: downloading
+          ? SizedBox.square(
+              dimension: 28,
+              child: CircularProgressIndicator(value: installs[entry.id]),
+            )
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: t.hymnalDownload,
+                  icon: const Icon(Icons.download_outlined),
+                  onPressed: () => _download(context, ref, t),
+                ),
+                IconButton(
+                  tooltip: t.hymnalRemoveFromList,
+                  icon: const Icon(Icons.close),
+                  onPressed: () => ref
+                      .read(hymnalInstallsProvider.notifier)
+                      .dismissFromOtherDevices(entry),
+                ),
+              ],
+            ),
+    );
+  }
+
+  Future<void> _download(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations t,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final info = await ref
+          .read(hymnalInstallsProvider.notifier)
+          .installFromOtherDevice(entry);
       messenger.showSnackBar(
         SnackBar(
           content: Text(t.hymnalImported(info.title)),

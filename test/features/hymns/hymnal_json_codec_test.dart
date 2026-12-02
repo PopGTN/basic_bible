@@ -162,4 +162,25 @@ void main() {
     expect(hymn.title, 'Italic title');
     expect(hymn.chorus, ['Our Saviour hath done all things well!']);
   });
+
+  test('lines from sources that indent continuation lines line up', () {
+    final hymnal = _parse([
+      {
+        ..._legacyHymn(1),
+        'verses': [
+          [
+            'Amazing grace! How sweet the sound',
+            ' That saved a wretch like me!',
+          ],
+        ],
+        'chorus': ['  Refrain line,\t', ' second line.'],
+      },
+    ]);
+    final hymn = hymnal.byNumber(1)!;
+    expect(hymn.verses.single, [
+      'Amazing grace! How sweet the sound',
+      'That saved a wretch like me!',
+    ]);
+    expect(hymn.chorus, ['Refrain line,', 'second line.']);
+  });
 }
