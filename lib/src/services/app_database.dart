@@ -8,6 +8,7 @@ import 'package:uuid/uuid.dart';
 
 import '../models/bible_models.dart';
 import 'app_database_executor.dart';
+import 'package:basic_bible/src/services/trusted_clock.dart';
 
 part 'app_database.g.dart';
 
@@ -585,7 +586,7 @@ class AppDatabase extends _$AppDatabase {
 
   Future<int> saveUserAnnotation(UserAnnotation annotation) async {
     return transaction(() async {
-      final now = DateTime.now();
+      final now = TrustedClock.instance.now();
       final entry = UserAnnotationsCompanion(
         // New notes get a fresh sync uuid; updates never touch the column so
         // the existing uuid is preserved.
@@ -646,7 +647,7 @@ class AppDatabase extends _$AppDatabase {
   /// verse links are hard-deleted; they are not synced independently.
   Future<void> deleteUserAnnotation(int annotationId) async {
     await transaction(() async {
-      final now = DateTime.now();
+      final now = TrustedClock.instance.now();
       await (delete(
         annotationVerses,
       )..where((t) => t.annotationId.equals(annotationId))).go();

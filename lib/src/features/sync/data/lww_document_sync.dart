@@ -3,6 +3,7 @@ import 'package:basic_bible/src/features/sync/data/drive_app_data_file_api.dart'
 import 'package:basic_bible/src/features/sync/models/lww.dart';
 import 'package:basic_bible/src/features/sync/models/sync_choices.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:basic_bible/src/services/trusted_clock.dart';
 
 /// Where a device keeps an LWW document.
 abstract interface class LwwStore<T extends LwwRecord> {
@@ -34,7 +35,7 @@ class LwwDocumentSync<T extends LwwRecord> implements AppDataDocumentSync {
     int Function()? clock,
   }) : _store = store,
        _api = api,
-       _clock = clock ?? (() => DateTime.now().millisecondsSinceEpoch);
+       _clock = clock ?? (() => TrustedClock.instance.nowMillis());
 
   @override
   final String fileName;

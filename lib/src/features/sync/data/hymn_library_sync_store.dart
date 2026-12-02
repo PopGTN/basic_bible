@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:basic_bible/src/features/hymns/models/hymn_library_entry.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:basic_bible/src/services/trusted_clock.dart';
 
 /// What an installed book looked like at the last hymn library sync, to
 /// tell edits made here (install, remove, rename, re-import) from changes
@@ -41,7 +42,7 @@ class HymnLibrarySyncStore {
   /// Takes a book off the account's list (a tombstone the next sync
   /// spreads to the other devices). Installed copies are not touched.
   Future<void> markRemoved(String id, {int? at}) {
-    final now = at ?? DateTime.now().millisecondsSinceEpoch;
+    final now = at ?? TrustedClock.instance.nowMillis();
     return writeAccount([
       for (final entry in readAccount())
         entry.id == id

@@ -2,6 +2,7 @@ import 'package:basic_bible/src/features/prayer/models/prayer_item.dart';
 import 'package:basic_bible/src/features/sync/data/lww_document_sync.dart';
 import 'package:basic_bible/src/features/sync/data/prayer_merge_engine.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:basic_bible/src/services/trusted_clock.dart';
 
 /// Where the prayer list lives on the device: a string list in
 /// SharedPreferences, one JSON entry per element, tombstones included.
@@ -11,7 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// and nothing is re-parsed on each edit or sync pass.
 class PrayerListRepository implements LwwStore<PrayerItem> {
   PrayerListRepository(this._prefs, {int Function()? clock})
-    : _clock = clock ?? (() => DateTime.now().millisecondsSinceEpoch);
+    : _clock = clock ?? (() => TrustedClock.instance.nowMillis());
 
   static const String prefsKey = 'prayer_list';
 

@@ -11,6 +11,7 @@ import 'src/platform/runtime_support.dart';
 import 'src/services/font_size_service.dart';
 import 'src/services/line_spacing_service.dart';
 import 'src/services/shared_preferences_provider.dart';
+import 'package:basic_bible/src/services/trusted_clock.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,6 +26,7 @@ void main() async {
   // read their persisted values synchronously instead of flashing the wrong UI.
   final prefs = await SharedPreferences.getInstance();
   FontSizeService.instance.load(prefs);
+  TrustedClock.instance.load(prefs);
   LineSpacingService.instance.load(prefs);
   // Load only the saved reader font (default: bundled Gentium Plus) so the
   // first frame uses it.

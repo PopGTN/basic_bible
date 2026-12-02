@@ -12,6 +12,7 @@ import 'package:basic_bible/src/features/sync/models/sync_choices.dart';
 import 'package:basic_bible/src/services/shared_preferences_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:basic_bible/src/services/trusted_clock.dart';
 
 final settingsSyncStoreProvider = Provider<SettingsSyncStore>((ref) {
   return SettingsSyncStore(
@@ -67,7 +68,7 @@ void reloadSyncedSettings(Ref ref, Set<String> keys) {
 final syncChangeTrackerProvider = Provider<void>((ref) {
   final settingsStore = ref.read(settingsSyncStoreProvider);
   final positionStore = ref.read(readingPositionStoreProvider);
-  int now() => DateTime.now().millisecondsSinceEpoch;
+  int now() => TrustedClock.instance.nowMillis();
 
   for (final setting in syncedSettings) {
     final stop = setting.watch(ref, () {

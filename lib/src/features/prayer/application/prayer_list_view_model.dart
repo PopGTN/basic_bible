@@ -3,6 +3,7 @@ import 'package:basic_bible/src/features/prayer/models/prayer_item.dart';
 import 'package:basic_bible/src/features/sync/application/auto_sync_scheduler.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:uuid/uuid.dart';
+import 'package:basic_bible/src/services/trusted_clock.dart';
 
 /// The visible prayer list. Every change is saved on the device first and
 /// then asks for a (debounced) Google Drive sync.
@@ -16,7 +17,7 @@ class PrayerListNotifier extends StateNotifier<List<PrayerItem>> {
     int Function()? clock,
     String Function()? newId,
   }) : _syncTrigger = syncTrigger ?? const NoOpNoteSyncTrigger(),
-       _clock = clock ?? (() => DateTime.now().millisecondsSinceEpoch),
+       _clock = clock ?? (() => TrustedClock.instance.nowMillis()),
        _newId = newId ?? const Uuid().v4,
        super(_visible(_repository.readAll()));
 

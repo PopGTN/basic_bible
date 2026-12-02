@@ -10,6 +10,7 @@ import 'package:basic_bible/src/features/sync/data/hymn_library_sync_store.dart'
 import 'package:basic_bible/src/features/sync/models/lww.dart';
 import 'package:basic_bible/src/features/sync/models/sync_choices.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:basic_bible/src/services/trusted_clock.dart';
 
 /// Keeps the user's hymn book list in sync as `hymn_library.sync`.
 ///
@@ -35,7 +36,7 @@ class HymnLibrarySyncRepository implements AppDataDocumentSync {
        _state = state,
        _api = api,
        _uploadImportedFiles = uploadImportedFiles,
-       _clock = clock ?? (() => DateTime.now().millisecondsSinceEpoch);
+       _clock = clock ?? (() => TrustedClock.instance.nowMillis());
 
   static const schema = 1;
 
