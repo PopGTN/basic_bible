@@ -2071,6 +2071,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerAmen => 'Amen';
 
   @override
+  String get prayerNext => 'Next';
+
+  @override
   String get prayerAnsweredAction => 'Answered';
 
   @override

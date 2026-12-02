@@ -628,6 +628,7 @@
   "prayerKeepEditing": "Seguir editando",
   "prayerProgress": "{current} de {total}",
   "prayerAmen": "Amén",
+  "prayerNext": "Siguiente",
   "prayerAnsweredAction": "Respondida",
   "prayerSessionNone": "Vuelve cuando estés listo para orar.",
   "prayerSessionDone": "{count, plural, =1{Oraste por 1 petición.} other{Oraste por {count} peticiones.}}",

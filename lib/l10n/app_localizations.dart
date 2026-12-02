@@ -3749,6 +3749,12 @@ abstract class AppLocalizations {
   /// **'Amen'**
   String get prayerAmen;
 
+  /// No description provided for @prayerNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get prayerNext;
+
   /// No description provided for @prayerAnsweredAction.
   ///
   /// In en, this message translates to:

@@ -124,7 +124,7 @@ void main() {
     expect(find.text('Your prayer list is empty'), findsOneWidget);
   });
 
-  testWidgets('pray mode goes through every prayer, then says Amen', (
+  testWidgets('pray mode goes through every prayer with Next, then says Amen', (
     tester,
   ) async {
     await _pumpApp(tester, prayers: ['Mary', 'John']);
@@ -132,10 +132,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('1 of 2'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Amen'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Next'));
     await tester.pumpAndSettle();
     expect(find.text('2 of 2'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Amen'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Next'));
     await tester.pumpAndSettle();
 
     expect(find.text('You prayed for 2 prayers.'), findsOneWidget);

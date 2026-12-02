@@ -1219,6 +1219,7 @@
     }
   },
   "prayerAmen": "Amen",
+  "prayerNext": "Next",
   "prayerAnsweredAction": "Answered",
   "prayerSessionNone": "Come back whenever you are ready to pray.",
   "prayerSessionDone": "{count, plural, =1{You prayed for 1 prayer.} other{You prayed for {count} prayers.}}",

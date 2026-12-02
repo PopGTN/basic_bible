@@ -151,7 +151,7 @@ class _PrayModeScreenState extends ConsumerState<PrayModeScreen> {
                           Expanded(
                             child: FilledButton(
                               onPressed: _amen,
-                              child: Text(t.prayerAmen),
+                              child: Text(t.prayerNext),
                             ),
                           ),
                         ],

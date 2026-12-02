@@ -628,6 +628,7 @@
   "prayerKeepEditing": "继续编辑",
   "prayerProgress": "{current} / {total}",
   "prayerAmen": "阿们",
+  "prayerNext": "下一个",
   "prayerAnsweredAction": "已蒙应允",
   "prayerSessionNone": "准备好祷告时再回来吧。",
   "prayerSessionDone": "{count, plural, other{你为 {count} 项祷告了。}}",

@@ -2063,6 +2063,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get prayerAmen => '阿们';
 
   @override
+  String get prayerNext => '下一个';
+
+  @override
   String get prayerAnsweredAction => '已蒙应允';
 
   @override

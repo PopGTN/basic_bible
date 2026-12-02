@@ -628,6 +628,7 @@
   "prayerKeepEditing": "Weiter bearbeiten",
   "prayerProgress": "{current} von {total}",
   "prayerAmen": "Amen",
+  "prayerNext": "Weiter",
   "prayerAnsweredAction": "Erhört",
   "prayerSessionNone": "Komm wieder, wenn du bereit bist zu beten.",
   "prayerSessionDone": "{count, plural, =1{Du hast für 1 Anliegen gebetet.} other{Du hast für {count} Anliegen gebetet.}}",

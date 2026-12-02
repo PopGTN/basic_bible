@@ -628,6 +628,7 @@
   "prayerKeepEditing": "Continuer",
   "prayerProgress": "{current} sur {total}",
   "prayerAmen": "Amen",
+  "prayerNext": "Suivant",
   "prayerAnsweredAction": "Exaucée",
   "prayerSessionNone": "Revenez quand vous serez prêt à prier.",
   "prayerSessionDone": "{count, plural, =1{Vous avez prié pour 1 sujet.} other{Vous avez prié pour {count} sujets.}}",
