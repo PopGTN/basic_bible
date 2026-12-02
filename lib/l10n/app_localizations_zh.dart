@@ -2016,12 +2016,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get prayerVerseAdd => '添加经文';
 
   @override
-  String get prayerVerseHint => '例如 约翰福音 3:16 或 诗篇 23';
-
-  @override
-  String get prayerVerseInvalid => '无法识别这处经文';
-
-  @override
   String get prayerVerseOpen => '在圣经中打开';
 
   @override

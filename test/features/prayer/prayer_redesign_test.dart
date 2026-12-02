@@ -1,6 +1,5 @@
 import 'package:basic_bible/src/features/prayer/application/prayer_list_view_model.dart';
 import 'package:basic_bible/src/features/prayer/application/prayer_reminder.dart';
-import 'package:basic_bible/src/features/prayer/application/prayer_verse_text.dart';
 import 'package:basic_bible/src/features/prayer/data/prayer_activity_store.dart';
 import 'package:basic_bible/src/features/prayer/data/prayer_list_repository.dart';
 import 'package:basic_bible/src/features/prayer/models/prayer_item.dart';
@@ -151,19 +150,6 @@ void main() {
     expect(store.prayingOrder(list.state).map((p) => p.title), ['C', 'B', 'A']);
     // Remembered across restarts.
     expect(PrayerActivityStore(prefs).prayingOrder([a, b, c]).first.title, 'C');
-  });
-
-  test('typed references become a passage within one chapter', () {
-    expect(parsePrayerVerse('John 3:16'), _john316);
-    expect(
-      parsePrayerVerse('Ps 23:1-6'),
-      const PrayerVerse(bookId: 'PSA', chapter: 23, verse: 1, endVerse: 6),
-    );
-    expect(
-      parsePrayerVerse('Psalm 23'),
-      const PrayerVerse(bookId: 'PSA', chapter: 23),
-    );
-    expect(parsePrayerVerse('not a verse'), isNull);
   });
 
   group('daily reminder', () {

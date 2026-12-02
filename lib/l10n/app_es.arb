@@ -613,8 +613,6 @@
   "prayerDetailsLabel": "Detalles",
   "prayerDetailsHint": "Lo que quieras recordar (opcional)",
   "prayerVerseAdd": "Añadir un versículo",
-  "prayerVerseHint": "Por ejemplo Juan 3:16 o Salmo 23",
-  "prayerVerseInvalid": "No se reconoció esa referencia",
   "prayerVerseOpen": "Abrir en la Biblia",
   "prayerVerseRemove": "Quitar versículo",
   "prayerMarkAnswered": "Marcar como respondida",

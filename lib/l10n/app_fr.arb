@@ -613,8 +613,6 @@
   "prayerDetailsLabel": "Détails",
   "prayerDetailsHint": "Ce que vous voulez retenir (facultatif)",
   "prayerVerseAdd": "Ajouter un verset",
-  "prayerVerseHint": "Par exemple Jean 3:16 ou Psaume 23",
-  "prayerVerseInvalid": "Cette référence n'a pas été reconnue",
   "prayerVerseOpen": "Ouvrir dans la Bible",
   "prayerVerseRemove": "Retirer le verset",
   "prayerMarkAnswered": "Marquer comme exaucée",

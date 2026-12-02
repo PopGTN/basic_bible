@@ -613,8 +613,6 @@
   "prayerDetailsLabel": "详情",
   "prayerDetailsHint": "你想记住的内容（可选）",
   "prayerVerseAdd": "添加经文",
-  "prayerVerseHint": "例如 约翰福音 3:16 或 诗篇 23",
-  "prayerVerseInvalid": "无法识别这处经文",
   "prayerVerseOpen": "在圣经中打开",
   "prayerVerseRemove": "移除经文",
   "prayerMarkAnswered": "标记为已蒙应允",

@@ -1194,8 +1194,6 @@
   "prayerDetailsLabel": "Details",
   "prayerDetailsHint": "Anything you want to remember (optional)",
   "prayerVerseAdd": "Add a verse",
-  "prayerVerseHint": "For example John 3:16 or Psalm 23",
-  "prayerVerseInvalid": "That reference was not recognised",
   "prayerVerseOpen": "Open in the Bible",
   "prayerVerseRemove": "Remove verse",
   "prayerMarkAnswered": "Mark as answered",

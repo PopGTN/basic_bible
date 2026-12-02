@@ -5,7 +5,11 @@ import 'package:basic_bible/src/features/prayer/application/prayer_verse_text.da
 import 'package:basic_bible/src/features/prayer/data/prayer_list_repository.dart';
 import 'package:basic_bible/src/features/prayer/models/prayer_item.dart';
 import 'package:basic_bible/src/features/prayer/presentation/prayer_list_screen.dart';
+import 'package:basic_bible/src/features/reader/application/view_models/bible_library_view_models.dart';
+import 'package:basic_bible/src/features/reader/application/view_models/reader_session_view_models.dart';
 import 'package:basic_bible/src/features/reader/models/reader_deep_link.dart';
+import 'package:basic_bible/src/features/reader/presentation/reader_scope.dart';
+import 'package:basic_bible/src/features/reader/presentation/reference_picker/reference_picker_screen.dart';
 import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -97,6 +101,10 @@ class _PrayerEditorState extends ConsumerState<PrayerEditorScreen> {
       );
     }
 
+    // The picker needs the readable books; they are usually loaded already.
+    final booksReady =
+        ref.watch(readableBibleBooksProvider).value?.isNotEmpty ?? false;
+
     return PopScope(
       canPop: _leaving || !_dirty,
       onPopInvokedWithResult: (didPop, _) async {
@@ -161,7 +169,7 @@ class _PrayerEditorState extends ConsumerState<PrayerEditorScreen> {
               alignment: AlignmentDirectional.centerStart,
               child: _verse == null
                   ? OutlinedButton.icon(
-                      onPressed: _pickVerse,
+                      onPressed: booksReady ? _pickVerse : null,
                       icon: const Icon(Icons.menu_book_outlined),
                       label: Text(t.prayerVerseAdd),
                     )
@@ -172,7 +180,7 @@ class _PrayerEditorState extends ConsumerState<PrayerEditorScreen> {
                       // Opening the reader leaves this screen, so only once
                       // nothing is unsaved.
                       onPressed: _dirty
-                          ? _pickVerse
+                          ? (booksReady ? _pickVerse : null)
                           : () => _openVerse(_verse!),
                       onDeleted: () => setState(() => _verse = null),
                       deleteButtonTooltipMessage: t.prayerVerseRemove,
@@ -238,12 +246,39 @@ class _PrayerEditorState extends ConsumerState<PrayerEditorScreen> {
     });
   }
 
+  /// Chooses the passage with the reader's own reference picker: a verse,
+  /// or a whole chapter. (A range comes from selecting verses in the reader
+  /// and tapping "Pray".)
   Future<void> _pickVerse() async {
-    final verse = await showDialog<PrayerVerse>(
-      context: context,
-      builder: (context) => const _VerseDialog(),
+    final books = ref.read(readableBibleBooksProvider).value;
+    if (books == null || books.isEmpty) return;
+    final current = _verse;
+    final picked = await Navigator.of(context).push<BibleReference>(
+      MaterialPageRoute(
+        builder: inReaderScope(
+          context,
+          (context) => ReferencePickerScreen(
+            books: books,
+            currentReference: current == null
+                ? ref.read(currentReferenceProvider)
+                : BibleReference(
+                    bookId: current.bookId,
+                    chapter: current.chapter,
+                    verse: current.verse,
+                  ),
+            showVerseSelector: true,
+          ),
+        ),
+      ),
     );
-    if (verse != null && mounted) setState(() => _verse = verse);
+    if (picked == null || !mounted) return;
+    setState(
+      () => _verse = PrayerVerse(
+        bookId: picked.bookId,
+        chapter: picked.chapter,
+        verse: picked.verse,
+      ),
+    );
   }
 
   void _openVerse(PrayerVerse verse) {
@@ -334,61 +369,6 @@ class _AnsweredBanner extends StatelessWidget {
           onPressed: onEdit,
         ),
       ),
-    );
-  }
-}
-
-/// Asks for a passage like "John 3:16".
-class _VerseDialog extends StatefulWidget {
-  const _VerseDialog();
-
-  @override
-  State<_VerseDialog> createState() => _VerseDialogState();
-}
-
-class _VerseDialogState extends State<_VerseDialog> {
-  final _controller = TextEditingController();
-  bool _invalid = false;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    final verse = parsePrayerVerse(_controller.text);
-    if (verse == null) {
-      setState(() => _invalid = true);
-      return;
-    }
-    Navigator.of(context).pop(verse);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
-    return AlertDialog(
-      title: Text(t.prayerVerseAdd),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        onChanged: (_) {
-          if (_invalid) setState(() => _invalid = false);
-        },
-        onSubmitted: (_) => _submit(),
-        decoration: InputDecoration(
-          hintText: t.prayerVerseHint,
-          errorText: _invalid ? t.prayerVerseInvalid : null,
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
-        ),
-        FilledButton(onPressed: _submit, child: Text(t.prayerVerseAdd)),
-      ],
     );
   }
 }

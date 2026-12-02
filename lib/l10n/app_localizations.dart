@@ -3659,18 +3659,6 @@ abstract class AppLocalizations {
   /// **'Add a verse'**
   String get prayerVerseAdd;
 
-  /// No description provided for @prayerVerseHint.
-  ///
-  /// In en, this message translates to:
-  /// **'For example John 3:16 or Psalm 23'**
-  String get prayerVerseHint;
-
-  /// No description provided for @prayerVerseInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'That reference was not recognised'**
-  String get prayerVerseInvalid;
-
   /// No description provided for @prayerVerseOpen.
   ///
   /// In en, this message translates to:

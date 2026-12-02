@@ -2024,12 +2024,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get prayerVerseAdd => 'Vers hinzufügen';
 
   @override
-  String get prayerVerseHint => 'Zum Beispiel Johannes 3:16 oder Psalm 23';
-
-  @override
-  String get prayerVerseInvalid => 'Diese Stellenangabe wurde nicht erkannt';
-
-  @override
   String get prayerVerseOpen => 'In der Bibel öffnen';
 
   @override

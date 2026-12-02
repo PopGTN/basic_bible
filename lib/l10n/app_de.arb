@@ -613,8 +613,6 @@
   "prayerDetailsLabel": "Details",
   "prayerDetailsHint": "Was du dir merken möchtest (optional)",
   "prayerVerseAdd": "Vers hinzufügen",
-  "prayerVerseHint": "Zum Beispiel Johannes 3:16 oder Psalm 23",
-  "prayerVerseInvalid": "Diese Stellenangabe wurde nicht erkannt",
   "prayerVerseOpen": "In der Bibel öffnen",
   "prayerVerseRemove": "Vers entfernen",
   "prayerMarkAnswered": "Als erhört markieren",
