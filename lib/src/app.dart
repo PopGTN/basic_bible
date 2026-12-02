@@ -234,6 +234,14 @@ class _MyAppState extends ConsumerState<MyApp> {
       },
     );
     Future.microtask(_runRetentionCleanupIfDue);
+    // Restore the Google sign-in on launch. The controller does that when
+    // it is created, and nothing else creates it at startup (otherwise it
+    // waited until Settings opened). After the first frame, so it never
+    // delays the first screen; users who never signed in skip the auth
+    // stack entirely (see SyncController._restore).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(syncControllerProvider);
+    });
   }
 
   @override
