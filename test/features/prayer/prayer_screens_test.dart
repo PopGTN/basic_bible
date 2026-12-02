@@ -204,4 +204,15 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Praying (1)'), findsOneWidget, reason: 'still here');
   });
+
+  testWidgets('a short prayer sits in the middle of its card', (tester) async {
+    await _pumpApp(tester, prayers: ['Mary']);
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+
+    final card = tester.getRect(find.byType(Card).first);
+    final top = tester.getRect(find.byIcon(Icons.favorite)).top;
+    final bottom = tester.getRect(find.text('Mary')).bottom;
+    expect(((top + bottom) / 2 - card.center.dy).abs(), lessThan(8));
+  });
 }

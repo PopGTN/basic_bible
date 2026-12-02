@@ -219,39 +219,48 @@ class _PrayerCardContent extends ConsumerWidget {
     final verse = item.verse;
     final books = ref.watch(readableBibleBooksProvider).value ?? const [];
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
-      child: Column(
-        children: [
-          Icon(Icons.favorite, size: 32, color: theme.colorScheme.primary),
-          const SizedBox(height: 24),
-          Text(
-            item.title,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.headlineSmall,
+    // Centred in the card when it fits; a long prayer scrolls instead.
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: (constraints.maxHeight - 48).clamp(0, double.infinity),
           ),
-          if (item.details.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            Text(
-              item.details,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                height: 1.5,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.favorite, size: 32, color: theme.colorScheme.primary),
+              const SizedBox(height: 24),
+              Text(
+                item.title,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineSmall,
               ),
-            ),
-          ],
-          if (verse != null) ...[
-            const SizedBox(height: 24),
-            // A sheet over the session: reading the verse never ends it.
-            ActionChip(
-              avatar: const Icon(Icons.menu_book_outlined),
-              label: Text(prayerVerseLabel(verse, books: books)),
-              tooltip: t.prayerVerseShow,
-              onPressed: () => showPrayerVerseSheet(context, ref, verse),
-            ),
-          ],
-        ],
+              if (item.details.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text(
+                  item.details,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    height: 1.5,
+                  ),
+                ),
+              ],
+              if (verse != null) ...[
+                const SizedBox(height: 24),
+                // A sheet over the session: reading the verse never ends it.
+                ActionChip(
+                  avatar: const Icon(Icons.menu_book_outlined),
+                  label: Text(prayerVerseLabel(verse, books: books)),
+                  tooltip: t.prayerVerseShow,
+                  onPressed: () => showPrayerVerseSheet(context, ref, verse),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
