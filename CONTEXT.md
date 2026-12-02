@@ -26,7 +26,11 @@ Use `TODO_STATUS.md` beside this file as the execution tracker:
   when each was last prayed is device-only (`PrayerActivityStore`), deliberately outside the
   synced record so a prayer session cannot overwrite an edit made on another device.
   `PrayerItem` keeps JSON fields it does not know (`unknownFields`), so older versions never
-  drop data newer ones add; the title is stored under the old key `text`. The reader's
+  drop data newer ones add; the title is stored under the old key `text`.
+  Versions from before unknown-field preservation still drop fields, so any field they would
+  lose also needs `prayerSyncSchema` raised: older apps then leave the Drive file alone (a
+  stripped rewrite once erased answered prayers on every device). Same rule for every
+  `.sync` file. The reader's
   selection bar has a "Pray" action that starts a prayer with the selected passage.
   The daily reminder (`prayer_reminder.dart`, per device, Android/iOS/macOS) is a repeating
   local notification using an inexact alarm; all notifications share

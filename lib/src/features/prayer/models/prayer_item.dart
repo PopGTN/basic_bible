@@ -2,6 +2,16 @@ import 'dart:convert';
 
 import 'package:basic_bible/src/features/sync/models/lww.dart';
 
+/// Version of the prayer list file in Drive. App versions that only know an
+/// older one leave the file alone instead of rewriting it, so raise it
+/// whenever older versions would lose something by rewriting the file.
+///
+/// - 1: title only.
+/// - 2: details, verse, answered. A version that knew only 1 dropped these
+///   on every sync and uploaded the stripped list, which on a tie could
+///   win and erase answers on every device.
+const int prayerSyncSchema = 2;
+
 /// A Bible passage attached to a prayer: one verse, a range within a
 /// chapter ([endVerse]), or a whole chapter ([verse] null).
 class PrayerVerse {
