@@ -77,6 +77,7 @@ class AppDataEraser {
         await _ref.read(appDatabaseProvider).deleteAllUserAnnotations();
       case SyncDataType.prayerList:
         await _ref.read(prayerListRepositoryProvider).clear();
+        await _ref.read(prayerActivityStoreProvider).clear();
         _ref.read(prayerListProvider.notifier).reload();
       case SyncDataType.settings:
         final prefs = _ref.read(sharedPreferencesProvider);

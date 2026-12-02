@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:basic_bible/l10n/app_localizations.dart';
 import 'package:basic_bible/src/features/prayer/application/prayer_providers.dart';
 import 'package:basic_bible/src/features/prayer/application/prayer_verse_text.dart';
@@ -10,7 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Goes through the open prayers as a row of cards: swipe (or tap "Amen")
+/// Goes through the open prayers as a row of cards: swipe (or tap "Next")
 /// to move on, "Answered" to record an answer. The next card peeks in at
 /// the edge so it is clear there is more to swipe to. Prayers prayed for
 /// least recently (on this device) come first, so a short session still
@@ -31,16 +33,22 @@ class _PrayModeScreenState extends ConsumerState<PrayModeScreen> {
   /// user as prayers are marked prayed.
   late final List<PrayerItem> _queue;
   int _page = 0;
-  int _prayed = 0;
+
+  /// Prayers moved past this session, by swipe or button. A set, so going
+  /// back and forward again does not count one twice.
+  final _prayedIds = <String>{};
 
   @override
   void initState() {
     super.initState();
-    final open = [
-      for (final item in ref.read(prayerListProvider))
+    final prayers = ref.read(prayerListProvider);
+    final activity = ref.read(prayerActivityStoreProvider);
+    _queue = activity.prayingOrder([
+      for (final item in prayers)
         if (!item.isAnswered) item,
-    ];
-    _queue = ref.read(prayerActivityStoreProvider).prayingOrder(open);
+    ]);
+    // Housekeeping: drop dates kept for prayers that have since been removed.
+    unawaited(activity.forgetAllExcept({for (final item in prayers) item.id}));
   }
 
   @override
@@ -51,13 +59,22 @@ class _PrayModeScreenState extends ConsumerState<PrayModeScreen> {
 
   bool get _done => _page >= _queue.length;
 
-  Future<void> _amen() async {
-    if (_done) return;
-    _prayed++;
-    await ref
-        .read(prayerActivityStoreProvider)
-        .recordPrayed(_queue[_page].id, TrustedClock.instance.nowMillis());
-    _next();
+  /// Moving forward past a card, by swipe or button, counts as having
+  /// prayed for it; going back does not.
+  void _onPageChanged(int page) {
+    for (var i = _page; i < page && i < _queue.length; i++) {
+      final id = _queue[i].id;
+      if (_prayedIds.add(id)) {
+        // The order is fixed for this session, so the write need not hold
+        // up the page change.
+        unawaited(
+          ref
+              .read(prayerActivityStoreProvider)
+              .recordPrayed(id, TrustedClock.instance.nowMillis()),
+        );
+      }
+    }
+    setState(() => _page = page);
   }
 
   Future<void> _answered() async {
@@ -68,11 +85,11 @@ class _PrayModeScreenState extends ConsumerState<PrayModeScreen> {
     await ref
         .read(prayerListProvider.notifier)
         .markAnswered(item.id, note: note);
-    await _amen();
+    _next();
   }
 
   void _next() {
-    if (!mounted) return;
+    if (!mounted || _done) return;
     _pages.nextPage(
       duration: const Duration(milliseconds: 350),
       curve: Curves.easeOutCubic,
@@ -115,12 +132,15 @@ class _PrayModeScreenState extends ConsumerState<PrayModeScreen> {
               child: PageView.builder(
                 controller: _pages,
                 itemCount: _queue.length + 1,
-                onPageChanged: (page) => setState(() => _page = page),
+                onPageChanged: _onPageChanged,
                 itemBuilder: (context, index) => _SwipeCard(
                   controller: _pages,
                   index: index,
                   child: index == _queue.length
-                      ? _DoneCard(prayed: _prayed, onDone: () => context.pop())
+                      ? _DoneCard(
+                          prayed: _prayedIds.length,
+                          onDone: () => context.pop(),
+                        )
                       : _PrayerCardContent(
                           item: live[_queue[index].id] ?? _queue[index],
                         ),
@@ -150,7 +170,7 @@ class _PrayModeScreenState extends ConsumerState<PrayModeScreen> {
                           ],
                           Expanded(
                             child: FilledButton(
-                              onPressed: _amen,
+                              onPressed: _next,
                               child: Text(t.prayerNext),
                             ),
                           ),

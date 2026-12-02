@@ -29,11 +29,16 @@ class PrayerListScreen extends ConsumerWidget {
       for (final item in prayers)
         if (!item.isAnswered) item,
     ];
-    // Most recently answered first: the newest testimony on top.
-    final answered = [
-      for (final item in prayers)
-        if (item.isAnswered) item,
-    ]..sort((a, b) => b.answeredAt!.compareTo(a.answeredAt!));
+    // Most recently answered first: the newest testimony on top. Ties fall
+    // back to the list order, so every device shows the same order.
+    final answered =
+        [
+          for (final item in prayers)
+            if (item.isAnswered) item,
+        ]..sort((a, b) {
+          final byAnswered = b.answeredAt!.compareTo(a.answeredAt!);
+          return byAnswered != 0 ? byAnswered : comparePrayerItems(a, b);
+        });
     final reminderSupported = ref
         .read(prayerReminderProvider.notifier)
         .isSupported;

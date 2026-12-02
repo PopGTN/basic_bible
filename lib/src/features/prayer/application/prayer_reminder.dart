@@ -28,8 +28,13 @@ abstract interface class PrayerReminderScheduler {
   bool get isSupported;
 
   /// Schedules the reminder every day at [time], replacing any earlier one.
-  /// False when notifications are not allowed.
-  Future<bool> scheduleDaily(TimeOfDay time, PrayerReminderText text);
+  /// False when notifications are not allowed. With [askPermission] false
+  /// it never prompts (for rescheduling the user did not just ask for).
+  Future<bool> scheduleDaily(
+    TimeOfDay time,
+    PrayerReminderText text, {
+    bool askPermission = true,
+  });
 
   Future<void> cancel();
 }
@@ -57,11 +62,15 @@ class LocalPrayerReminderScheduler implements PrayerReminderScheduler {
       }.contains(defaultTargetPlatform);
 
   @override
-  Future<bool> scheduleDaily(TimeOfDay time, PrayerReminderText text) async {
+  Future<bool> scheduleDaily(
+    TimeOfDay time,
+    PrayerReminderText text, {
+    bool askPermission = true,
+  }) async {
     if (!isSupported) return false;
     final plugin = _notifications.plugin;
     if (!await _notifications.ensureReady(openActionName: text.openAction) ||
-        !await _notifications.requestPermission()) {
+        (askPermission && !await _notifications.requestPermission())) {
       return false;
     }
     try {
@@ -119,16 +128,18 @@ class LocalPrayerReminderScheduler implements PrayerReminderScheduler {
 
 /// The next [time] after [now]: later today, or tomorrow.
 tz.TZDateTime nextOccurrence(tz.TZDateTime now, TimeOfDay time) {
-  var next = tz.TZDateTime(
+  tz.TZDateTime at(int day) => tz.TZDateTime(
     now.location,
     now.year,
     now.month,
-    now.day,
+    day,
     time.hour,
     time.minute,
   );
-  if (!next.isAfter(now)) next = next.add(const Duration(days: 1));
-  return next;
+  final today = at(now.day);
+  // The next calendar day, not 24 hours on: across a daylight-saving change
+  // those differ by an hour, and the repeat keeps whatever time this gives.
+  return today.isAfter(now) ? today : at(now.day + 1);
 }
 
 /// The reminder as the user set it. Per device: a reminder belongs to the
@@ -182,10 +193,12 @@ class PrayerReminderNotifier extends StateNotifier<PrayerReminderSettings> {
   }
 
   /// Schedules the saved reminder again, e.g. at app start (the time zone
-  /// or app language may have changed). Does nothing when it is off.
+  /// or app language may have changed). Does nothing when it is off, and
+  /// never asks for permission: a prompt at app start would come out of
+  /// nowhere for someone who turned notifications off in system settings.
   Future<void> refresh(PrayerReminderText text) async {
     if (!state.enabled) return;
-    await _scheduler.scheduleDaily(state.time, text);
+    await _scheduler.scheduleDaily(state.time, text, askPermission: false);
   }
 }
 

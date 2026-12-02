@@ -14,13 +14,19 @@ const _john316 = PrayerVerse(bookId: 'JHN', chapter: 3, verse: 16);
 class _FakeScheduler implements PrayerReminderScheduler {
   bool allowed = true;
   TimeOfDay? scheduled;
+  bool? askedPermission;
   int cancels = 0;
 
   @override
   bool get isSupported => true;
 
   @override
-  Future<bool> scheduleDaily(TimeOfDay time, PrayerReminderText text) async {
+  Future<bool> scheduleDaily(
+    TimeOfDay time,
+    PrayerReminderText text, {
+    bool askPermission = true,
+  }) async {
+    askedPermission = askPermission;
     if (!allowed) return false;
     scheduled = time;
     return true;
@@ -122,6 +128,14 @@ void main() {
       );
     });
 
+    test('clips long text by characters, never splitting an emoji', () async {
+      final list = notifier();
+      final item = await list.add(
+        title: '🙏' * (PrayerListRepository.maxTitleLength + 5),
+      );
+      expect(item!.title, '🙏' * PrayerListRepository.maxTitleLength);
+    });
+
     test('answering keeps the date when only the note changes', () async {
       final list = notifier();
       final item = (await list.add(title: 'Job'))!;
@@ -176,6 +190,15 @@ void main() {
       expect(reminder.state.enabled, isFalse);
     });
 
+    test('refreshing at app start never asks for permission', () async {
+      final scheduler = _FakeScheduler();
+      final reminder = PrayerReminderNotifier(prefs, scheduler);
+      await reminder.enable(_text);
+      expect(scheduler.askedPermission, isTrue);
+      await reminder.refresh(_text);
+      expect(scheduler.askedPermission, isFalse);
+    });
+
     test('refreshing does nothing while it is off', () async {
       final scheduler = _FakeScheduler();
       await PrayerReminderNotifier(prefs, scheduler).refresh(_text);
@@ -189,6 +212,18 @@ void main() {
       expect(nextOccurrence(morning, eight), tz.TZDateTime.utc(2026, 12, 1, 8));
       final evening = tz.TZDateTime.utc(2026, 12, 1, 20);
       expect(nextOccurrence(evening, eight), tz.TZDateTime.utc(2026, 12, 2, 8));
+
+      // Clocks go back overnight: still 8:00 the next morning, not 7:00.
+      final toronto = tz.getLocation('America/Toronto');
+      final beforeChange = tz.TZDateTime(toronto, 2026, 10, 31, 20);
+      final next = nextOccurrence(beforeChange, eight);
+      expect((next.day, next.hour, next.minute), (1, 8, 0));
+      // Month end rolls over too.
+      final lastOfMonth = tz.TZDateTime.utc(2026, 12, 31, 20);
+      expect(
+        nextOccurrence(lastOfMonth, eight),
+        tz.TZDateTime.utc(2027, 1, 1, 8),
+      );
     });
   });
 }

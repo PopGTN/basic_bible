@@ -15,8 +15,11 @@ class _NoReminder implements PrayerReminderScheduler {
   @override
   bool get isSupported => false;
   @override
-  Future<bool> scheduleDaily(TimeOfDay time, PrayerReminderText text) async =>
-      false;
+  Future<bool> scheduleDaily(
+    TimeOfDay time,
+    PrayerReminderText text, {
+    bool askPermission = true,
+  }) async => false;
   @override
   Future<void> cancel() async {}
 }
@@ -184,6 +187,21 @@ void main() {
     await tester.fling(find.byType(PageView), const Offset(-600, 0), 1500);
     await tester.pumpAndSettle();
     expect(find.text('2 of 2'), findsOneWidget);
+
+    // Back and forward again: Mary still counts once.
+    await tester.fling(find.byType(PageView), const Offset(600, 0), 1500);
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 2; i++) {
+      await tester.fling(find.byType(PageView), const Offset(-600, 0), 1500);
+      await tester.pumpAndSettle();
+    }
+    // Swiping past a card counts as praying for it, as "Next" does.
+    expect(find.text('You prayed for 2 prayers.'), findsOneWidget);
+    final prefs = await SharedPreferences.getInstance();
+    expect(
+      prefs.getString('prayer_last_prayed'),
+      allOf(contains('p0'), contains('p1')),
+    );
   });
 
   testWidgets('tapping a verse shows it in a sheet with a way back', (

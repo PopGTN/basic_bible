@@ -2,6 +2,7 @@ import 'package:basic_bible/src/features/prayer/data/prayer_list_repository.dart
 import 'package:basic_bible/src/features/prayer/models/prayer_item.dart';
 import 'package:basic_bible/src/features/sync/application/auto_sync_scheduler.dart';
 import 'package:basic_bible/src/services/trusted_clock.dart';
+import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:uuid/uuid.dart';
 
@@ -145,8 +146,11 @@ class PrayerListNotifier extends StateNotifier<List<PrayerItem>> {
     _syncTrigger.schedule();
   }
 
+  /// Counts user-perceived characters, as the text fields' length limit
+  /// does: cutting UTF-16 units would drop text the field accepted, or split
+  /// an emoji in half.
   static String _clip(String text, int max) {
-    final trimmed = text.trim();
-    return trimmed.length <= max ? trimmed : trimmed.substring(0, max).trim();
+    final chars = text.trim().characters;
+    return chars.length <= max ? chars.string : chars.take(max).string.trim();
   }
 }
