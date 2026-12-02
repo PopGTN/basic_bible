@@ -191,59 +191,69 @@ class PrayerCard extends StatelessWidget {
     final answeredAt = item.answeredAt;
     final note = item.isAnswered ? item.answerNote : item.details;
 
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 4),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (answeredAt != null) ...[
-                Row(
-                  children: [
-                    Icon(
-                      Icons.check_circle,
-                      size: 16,
-                      color: theme.colorScheme.primary,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      t.prayerAnsweredOn(formatPrayerDate(context, answeredAt)),
-                      style: theme.textTheme.labelMedium?.copyWith(
+    // Full width whatever the content: the swipe-to-remove wrapper lays the
+    // card out in a Stack, which would otherwise let a card without a verse
+    // row shrink to its text.
+    return SizedBox(
+      width: double.infinity,
+      child: Card(
+        margin: const EdgeInsets.symmetric(vertical: 4),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (answeredAt != null) ...[
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.check_circle,
+                        size: 16,
                         color: theme.colorScheme.primary,
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
+                      const SizedBox(width: 6),
+                      Text(
+                        t.prayerAnsweredOn(
+                          formatPrayerDate(context, answeredAt),
+                        ),
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                ],
+                Text(item.title, style: theme.textTheme.titleMedium),
+                if (note.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    note,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+                  ),
+                ],
+                if (verse != null) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Icon(Icons.menu_book_outlined, size: 16, color: muted),
+                      const SizedBox(width: 6),
+                      Text(
+                        prayerVerseLabel(verse),
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
-              Text(item.title, style: theme.textTheme.titleMedium),
-              if (note.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text(
-                  note,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(color: muted),
-                ),
-              ],
-              if (verse != null) ...[
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Icon(Icons.menu_book_outlined, size: 16, color: muted),
-                    const SizedBox(width: 6),
-                    Text(
-                      prayerVerseLabel(verse),
-                      style: theme.textTheme.labelLarge?.copyWith(color: muted),
-                    ),
-                  ],
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),

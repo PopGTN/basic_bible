@@ -160,4 +160,13 @@ void main() {
     expect(find.text('New job'), findsOneWidget);
     expect(find.text('Started Monday'), findsOneWidget);
   });
+
+  testWidgets('cards span the list with or without a verse', (tester) async {
+    await _pumpApp(tester, prayers: ['Mary']);
+    final startCard = tester.getSize(find.byType(Card).first).width;
+    final prayerCard = tester.getSize(
+      find.ancestor(of: find.text('Mary'), matching: find.byType(Card)),
+    );
+    expect(prayerCard.width, startCard);
+  });
 }
