@@ -49,13 +49,16 @@ class SettingsSyncStore {
   };
 
   /// Null until the first successful settings sync on this device.
+  ///
+  /// Mirrors the cloud file, so it can also hold settings this app version
+  /// does not know (synced by a newer version); they are only carried along.
   Map<String, SettingEntry>? readBaseline() {
     if (!_baselineLoaded) {
       _baselineLoaded = true;
       final raw = _prefs.getString(baselineKey);
       _baseline = raw == null
           ? null
-          : switch (decodeSettingsDoc(raw, allowedKeys: keys)) {
+          : switch (decodeSettingsDoc(raw)) {
               SettingsSyncDocEntries(:final entries) => entries,
               _ => null, // unreadable: behave like a first sync
             };

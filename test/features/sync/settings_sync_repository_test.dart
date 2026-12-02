@@ -100,6 +100,34 @@ void main() {
     expect(tablet.prefs.getString('themeMode'), 'dark');
   });
 
+  test('settings from a newer app version survive an older device', () async {
+    drive.put(
+      AppDataFiles.settings,
+      encodeSettingsDoc({
+        'themeMode': const SettingEntry('dark', 50),
+        'from_newer_version': const SettingEntry(true, 50),
+      }),
+    );
+    final phone = await device({'themeMode': 'dark'});
+    await phone.pass();
+    await phone.edit('themeMode', 'light', 2000);
+
+    expect(await phone.pass(), isEmpty);
+
+    final cloud =
+        (decodeSettingsDoc(drive.contents[AppDataFiles.settings]!)
+                as SettingsSyncDocEntries)
+            .entries;
+    expect(cloud['themeMode']!.value, 'light');
+    expect(cloud['from_newer_version']!.value, true);
+    expect(phone.prefs.containsKey('from_newer_version'), isFalse);
+
+    // And the carried-over key does not defeat the single-lookup fast path.
+    drive.resetCounts();
+    await phone.pass();
+    expect((drive.lookups, drive.downloads, drive.uploads), (1, 0, 0));
+  });
+
   test('an unchanged state costs a single lookup', () async {
     final phone = await device({'themeMode': 'dark'});
     await phone.pass();

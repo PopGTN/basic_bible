@@ -69,8 +69,8 @@ sealed class SettingsSyncDoc {
   const SettingsSyncDoc();
 }
 
-/// A readable file. Unknown keys and bad entries have been skipped: a newer
-/// app version may sync settings this one does not know.
+/// A readable file. Bad entries have been skipped, and so have keys outside
+/// `allowedKeys` when it was given.
 class SettingsSyncDocEntries extends SettingsSyncDoc {
   const SettingsSyncDocEntries(this.entries);
   final Map<String, SettingEntry> entries;
@@ -86,10 +86,9 @@ class SettingsSyncDocCorrupt extends SettingsSyncDoc {
   const SettingsSyncDocCorrupt();
 }
 
-SettingsSyncDoc decodeSettingsDoc(
-  String raw, {
-  required Set<String> allowedKeys,
-}) {
+/// Pass [allowedKeys] to drop every other key; leave it null to keep them
+/// all (the sync must, so it can carry settings from newer app versions).
+SettingsSyncDoc decodeSettingsDoc(String raw, {Set<String>? allowedKeys}) {
   try {
     final decoded = jsonDecode(raw);
     if (decoded is! Map) return const SettingsSyncDocCorrupt();
@@ -101,7 +100,9 @@ SettingsSyncDoc decodeSettingsDoc(
     if (settings is! Map) return const SettingsSyncDocCorrupt();
     final result = <String, SettingEntry>{};
     settings.forEach((key, entry) {
-      if (key is! String || !allowedKeys.contains(key) || entry is! Map) {
+      if (key is! String ||
+          entry is! Map ||
+          (allowedKeys != null && !allowedKeys.contains(key))) {
         return;
       }
       final value = _decodeValue(entry['type'], entry['value']);

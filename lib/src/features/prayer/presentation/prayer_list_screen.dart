@@ -34,7 +34,7 @@ class _PrayerListScreenState extends ConsumerState<PrayerListScreen> {
     if (text.trim().isEmpty) return;
     _controller.clear();
     await ref.read(prayerListProvider.notifier).add(text);
-    _focusNode.requestFocus();
+    if (!mounted) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scrollController.hasClients) return;
       _scrollController.animateTo(
@@ -132,7 +132,10 @@ class _PrayerListScreenState extends ConsumerState<PrayerListScreen> {
                         ],
                         textCapitalization: TextCapitalization.sentences,
                         textInputAction: TextInputAction.done,
-                        onSubmitted: (_) => _add(),
+                        // onEditingComplete (not onSubmitted) keeps focus,
+                        // so the keyboard stays up for the next name instead
+                        // of closing and reopening on every add.
+                        onEditingComplete: _add,
                         decoration: InputDecoration(
                           hintText: t.prayerAddHint,
                           border: InputBorder.none,

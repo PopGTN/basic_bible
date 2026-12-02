@@ -8,7 +8,7 @@ import '../models/hymnal.dart';
 
 /// The search/browse results. Fixed-height rows built lazily, so even the
 /// 1,200-hymn books scroll smoothly on low-end phones.
-class HymnListView extends ConsumerWidget {
+class HymnListView extends ConsumerStatefulWidget {
   const HymnListView({super.key, required this.hymnal, required this.selected});
 
   final Hymnal hymnal;
@@ -17,7 +17,25 @@ class HymnListView extends ConsumerWidget {
   final int? selected;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HymnListView> createState() => _HymnListViewState();
+}
+
+class _HymnListViewState extends ConsumerState<HymnListView> {
+  /// Shared by the list and its scrollbar. Without it the scrollbar falls
+  /// back to the PrimaryScrollController, which a ListView only attaches to
+  /// on phones; on desktop, hovering the scrollbar then throws.
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hymnal = widget.hymnal;
+    final selected = widget.selected;
     final t = AppLocalizations.of(context)!;
     final results = ref.watch(hymnResultsProvider) ?? const <Hymn>[];
     final favorites = ref.watch(hymnFavoritesProvider(hymnal.info.id));
@@ -57,20 +75,29 @@ class HymnListView extends ConsumerWidget {
         ),
         Expanded(
           child: Scrollbar(
-            child: ListView.builder(
-              // One scroll position per book, kept across tab switches.
-              key: PageStorageKey('hymn-list-${hymnal.info.id}'),
-              itemExtent: rowHeight,
-              itemCount: results.length,
-              itemBuilder: (context, i) {
-                final hymn = results[i];
-                return _HymnRow(
-                  hymn: hymn,
-                  bookId: hymnal.info.id,
-                  isFavorite: favorites.contains(hymn.number),
-                  isSelected: hymn.number == selected,
-                );
-              },
+            controller: _scrollController,
+            // This Scrollbar replaces the one desktop platforms add by
+            // default; without this there would be two.
+            child: ScrollConfiguration(
+              behavior: ScrollConfiguration.of(
+                context,
+              ).copyWith(scrollbars: false),
+              child: ListView.builder(
+                controller: _scrollController,
+                // One scroll position per book, kept across tab switches.
+                key: PageStorageKey('hymn-list-${hymnal.info.id}'),
+                itemExtent: rowHeight,
+                itemCount: results.length,
+                itemBuilder: (context, i) {
+                  final hymn = results[i];
+                  return _HymnRow(
+                    hymn: hymn,
+                    bookId: hymnal.info.id,
+                    isFavorite: favorites.contains(hymn.number),
+                    isSelected: hymn.number == selected,
+                  );
+                },
+              ),
             ),
           ),
         ),

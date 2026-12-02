@@ -1,5 +1,6 @@
 import 'package:basic_bible/src/features/sync/data/app_data_sync.dart';
 import 'package:basic_bible/src/features/sync/data/drive_app_data_file_api.dart';
+import 'package:basic_bible/src/features/sync/models/sync_choices.dart';
 import 'package:basic_bible/src/features/sync/data/settings_merge_engine.dart';
 import 'package:basic_bible/src/features/sync/data/settings_sync_store.dart';
 import 'package:basic_bible/src/features/sync/models/settings_sync_codec.dart';
@@ -32,6 +33,9 @@ class SettingsSyncRepository implements AppDataDocumentSync {
   String get fileName => AppDataFiles.settings;
 
   @override
+  SyncDataType get dataType => SyncDataType.settings;
+
+  @override
   Future<void> sync(String accessToken, DriveAppDataFile? file) async {
     final baseline = _store.readBaseline();
     if (baseline != null &&
@@ -43,12 +47,18 @@ class SettingsSyncRepository implements AppDataDocumentSync {
     // Snapshot before going to the network: anything that differs from it
     // afterwards was edited mid-pass and must not be overwritten below.
     final local = _store.readLocalValues();
-    var remote = const <String, SettingEntry>{};
+    final remote = <String, SettingEntry>{};
+    // Settings a newer app version syncs that this one does not know. They
+    // go back to the cloud untouched: dropping them would delete them for
+    // every device on the newer version.
+    final unknownRemote = <String, SettingEntry>{};
     if (file != null) {
       final raw = await _api.download(accessToken, file.fileId);
-      switch (decodeSettingsDoc(raw, allowedKeys: _store.keys)) {
+      switch (decodeSettingsDoc(raw)) {
         case SettingsSyncDocEntries(:final entries):
-          remote = entries;
+          for (final MapEntry(:key, :value) in entries.entries) {
+            (_store.keys.contains(key) ? remote : unknownRemote)[key] = value;
+          }
         case SettingsSyncDocTooNew():
           // A newer app version owns this format; never overwrite it.
           debugPrint('Settings sync skipped: file needs a newer app.');
@@ -67,8 +77,9 @@ class SettingsSyncRepository implements AppDataDocumentSync {
       remote: remote,
       fallbackNow: _clock(),
     );
-    final mergedDoc = encodeSettingsDoc(result.merged);
-    if (result.merged.isNotEmpty &&
+    final cloudEntries = {...unknownRemote, ...result.merged};
+    final mergedDoc = encodeSettingsDoc(cloudEntries);
+    if (cloudEntries.isNotEmpty &&
         (file == null || file.digest != contentDigest(mergedDoc))) {
       await _api.upload(
         accessToken: accessToken,
@@ -80,7 +91,7 @@ class SettingsSyncRepository implements AppDataDocumentSync {
 
     // Baseline first: the change tracker compares against it, so the values
     // written next are seen as synced, not as new local edits.
-    await _store.writeBaseline(result.merged);
+    await _store.writeBaseline(cloudEntries);
     final current = _store.readLocalValues();
     final applied = <String>{};
     for (final MapEntry(:key, :value) in result.toApplyLocally.entries) {
