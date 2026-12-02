@@ -1947,15 +1947,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuPrayerList => 'Prayer List';
 
   @override
-  String get prayerAddHint => 'Add a name, event or request';
-
-  @override
-  String get prayerAddTooltip => 'Add to prayer list';
-
-  @override
-  String get prayerRemoveTooltip => 'Remove';
-
-  @override
   String get prayerRemoved => 'Removed from your prayer list';
 
   @override
@@ -1965,7 +1956,160 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerEmptyTitle => 'Your prayer list is empty';
 
   @override
-  String get prayerEmptyMessage => 'Add the names of people, events or requests you want to remember in prayer. Swipe a name left, or tap the X, to remove it.';
+  String get prayerEmptyMessage => 'Add the people, events and requests you want to remember in prayer. Swipe a prayer left to remove it.';
+
+  @override
+  String prayerTabPraying(int count) {
+    return 'Praying ($count)';
+  }
+
+  @override
+  String prayerTabAnswered(int count) {
+    return 'Answered ($count)';
+  }
+
+  @override
+  String get prayerAddAction => 'Add prayer';
+
+  @override
+  String get prayerStartPrayingTitle => 'Time to pray';
+
+  @override
+  String get prayerStartPraying => 'Start';
+
+  @override
+  String prayerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count prayers',
+      one: '1 prayer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prayerAnsweredOn(String date) {
+    return 'Answered $date';
+  }
+
+  @override
+  String get prayerAnsweredEmptyTitle => 'No answered prayers yet';
+
+  @override
+  String get prayerAnsweredEmptyMessage => 'When a prayer is answered, mark it as answered and it moves here: a record of God\'s faithfulness.';
+
+  @override
+  String get prayerNewTitle => 'New prayer';
+
+  @override
+  String get prayerEditTitle => 'Prayer';
+
+  @override
+  String get prayerNotFound => 'This prayer was removed.';
+
+  @override
+  String get prayerTitleLabel => 'Prayer';
+
+  @override
+  String get prayerTitleHint => 'Who or what are you praying for?';
+
+  @override
+  String get prayerDetailsLabel => 'Details';
+
+  @override
+  String get prayerDetailsHint => 'Anything you want to remember (optional)';
+
+  @override
+  String get prayerVerseAdd => 'Add a verse';
+
+  @override
+  String get prayerVerseHint => 'For example John 3:16 or Psalm 23';
+
+  @override
+  String get prayerVerseInvalid => 'That reference was not recognised';
+
+  @override
+  String get prayerVerseOpen => 'Open in the Bible';
+
+  @override
+  String get prayerVerseRemove => 'Remove verse';
+
+  @override
+  String get prayerMarkAnswered => 'Mark as answered';
+
+  @override
+  String get prayerMoveBack => 'Move back to praying';
+
+  @override
+  String get prayerDelete => 'Delete prayer';
+
+  @override
+  String get prayerAnswerEdit => 'Edit answer';
+
+  @override
+  String get prayerAnswerDialogTitle => 'How was it answered?';
+
+  @override
+  String get prayerAnswerDialogHint => 'Optional';
+
+  @override
+  String get prayerDiscardTitle => 'Discard your changes?';
+
+  @override
+  String get prayerDiscardAction => 'Discard';
+
+  @override
+  String get prayerKeepEditing => 'Keep editing';
+
+  @override
+  String prayerProgress(int current, int total) {
+    return '$current of $total';
+  }
+
+  @override
+  String get prayerAmen => 'Amen';
+
+  @override
+  String get prayerAnsweredAction => 'Answered';
+
+  @override
+  String get prayerSessionNone => 'Come back whenever you are ready to pray.';
+
+  @override
+  String prayerSessionDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You prayed for $count prayers.',
+      one: 'You prayed for 1 prayer.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prayerSessionClose => 'Done';
+
+  @override
+  String get prayerReminderTitle => 'Daily reminder';
+
+  @override
+  String get prayerReminderSubtitle => 'A notification each day to pray';
+
+  @override
+  String get prayerReminderTime => 'Time';
+
+  @override
+  String get prayerReminderDenied => 'Notifications are off for Basic Bible. Allow them in your device settings to get the reminder.';
+
+  @override
+  String get prayerReminderNotificationTitle => 'Time to pray';
+
+  @override
+  String get prayerReminderNotificationBody => 'Take a moment with your prayer list.';
+
+  @override
+  String get prayerSelectionAction => 'Pray';
 
   @override
   String get menuVersesOfTheDay => 'Verses of the Day';

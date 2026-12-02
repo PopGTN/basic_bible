@@ -1947,15 +1947,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get menuPrayerList => 'Lista de oración';
 
   @override
-  String get prayerAddHint => 'Añade un nombre, un evento o una petición';
-
-  @override
-  String get prayerAddTooltip => 'Añadir a la lista de oración';
-
-  @override
-  String get prayerRemoveTooltip => 'Quitar';
-
-  @override
   String get prayerRemoved => 'Quitado de tu lista de oración';
 
   @override
@@ -1965,7 +1956,160 @@ class AppLocalizationsEs extends AppLocalizations {
   String get prayerEmptyTitle => 'Tu lista de oración está vacía';
 
   @override
-  String get prayerEmptyMessage => 'Añade los nombres de personas, eventos o peticiones que quieras recordar en oración. Desliza un nombre hacia la izquierda, o toca la X, para quitarlo.';
+  String get prayerEmptyMessage => 'Añade las personas, eventos y peticiones que quieras recordar en oración. Desliza una oración hacia la izquierda para quitarla.';
+
+  @override
+  String prayerTabPraying(int count) {
+    return 'Orando ($count)';
+  }
+
+  @override
+  String prayerTabAnswered(int count) {
+    return 'Respondidas ($count)';
+  }
+
+  @override
+  String get prayerAddAction => 'Añadir oración';
+
+  @override
+  String get prayerStartPrayingTitle => 'Tiempo de orar';
+
+  @override
+  String get prayerStartPraying => 'Empezar';
+
+  @override
+  String prayerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count oraciones',
+      one: '1 oración',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prayerAnsweredOn(String date) {
+    return 'Respondida el $date';
+  }
+
+  @override
+  String get prayerAnsweredEmptyTitle => 'Aún no hay oraciones respondidas';
+
+  @override
+  String get prayerAnsweredEmptyMessage => 'Cuando una oración sea respondida, márcala como respondida y pasará aquí: un recuerdo de la fidelidad de Dios.';
+
+  @override
+  String get prayerNewTitle => 'Nueva oración';
+
+  @override
+  String get prayerEditTitle => 'Oración';
+
+  @override
+  String get prayerNotFound => 'Esta oración fue quitada.';
+
+  @override
+  String get prayerTitleLabel => 'Oración';
+
+  @override
+  String get prayerTitleHint => '¿Por quién o por qué oras?';
+
+  @override
+  String get prayerDetailsLabel => 'Detalles';
+
+  @override
+  String get prayerDetailsHint => 'Lo que quieras recordar (opcional)';
+
+  @override
+  String get prayerVerseAdd => 'Añadir un versículo';
+
+  @override
+  String get prayerVerseHint => 'Por ejemplo Juan 3:16 o Salmo 23';
+
+  @override
+  String get prayerVerseInvalid => 'No se reconoció esa referencia';
+
+  @override
+  String get prayerVerseOpen => 'Abrir en la Biblia';
+
+  @override
+  String get prayerVerseRemove => 'Quitar versículo';
+
+  @override
+  String get prayerMarkAnswered => 'Marcar como respondida';
+
+  @override
+  String get prayerMoveBack => 'Volver a orar por ella';
+
+  @override
+  String get prayerDelete => 'Eliminar oración';
+
+  @override
+  String get prayerAnswerEdit => 'Editar respuesta';
+
+  @override
+  String get prayerAnswerDialogTitle => '¿Cómo fue respondida?';
+
+  @override
+  String get prayerAnswerDialogHint => 'Opcional';
+
+  @override
+  String get prayerDiscardTitle => '¿Descartar los cambios?';
+
+  @override
+  String get prayerDiscardAction => 'Descartar';
+
+  @override
+  String get prayerKeepEditing => 'Seguir editando';
+
+  @override
+  String prayerProgress(int current, int total) {
+    return '$current de $total';
+  }
+
+  @override
+  String get prayerAmen => 'Amén';
+
+  @override
+  String get prayerAnsweredAction => 'Respondida';
+
+  @override
+  String get prayerSessionNone => 'Vuelve cuando estés listo para orar.';
+
+  @override
+  String prayerSessionDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Oraste por $count peticiones.',
+      one: 'Oraste por 1 petición.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prayerSessionClose => 'Listo';
+
+  @override
+  String get prayerReminderTitle => 'Recordatorio diario';
+
+  @override
+  String get prayerReminderSubtitle => 'Una notificación cada día para orar';
+
+  @override
+  String get prayerReminderTime => 'Hora';
+
+  @override
+  String get prayerReminderDenied => 'Las notificaciones están desactivadas para Basic Bible. Permítelas en los ajustes del dispositivo para recibir el recordatorio.';
+
+  @override
+  String get prayerReminderNotificationTitle => 'Tiempo de orar';
+
+  @override
+  String get prayerReminderNotificationBody => 'Dedica un momento a tu lista de oración.';
+
+  @override
+  String get prayerSelectionAction => 'Orar';
 
   @override
   String get menuVersesOfTheDay => 'Versículos del día';

@@ -1,155 +1,301 @@
 import 'package:basic_bible/l10n/app_localizations.dart';
 import 'package:basic_bible/src/features/prayer/application/prayer_providers.dart';
+import 'package:basic_bible/src/features/prayer/application/prayer_reminder.dart';
+import 'package:basic_bible/src/features/prayer/application/prayer_verse_text.dart';
 import 'package:basic_bible/src/features/prayer/models/prayer_item.dart';
+import 'package:basic_bible/src/features/prayer/presentation/prayer_editor_screen.dart';
+import 'package:basic_bible/src/features/prayer/presentation/prayer_reminder_sheet.dart';
 import 'package:basic_bible/src/widgets/app_back_button.dart';
-import 'package:basic_bible/src/features/prayer/data/prayer_list_repository.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
-/// A personal list of people, events and requests to remember in prayer.
-/// Names are added at the bottom and removed by swiping or with the X.
-class PrayerListScreen extends ConsumerStatefulWidget {
+/// The prayer list: prayers being prayed for and answered prayers, each in
+/// its own tab. "Start praying" goes through the open ones one at a time.
+class PrayerListScreen extends ConsumerWidget {
   const PrayerListScreen({super.key});
 
-  @override
-  ConsumerState<PrayerListScreen> createState() => _PrayerListScreenState();
-}
-
-class _PrayerListScreenState extends ConsumerState<PrayerListScreen> {
-  final TextEditingController _controller = TextEditingController();
-  final FocusNode _focusNode = FocusNode();
-  final ScrollController _scrollController = ScrollController();
+  static const routePath = '/home/prayer-list';
+  static const prayRoutePath = '/home/prayer-list/pray';
 
   @override
-  void dispose() {
-    _controller.dispose();
-    _focusNode.dispose();
-    _scrollController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _add() async {
-    final text = _controller.text;
-    if (text.trim().isEmpty) return;
-    _controller.clear();
-    await ref.read(prayerListProvider.notifier).add(text);
-    if (!mounted) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_scrollController.hasClients) return;
-      _scrollController.animateTo(
-        _scrollController.position.maxScrollExtent,
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOut,
-      );
-    });
-  }
-
-  void _remove(PrayerItem item) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context)!;
-    final notifier = ref.read(prayerListProvider.notifier);
-    notifier.remove(item.id);
-    ScaffoldMessenger.of(context)
-      ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(t.prayerRemoved),
-          action: SnackBarAction(
-            label: t.prayerUndo,
-            onPressed: () => notifier.restore(item),
+    final prayers = ref.watch(prayerListProvider);
+    final praying = [
+      for (final item in prayers)
+        if (!item.isAnswered) item,
+    ];
+    // Most recently answered first: the newest testimony on top.
+    final answered = [
+      for (final item in prayers)
+        if (item.isAnswered) item,
+    ]..sort((a, b) => b.answeredAt!.compareTo(a.answeredAt!));
+    final reminderSupported = ref
+        .read(prayerReminderProvider.notifier)
+        .isSupported;
+
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          leading: const AppBackButton(fallbackRoute: '/home'),
+          title: Text(t.menuPrayerList),
+          actions: [
+            if (reminderSupported)
+              IconButton(
+                tooltip: t.prayerReminderTitle,
+                icon: Icon(
+                  ref.watch(prayerReminderProvider).enabled
+                      ? Icons.notifications_active_outlined
+                      : Icons.notifications_none_outlined,
+                ),
+                onPressed: () => showPrayerReminderSheet(context),
+              ),
+          ],
+          bottom: TabBar(
+            tabs: [
+              Tab(text: t.prayerTabPraying(praying.length)),
+              Tab(text: t.prayerTabAnswered(answered.length)),
+            ],
           ),
         ),
-      );
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: () => context.push(PrayerEditorScreen.newRoutePath),
+          icon: const Icon(Icons.add),
+          label: Text(t.prayerAddAction),
+        ),
+        body: SafeArea(
+          top: false,
+          child: TabBarView(
+            children: [
+              _PrayerTab(
+                prayers: praying,
+                header: praying.isEmpty
+                    ? null
+                    : _StartPrayingCard(praying.length),
+                empty: _EmptyState(
+                  icon: Icons.favorite_border,
+                  title: t.prayerEmptyTitle,
+                  message: t.prayerEmptyMessage,
+                ),
+              ),
+              _PrayerTab(
+                prayers: answered,
+                empty: _EmptyState(
+                  icon: Icons.check_circle_outline,
+                  title: t.prayerAnsweredEmptyTitle,
+                  message: t.prayerAnsweredEmptyMessage,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
+}
+
+class _PrayerTab extends ConsumerWidget {
+  const _PrayerTab({required this.prayers, required this.empty, this.header});
+
+  final List<PrayerItem> prayers;
+  final Widget empty;
+  final Widget? header;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (prayers.isEmpty) return empty;
+    final header = this.header;
+    return ListView.builder(
+      // Room for the floating "Add prayer" button below the last card.
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 88),
+      itemCount: prayers.length + (header == null ? 0 : 1),
+      itemBuilder: (context, index) {
+        if (header != null && index == 0) return header;
+        final item = prayers[index - (header == null ? 0 : 1)];
+        return _DismissiblePrayerCard(key: ValueKey(item.id), item: item);
+      },
+    );
+  }
+}
+
+/// Swipe away to remove, with Undo.
+class _DismissiblePrayerCard extends ConsumerWidget {
+  const _DismissiblePrayerCard({super.key, required this.item});
+
+  final PrayerItem item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = Theme.of(context).colorScheme;
+    return Dismissible(
+      key: ValueKey('dismiss-${item.id}'),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        margin: const EdgeInsets.symmetric(vertical: 4),
+        decoration: BoxDecoration(
+          color: colors.errorContainer,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 20),
+        child: Icon(Icons.delete_outline, color: colors.onErrorContainer),
+      ),
+      onDismissed: (_) => removePrayerWithUndo(context, ref, item),
+      child: PrayerCard(
+        item: item,
+        onTap: () => context.push(PrayerEditorScreen.editRoutePath(item.id)),
+      ),
+    );
+  }
+}
+
+/// Removes [item] and offers Undo.
+void removePrayerWithUndo(
+  BuildContext context,
+  WidgetRef ref,
+  PrayerItem item,
+) {
+  final t = AppLocalizations.of(context)!;
+  final notifier = ref.read(prayerListProvider.notifier);
+  notifier.remove(item.id);
+  ScaffoldMessenger.of(context)
+    ..clearSnackBars()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(t.prayerRemoved),
+        action: SnackBarAction(
+          label: t.prayerUndo,
+          onPressed: () => notifier.restore(item),
+        ),
+      ),
+    );
+}
+
+/// One prayer as a card: title, the start of its details, its verse, and
+/// for answered prayers when and how.
+class PrayerCard extends StatelessWidget {
+  const PrayerCard({super.key, required this.item, this.onTap});
+
+  final PrayerItem item;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
-    final items = ref.watch(prayerListProvider);
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final verse = item.verse;
+    final answeredAt = item.answeredAt;
+    final note = item.isAnswered ? item.answerNote : item.details;
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(fallbackRoute: '/home'),
-        title: Text(t.menuPrayerList),
-      ),
-      body: SafeArea(
-        top: false,
-        child: Column(
-          children: [
-            Expanded(
-              child: items.isEmpty
-                  ? const _EmptyPrayerList()
-                  : ListView.separated(
-                      controller: _scrollController,
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      itemCount: items.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
-                      itemBuilder: (context, index) {
-                        final item = items[index];
-                        return Dismissible(
-                          key: ValueKey(item.id),
-                          direction: DismissDirection.endToStart,
-                          background: Container(
-                            color: colors.errorContainer,
-                            alignment: Alignment.centerRight,
-                            padding: const EdgeInsets.only(right: 20),
-                            child: Icon(
-                              Icons.delete_outline,
-                              color: colors.onErrorContainer,
-                            ),
-                          ),
-                          onDismissed: (_) => _remove(item),
-                          child: ListTile(
-                            leading: const Icon(Icons.favorite_border),
-                            title: Text(item.text),
-                            trailing: IconButton(
-                              tooltip: t.prayerRemoveTooltip,
-                              icon: const Icon(Icons.close),
-                              onPressed: () => _remove(item),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-            ),
-            Material(
-              color: colors.surfaceContainer,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-                child: Row(
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (answeredAt != null) ...[
+                Row(
                   children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _controller,
-                        focusNode: _focusNode,
-                        minLines: 1,
-                        maxLines: 3,
-                        inputFormatters: [
-                          LengthLimitingTextInputFormatter(
-                            PrayerListRepository.maxTextLength,
-                          ),
-                        ],
-                        textCapitalization: TextCapitalization.sentences,
-                        textInputAction: TextInputAction.done,
-                        // onEditingComplete (not onSubmitted) keeps focus,
-                        // so the keyboard stays up for the next name instead
-                        // of closing and reopening on every add.
-                        onEditingComplete: _add,
-                        decoration: InputDecoration(
-                          hintText: t.prayerAddHint,
-                          border: InputBorder.none,
-                        ),
-                      ),
+                    Icon(
+                      Icons.check_circle,
+                      size: 16,
+                      color: theme.colorScheme.primary,
                     ),
-                    IconButton.filled(
-                      tooltip: t.prayerAddTooltip,
-                      icon: const Icon(Icons.add),
-                      onPressed: _add,
+                    const SizedBox(width: 6),
+                    Text(
+                      t.prayerAnsweredOn(formatPrayerDate(context, answeredAt)),
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.primary,
+                      ),
                     ),
                   ],
                 ),
+                const SizedBox(height: 6),
+              ],
+              Text(item.title, style: theme.textTheme.titleMedium),
+              if (note.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  note,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+                ),
+              ],
+              if (verse != null) ...[
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Icon(Icons.menu_book_outlined, size: 16, color: muted),
+                    const SizedBox(width: 6),
+                    Text(
+                      prayerVerseLabel(verse),
+                      style: theme.textTheme.labelLarge?.copyWith(color: muted),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "1 Dec 2026" in the app's language.
+String formatPrayerDate(BuildContext context, int millis) => DateFormat.yMMMd(
+  Localizations.localeOf(context).toLanguageTag(),
+).format(DateTime.fromMillisecondsSinceEpoch(millis));
+
+class _StartPrayingCard extends StatelessWidget {
+  const _StartPrayingCard(this.count);
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      color: theme.colorScheme.primaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    t.prayerStartPrayingTitle,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: theme.colorScheme.onPrimaryContainer,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    t.prayerCount(count),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onPrimaryContainer,
+                    ),
+                  ),
+                ],
               ),
+            ),
+            FilledButton.icon(
+              onPressed: () => context.push(PrayerListScreen.prayRoutePath),
+              icon: const Icon(Icons.play_arrow_rounded),
+              label: Text(t.prayerStartPraying),
             ),
           ],
         ),
@@ -158,32 +304,41 @@ class _PrayerListScreenState extends ConsumerState<PrayerListScreen> {
   }
 }
 
-class _EmptyPrayerList extends StatelessWidget {
-  const _EmptyPrayerList();
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({
+    required this.icon,
+    required this.title,
+    required this.message,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.favorite_border, size: 48, color: colors.outline),
+            Icon(icon, size: 48, color: colors.outline),
             const SizedBox(height: 16),
             Text(
-              t.prayerEmptyTitle,
-              style: Theme.of(context).textTheme.titleMedium,
+              title,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
             Text(
-              t.prayerEmptyMessage,
+              message,
               textAlign: TextAlign.center,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
           ],
         ),

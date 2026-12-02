@@ -20,7 +20,18 @@ Use `TODO_STATUS.md` beside this file as the execution tracker:
 - The app has translation selection for Bible data with `kjv`, `asv`, and `web` currently defined in code.
 - UI scaffolding exists for authentication, settings, themes, language selection, and menu-driven feature areas.
 - Personal notes/highlights now exist as a separate user-data feature with a reader selection bar, note editor, and Notes screen.
-- The prayer list (`lib/src/features/prayer/`) is a persistent, undoable list at `/home/prayer-list`.
+- The prayer list (`lib/src/features/prayer/`, `/home/prayer-list`): prayers with a title, optional
+  details and an optional Bible passage (`PrayerVerse`), in "Praying" and "Answered" tabs.
+  `/home/prayer-list/pray` is Pray mode (one card at a time, least recently prayed first);
+  when each was last prayed is device-only (`PrayerActivityStore`), deliberately outside the
+  synced record so a prayer session cannot overwrite an edit made on another device.
+  `PrayerItem` keeps JSON fields it does not know (`unknownFields`), so older versions never
+  drop data newer ones add; the title is stored under the old key `text`. The reader's
+  selection bar has a "Pray" action that starts a prayer with the selected passage.
+  The daily reminder (`prayer_reminder.dart`, per device, Android/iOS/macOS) is a repeating
+  local notification using an inexact alarm; all notifications share
+  `services/local_notifications.dart`.
+- It is a persistent, undoable list.
   It is stored in SharedPreferences (`PrayerListRepository`); removals are kept as
   hidden tombstones for 60 days. When signed in with Google it syncs as ONE file,
   `prayer_list.sync`, in the Drive appDataFolder (`PrayerSyncRepository`, merge rules

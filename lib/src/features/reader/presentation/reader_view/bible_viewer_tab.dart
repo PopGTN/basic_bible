@@ -38,6 +38,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:basic_bible/src/features/prayer/models/prayer_item.dart';
+import 'package:basic_bible/src/features/prayer/presentation/prayer_editor_screen.dart';
+import 'package:go_router/go_router.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -387,6 +390,31 @@ class _BibleViewerTabState extends ConsumerState<BibleViewerTab> {
     ref.read(currentReferenceProvider.notifier).setReference(targetReference);
   }
 
+  /// Starts a new prayer with the selected passage attached: the selected
+  /// verses as one range when they share a chapter, else the first verse.
+  void _handlePrayPressed(List<BibleReference> selected) {
+    if (selected.isEmpty) return;
+    final sorted = [...selected]..sort(compareReferencesInReadingOrder);
+    final first = sorted.first;
+    final last = sorted.last;
+    final oneChapter = sorted.every(
+      (r) => r.bookId == first.bookId && r.chapter == first.chapter,
+    );
+    final end = last.verse;
+    _clearSelectionUi();
+    context.push(
+      PrayerEditorScreen.newRoutePath,
+      extra: PrayerVerse(
+        bookId: first.bookId,
+        chapter: first.chapter,
+        verse: first.verse,
+        endVerse: oneChapter && end != null && end > (first.verse ?? end)
+            ? end
+            : null,
+      ),
+    );
+  }
+
   void _clearSelectionUi() {
     ref.read(selectedVersesProvider.notifier).clear();
     ref.read(highlightPaletteExpandedProvider.notifier).state = false;
@@ -506,6 +534,7 @@ class _BibleViewerTabState extends ConsumerState<BibleViewerTab> {
               books,
               copiedMessage: AppLocalizations.of(context)!.shareTextCopied,
             ),
+            onPrayPressed: () => _handlePrayPressed(selectedVerses),
           ),
         ),
       ),

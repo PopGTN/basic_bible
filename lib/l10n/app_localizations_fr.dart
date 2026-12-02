@@ -1947,15 +1947,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get menuPrayerList => 'Liste de prières';
 
   @override
-  String get prayerAddHint => 'Ajouter un nom, un événement ou une demande';
-
-  @override
-  String get prayerAddTooltip => 'Ajouter à la liste de prière';
-
-  @override
-  String get prayerRemoveTooltip => 'Retirer';
-
-  @override
   String get prayerRemoved => 'Retiré de votre liste de prière';
 
   @override
@@ -1965,7 +1956,160 @@ class AppLocalizationsFr extends AppLocalizations {
   String get prayerEmptyTitle => 'Votre liste de prière est vide';
 
   @override
-  String get prayerEmptyMessage => 'Ajoutez les noms de personnes, d\'événements ou de demandes dont vous voulez vous souvenir dans la prière. Glissez un nom vers la gauche, ou touchez le X, pour le retirer.';
+  String get prayerEmptyMessage => 'Ajoutez les personnes, événements et demandes dont vous voulez vous souvenir dans la prière. Glissez une prière vers la gauche pour la retirer.';
+
+  @override
+  String prayerTabPraying(int count) {
+    return 'En prière ($count)';
+  }
+
+  @override
+  String prayerTabAnswered(int count) {
+    return 'Exaucées ($count)';
+  }
+
+  @override
+  String get prayerAddAction => 'Ajouter une prière';
+
+  @override
+  String get prayerStartPrayingTitle => 'Temps de prière';
+
+  @override
+  String get prayerStartPraying => 'Commencer';
+
+  @override
+  String prayerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count prières',
+      one: '1 prière',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prayerAnsweredOn(String date) {
+    return 'Exaucée le $date';
+  }
+
+  @override
+  String get prayerAnsweredEmptyTitle => 'Aucune prière exaucée pour l\'instant';
+
+  @override
+  String get prayerAnsweredEmptyMessage => 'Quand une prière est exaucée, marquez-la comme exaucée : elle viendra ici, en souvenir de la fidélité de Dieu.';
+
+  @override
+  String get prayerNewTitle => 'Nouvelle prière';
+
+  @override
+  String get prayerEditTitle => 'Prière';
+
+  @override
+  String get prayerNotFound => 'Cette prière a été retirée.';
+
+  @override
+  String get prayerTitleLabel => 'Prière';
+
+  @override
+  String get prayerTitleHint => 'Pour qui ou pour quoi priez-vous ?';
+
+  @override
+  String get prayerDetailsLabel => 'Détails';
+
+  @override
+  String get prayerDetailsHint => 'Ce que vous voulez retenir (facultatif)';
+
+  @override
+  String get prayerVerseAdd => 'Ajouter un verset';
+
+  @override
+  String get prayerVerseHint => 'Par exemple Jean 3:16 ou Psaume 23';
+
+  @override
+  String get prayerVerseInvalid => 'Cette référence n\'a pas été reconnue';
+
+  @override
+  String get prayerVerseOpen => 'Ouvrir dans la Bible';
+
+  @override
+  String get prayerVerseRemove => 'Retirer le verset';
+
+  @override
+  String get prayerMarkAnswered => 'Marquer comme exaucée';
+
+  @override
+  String get prayerMoveBack => 'Remettre en prière';
+
+  @override
+  String get prayerDelete => 'Supprimer la prière';
+
+  @override
+  String get prayerAnswerEdit => 'Modifier la réponse';
+
+  @override
+  String get prayerAnswerDialogTitle => 'Comment a-t-elle été exaucée ?';
+
+  @override
+  String get prayerAnswerDialogHint => 'Facultatif';
+
+  @override
+  String get prayerDiscardTitle => 'Abandonner vos modifications ?';
+
+  @override
+  String get prayerDiscardAction => 'Abandonner';
+
+  @override
+  String get prayerKeepEditing => 'Continuer';
+
+  @override
+  String prayerProgress(int current, int total) {
+    return '$current sur $total';
+  }
+
+  @override
+  String get prayerAmen => 'Amen';
+
+  @override
+  String get prayerAnsweredAction => 'Exaucée';
+
+  @override
+  String get prayerSessionNone => 'Revenez quand vous serez prêt à prier.';
+
+  @override
+  String prayerSessionDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vous avez prié pour $count sujets.',
+      one: 'Vous avez prié pour 1 sujet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prayerSessionClose => 'Terminé';
+
+  @override
+  String get prayerReminderTitle => 'Rappel quotidien';
+
+  @override
+  String get prayerReminderSubtitle => 'Une notification chaque jour pour prier';
+
+  @override
+  String get prayerReminderTime => 'Heure';
+
+  @override
+  String get prayerReminderDenied => 'Les notifications sont désactivées pour Basic Bible. Autorisez-les dans les réglages de l\'appareil pour recevoir le rappel.';
+
+  @override
+  String get prayerReminderNotificationTitle => 'Temps de prière';
+
+  @override
+  String get prayerReminderNotificationBody => 'Prenez un moment avec votre liste de prière.';
+
+  @override
+  String get prayerSelectionAction => 'Prier';
 
   @override
   String get menuVersesOfTheDay => 'Versets du jour';

@@ -12,7 +12,7 @@ import 'fake_app_data_drive.dart';
 PrayerItem item(String id, String text, int created, {int? updated}) =>
     PrayerItem(
       id: id,
-      text: text,
+      title: text,
       createdAt: created,
       updatedAt: updated ?? created,
     );
@@ -60,7 +60,7 @@ void main() {
   test('first sync uploads the local list', () async {
     await store.writeAll([item('a', 'Mary', 1)]);
     await pass();
-    expect(cloudItems(drive).single.text, 'Mary');
+    expect(cloudItems(drive).single.title, 'Mary');
     expect(drive.downloads, 0);
   });
 
@@ -73,7 +73,7 @@ void main() {
   test('a new device receives the list from Drive', () async {
     drive.put(_file, encodeLwwDoc(1, [item('a', 'Mary', 1)]));
     await pass();
-    expect(store.readAll().single.text, 'Mary');
+    expect(store.readAll().single.title, 'Mary');
     expect(localChanges, 1);
     expect(drive.uploads, 0);
   });
@@ -82,8 +82,8 @@ void main() {
     drive.put(_file, encodeLwwDoc(1, [item('a', 'Mary', 1)]));
     await store.writeAll([item('b', 'John', 2)]);
     await pass();
-    expect(store.readAll().map((i) => i.text), ['Mary', 'John']);
-    expect(cloudItems(drive).map((i) => i.text), ['Mary', 'John']);
+    expect(store.readAll().map((i) => i.title), ['Mary', 'John']);
+    expect(cloudItems(drive).map((i) => i.title), ['Mary', 'John']);
   });
 
   test('a removal on one device reaches the other', () async {
@@ -119,7 +119,7 @@ void main() {
     drive.put(_file, 'garbage');
     await store.writeAll([item('a', 'Mary', 1)]);
     await pass();
-    expect(cloudItems(drive).single.text, 'Mary');
+    expect(cloudItems(drive).single.title, 'Mary');
   });
 
   test('a file from a newer app version is never overwritten', () async {
@@ -128,7 +128,7 @@ void main() {
     await store.writeAll([item('a', 'Mary', 1)]);
     await pass();
     expect(drive.contents[_file], newer);
-    expect(store.readAll().single.text, 'Mary');
+    expect(store.readAll().single.title, 'Mary');
   });
 
   test('prayers added while the sync runs are kept', () async {

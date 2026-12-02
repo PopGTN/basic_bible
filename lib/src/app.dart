@@ -17,7 +17,13 @@ import 'features/hymns/presentation/manage_repos_screen.dart';
 import 'features/reader/models/reader_deep_link.dart';
 import 'features/library/presentation/versions_screen.dart';
 import 'features/annotations/presentation/notes_screen.dart';
+import 'features/prayer/application/prayer_reminder.dart';
+import 'features/prayer/models/prayer_item.dart';
+import 'features/prayer/presentation/pray_mode_screen.dart';
+import 'features/prayer/presentation/prayer_editor_screen.dart';
 import 'features/prayer/presentation/prayer_list_screen.dart';
+import 'features/prayer/presentation/prayer_reminder_sheet.dart';
+import 'services/local_notifications.dart';
 import 'features/sync/presentation/delete_data_screen.dart';
 import 'features/sync/presentation/sync_choices_screen.dart';
 import 'views/placeholder/other_screen.dart';
@@ -146,6 +152,27 @@ class _MyAppState extends ConsumerState<MyApp> {
             GoRoute(
               path: 'prayer-list',
               builder: (context, state) => const PrayerListScreen(),
+              routes: [
+                // Before ':id', which would otherwise match them.
+                GoRoute(
+                  path: 'new',
+                  builder: (context, state) => PrayerEditorScreen(
+                    initialVerse: switch (state.extra) {
+                      final PrayerVerse verse => verse,
+                      _ => null,
+                    },
+                  ),
+                ),
+                GoRoute(
+                  path: 'pray',
+                  builder: (context, state) => const PrayModeScreen(),
+                ),
+                GoRoute(
+                  path: ':id',
+                  builder: (context, state) =>
+                      PrayerEditorScreen(prayerId: state.pathParameters['id']),
+                ),
+              ],
             ),
             GoRoute(
               path: 'translations',
@@ -234,10 +261,47 @@ class _MyAppState extends ConsumerState<MyApp> {
       },
     );
     Future.microtask(_runRetentionCleanupIfDue);
+    _setUpPrayerReminder();
+  }
+
+  StreamSubscription<String>? _notificationTaps;
+
+  /// Tapping the prayer reminder opens the prayer list. The reminder is
+  /// scheduled again at start and when the language changes (the time zone
+  /// or its text may have changed). Users without a reminder pay nothing:
+  /// the notification plugin is not even initialised for them here.
+  void _setUpPrayerReminder() {
+    final reminder = ref.read(prayerReminderProvider.notifier);
+    if (!reminder.isSupported) return;
+    _notificationTaps = LocalNotifications.instance.taps.listen(
+      _openFromNotification,
+    );
+    Future<void> refresh() =>
+        reminder.refresh(prayerReminderTextFor(ref.read(languageProvider)));
+    ref.listenManual(languageProvider, (_, _) => refresh());
+    Future.microtask(() async {
+      if (!ref.read(prayerReminderProvider).enabled) return;
+      final text = prayerReminderTextFor(ref.read(languageProvider));
+      if (!await LocalNotifications.instance.ensureReady(
+        openActionName: text.openAction,
+      )) {
+        return;
+      }
+      final payload = await LocalNotifications.instance.launchPayload();
+      if (payload != null) _openFromNotification(payload);
+      await refresh();
+    });
+  }
+
+  void _openFromNotification(String payload) {
+    if (payload == prayerReminderPayload) {
+      _router.go(PrayerListScreen.routePath);
+    }
   }
 
   @override
   void dispose() {
+    _notificationTaps?.cancel();
     _stopConnectivityListener();
     _appLifecycleListener.dispose();
     super.dispose();

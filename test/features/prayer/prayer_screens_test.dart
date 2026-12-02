@@ -1,0 +1,163 @@
+import 'package:basic_bible/l10n/app_localizations.dart';
+import 'package:basic_bible/src/features/prayer/application/prayer_reminder.dart';
+import 'package:basic_bible/src/features/prayer/models/prayer_item.dart';
+import 'package:basic_bible/src/features/prayer/presentation/pray_mode_screen.dart';
+import 'package:basic_bible/src/features/prayer/presentation/prayer_editor_screen.dart';
+import 'package:basic_bible/src/features/prayer/presentation/prayer_list_screen.dart';
+import 'package:basic_bible/src/services/shared_preferences_provider.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _NoReminder implements PrayerReminderScheduler {
+  @override
+  bool get isSupported => false;
+  @override
+  Future<bool> scheduleDaily(TimeOfDay time, PrayerReminderText text) async =>
+      false;
+  @override
+  Future<void> cancel() async {}
+}
+
+Future<void> _pumpApp(WidgetTester tester, {List<String>? prayers}) async {
+  SharedPreferences.setMockInitialValues({
+    if (prayers != null)
+      'prayer_list': [
+        for (final (i, title) in prayers.indexed)
+          PrayerItem(
+            id: 'p$i',
+            title: title,
+            createdAt: i,
+            updatedAt: i,
+          ).toJsonString(),
+      ],
+  });
+  final prefs = await SharedPreferences.getInstance();
+  final router = GoRouter(
+    initialLocation: PrayerListScreen.routePath,
+    routes: [
+      GoRoute(
+        path: '/home',
+        builder: (_, _) => const SizedBox(),
+        routes: [
+          GoRoute(
+            path: 'prayer-list',
+            builder: (_, _) => const PrayerListScreen(),
+            routes: [
+              GoRoute(
+                path: 'new',
+                builder: (_, _) => const PrayerEditorScreen(),
+              ),
+              GoRoute(path: 'pray', builder: (_, _) => const PrayModeScreen()),
+              GoRoute(
+                path: ':id',
+                builder: (_, state) =>
+                    PrayerEditorScreen(prayerId: state.pathParameters['id']),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        prayerReminderSchedulerProvider.overrideWithValue(_NoReminder()),
+      ],
+      child: MaterialApp.router(
+        routerConfig: router,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('add a prayer with details through the editor', (tester) async {
+    await _pumpApp(tester);
+    expect(find.text('Your prayer list is empty'), findsOneWidget);
+
+    await tester.tap(find.text('Add prayer'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), 'Mary');
+    await tester.enterText(find.byType(TextField).at(1), 'Surgery on Friday');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mary'), findsOneWidget);
+    expect(find.text('Surgery on Friday'), findsOneWidget);
+    expect(find.text('Praying (1)'), findsOneWidget);
+    expect(find.text('Discard your changes?'), findsNothing);
+  });
+
+  testWidgets('leaving with unsaved text asks first', (tester) async {
+    await _pumpApp(tester);
+    await tester.tap(find.text('Add prayer'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Mary');
+    await tester.pump();
+
+    // The app bar's back button…
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Discard your changes?'), findsOneWidget);
+    await tester.tap(find.text('Keep editing'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mary'), findsOneWidget);
+
+    // …and the system back (Android back gesture).
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your prayer list is empty'), findsOneWidget);
+  });
+
+  testWidgets('pray mode goes through every prayer, then says Amen', (
+    tester,
+  ) async {
+    await _pumpApp(tester, prayers: ['Mary', 'John']);
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 of 2'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Amen'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 of 2'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Amen'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('You prayed for 2 prayers.'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('Praying (2)'), findsOneWidget);
+  });
+
+  testWidgets('an answered prayer moves to the Answered tab', (tester) async {
+    await _pumpApp(tester, prayers: ['New job']);
+    await tester.tap(find.text('New job'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mark as answered'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Started Monday');
+    await tester.tap(find.widgetWithText(FilledButton, 'Mark as answered'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Praying (0)'), findsOneWidget);
+    await tester.tap(find.text('Answered (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('New job'), findsOneWidget);
+    expect(find.text('Started Monday'), findsOneWidget);
+  });
+}

@@ -11,7 +11,7 @@ PrayerItem item(
   bool deleted = false,
 }) => PrayerItem(
   id: id,
-  text: text,
+  title: text,
   createdAt: created,
   updatedAt: updated,
   deleted: deleted,
@@ -96,7 +96,7 @@ void main() {
       final doc = decode(
         '{"schema":1,"items":[{"id":"a","text":"Mary","createdAt":1},5]}',
       );
-      expect((doc as LwwDocItems<PrayerItem>).items.map((i) => i.text), [
+      expect((doc as LwwDocItems<PrayerItem>).items.map((i) => i.title), [
         'Mary',
       ]);
     });

@@ -1947,15 +1947,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get menuPrayerList => 'Gebetsliste';
 
   @override
-  String get prayerAddHint => 'Einen Namen, ein Ereignis oder ein Anliegen hinzufügen';
-
-  @override
-  String get prayerAddTooltip => 'Zur Gebetsliste hinzufügen';
-
-  @override
-  String get prayerRemoveTooltip => 'Entfernen';
-
-  @override
   String get prayerRemoved => 'Aus deiner Gebetsliste entfernt';
 
   @override
@@ -1965,7 +1956,160 @@ class AppLocalizationsDe extends AppLocalizations {
   String get prayerEmptyTitle => 'Deine Gebetsliste ist leer';
 
   @override
-  String get prayerEmptyMessage => 'Füge die Namen von Menschen, Ereignisse oder Anliegen hinzu, an die du im Gebet denken möchtest. Wische einen Namen nach links oder tippe auf das X, um ihn zu entfernen.';
+  String get prayerEmptyMessage => 'Füge Menschen, Ereignisse und Anliegen hinzu, an die du im Gebet denken möchtest. Wische ein Gebet nach links, um es zu entfernen.';
+
+  @override
+  String prayerTabPraying(int count) {
+    return 'Im Gebet ($count)';
+  }
+
+  @override
+  String prayerTabAnswered(int count) {
+    return 'Erhört ($count)';
+  }
+
+  @override
+  String get prayerAddAction => 'Gebet hinzufügen';
+
+  @override
+  String get prayerStartPrayingTitle => 'Zeit zum Beten';
+
+  @override
+  String get prayerStartPraying => 'Beginnen';
+
+  @override
+  String prayerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Gebete',
+      one: '1 Gebet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prayerAnsweredOn(String date) {
+    return 'Erhört am $date';
+  }
+
+  @override
+  String get prayerAnsweredEmptyTitle => 'Noch keine erhörten Gebete';
+
+  @override
+  String get prayerAnsweredEmptyMessage => 'Wenn ein Gebet erhört wird, markiere es als erhört; es kommt dann hierher, als Erinnerung an Gottes Treue.';
+
+  @override
+  String get prayerNewTitle => 'Neues Gebet';
+
+  @override
+  String get prayerEditTitle => 'Gebet';
+
+  @override
+  String get prayerNotFound => 'Dieses Gebet wurde entfernt.';
+
+  @override
+  String get prayerTitleLabel => 'Gebet';
+
+  @override
+  String get prayerTitleHint => 'Für wen oder was betest du?';
+
+  @override
+  String get prayerDetailsLabel => 'Details';
+
+  @override
+  String get prayerDetailsHint => 'Was du dir merken möchtest (optional)';
+
+  @override
+  String get prayerVerseAdd => 'Vers hinzufügen';
+
+  @override
+  String get prayerVerseHint => 'Zum Beispiel Johannes 3:16 oder Psalm 23';
+
+  @override
+  String get prayerVerseInvalid => 'Diese Stellenangabe wurde nicht erkannt';
+
+  @override
+  String get prayerVerseOpen => 'In der Bibel öffnen';
+
+  @override
+  String get prayerVerseRemove => 'Vers entfernen';
+
+  @override
+  String get prayerMarkAnswered => 'Als erhört markieren';
+
+  @override
+  String get prayerMoveBack => 'Wieder ins Gebet nehmen';
+
+  @override
+  String get prayerDelete => 'Gebet löschen';
+
+  @override
+  String get prayerAnswerEdit => 'Antwort bearbeiten';
+
+  @override
+  String get prayerAnswerDialogTitle => 'Wie wurde es erhört?';
+
+  @override
+  String get prayerAnswerDialogHint => 'Optional';
+
+  @override
+  String get prayerDiscardTitle => 'Änderungen verwerfen?';
+
+  @override
+  String get prayerDiscardAction => 'Verwerfen';
+
+  @override
+  String get prayerKeepEditing => 'Weiter bearbeiten';
+
+  @override
+  String prayerProgress(int current, int total) {
+    return '$current von $total';
+  }
+
+  @override
+  String get prayerAmen => 'Amen';
+
+  @override
+  String get prayerAnsweredAction => 'Erhört';
+
+  @override
+  String get prayerSessionNone => 'Komm wieder, wenn du bereit bist zu beten.';
+
+  @override
+  String prayerSessionDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Du hast für $count Anliegen gebetet.',
+      one: 'Du hast für 1 Anliegen gebetet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prayerSessionClose => 'Fertig';
+
+  @override
+  String get prayerReminderTitle => 'Tägliche Erinnerung';
+
+  @override
+  String get prayerReminderSubtitle => 'Jeden Tag eine Benachrichtigung zum Beten';
+
+  @override
+  String get prayerReminderTime => 'Uhrzeit';
+
+  @override
+  String get prayerReminderDenied => 'Benachrichtigungen sind für Basic Bible ausgeschaltet. Erlaube sie in den Geräteeinstellungen, um die Erinnerung zu erhalten.';
+
+  @override
+  String get prayerReminderNotificationTitle => 'Zeit zum Beten';
+
+  @override
+  String get prayerReminderNotificationBody => 'Nimm dir einen Moment für deine Gebetsliste.';
+
+  @override
+  String get prayerSelectionAction => 'Beten';
 
   @override
   String get menuVersesOfTheDay => 'Verse des Tages';
