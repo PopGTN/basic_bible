@@ -2016,10 +2016,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get prayerVerseAdd => '添加经文';
 
   @override
-  String get prayerVerseOpen => '在圣经中打开';
+  String get prayerVerseRemove => '移除经文';
 
   @override
-  String get prayerVerseRemove => '移除经文';
+  String get prayerVerseShow => '阅读这段经文';
+
+  @override
+  String get prayerVerseChange => '更改';
+
+  @override
+  String get prayerBackToPrayer => '返回祷告';
 
   @override
   String get prayerMarkAnswered => '标记为已蒙应允';

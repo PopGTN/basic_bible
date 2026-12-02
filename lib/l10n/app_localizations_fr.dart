@@ -2024,10 +2024,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get prayerVerseAdd => 'Ajouter un verset';
 
   @override
-  String get prayerVerseOpen => 'Ouvrir dans la Bible';
+  String get prayerVerseRemove => 'Retirer le verset';
 
   @override
-  String get prayerVerseRemove => 'Retirer le verset';
+  String get prayerVerseShow => 'Lire ce passage';
+
+  @override
+  String get prayerVerseChange => 'Modifier';
+
+  @override
+  String get prayerBackToPrayer => 'Retour à la prière';
 
   @override
   String get prayerMarkAnswered => 'Marquer comme exaucée';

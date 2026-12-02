@@ -1,13 +1,12 @@
 import 'package:basic_bible/l10n/app_localizations.dart';
-import 'package:basic_bible/src/features/home/application/view_models/reader_link_opener.dart';
 import 'package:basic_bible/src/features/prayer/application/prayer_providers.dart';
 import 'package:basic_bible/src/features/prayer/application/prayer_verse_text.dart';
 import 'package:basic_bible/src/features/prayer/data/prayer_list_repository.dart';
 import 'package:basic_bible/src/features/prayer/models/prayer_item.dart';
 import 'package:basic_bible/src/features/prayer/presentation/prayer_list_screen.dart';
+import 'package:basic_bible/src/features/prayer/presentation/prayer_verse_sheet.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/bible_library_view_models.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/reader_session_view_models.dart';
-import 'package:basic_bible/src/features/reader/models/reader_deep_link.dart';
 import 'package:basic_bible/src/features/reader/presentation/reader_scope.dart';
 import 'package:basic_bible/src/features/reader/presentation/reference_picker/reference_picker_screen.dart';
 import 'package:basic_bible/src/models/bible_models.dart';
@@ -173,17 +172,33 @@ class _PrayerEditorState extends ConsumerState<PrayerEditorScreen> {
                       icon: const Icon(Icons.menu_book_outlined),
                       label: Text(t.prayerVerseAdd),
                     )
-                  : InputChip(
-                      avatar: const Icon(Icons.menu_book_outlined),
-                      label: Text(prayerVerseLabel(_verse!)),
-                      tooltip: _dirty ? null : t.prayerVerseOpen,
-                      // Opening the reader leaves this screen, so only once
-                      // nothing is unsaved.
-                      onPressed: _dirty
-                          ? (booksReady ? _pickVerse : null)
-                          : () => _openVerse(_verse!),
-                      onDeleted: () => setState(() => _verse = null),
-                      deleteButtonTooltipMessage: t.prayerVerseRemove,
+                  : Wrap(
+                      spacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        InputChip(
+                          avatar: const Icon(Icons.menu_book_outlined),
+                          label: Text(
+                            prayerVerseLabel(
+                              _verse!,
+                              books:
+                                  ref.watch(readableBibleBooksProvider).value ??
+                                  const [],
+                            ),
+                          ),
+                          tooltip: t.prayerVerseShow,
+                          // A sheet over this screen, so nothing unsaved is
+                          // lost.
+                          onPressed: () =>
+                              showPrayerVerseSheet(context, ref, _verse!),
+                          onDeleted: () => setState(() => _verse = null),
+                          deleteButtonTooltipMessage: t.prayerVerseRemove,
+                        ),
+                        TextButton(
+                          onPressed: booksReady ? _pickVerse : null,
+                          child: Text(t.prayerVerseChange),
+                        ),
+                      ],
                     ),
             ),
           ],
@@ -279,21 +294,6 @@ class _PrayerEditorState extends ConsumerState<PrayerEditorScreen> {
         verse: picked.verse,
       ),
     );
-  }
-
-  void _openVerse(PrayerVerse verse) {
-    ref
-        .read(readerLinkOpenerProvider)
-        .open(
-          ReaderDeepLink(
-            reference: BibleReference(
-              bookId: verse.bookId,
-              chapter: verse.chapter,
-              verse: verse.verse,
-            ),
-          ),
-        );
-    context.go('/home');
   }
 
   Future<void> _markAnswered(PrayerItem item) async {

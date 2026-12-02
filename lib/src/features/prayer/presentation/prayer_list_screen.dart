@@ -5,6 +5,8 @@ import 'package:basic_bible/src/features/prayer/application/prayer_verse_text.da
 import 'package:basic_bible/src/features/prayer/models/prayer_item.dart';
 import 'package:basic_bible/src/features/prayer/presentation/prayer_editor_screen.dart';
 import 'package:basic_bible/src/features/prayer/presentation/prayer_reminder_sheet.dart';
+import 'package:basic_bible/src/features/prayer/presentation/prayer_verse_sheet.dart';
+import 'package:basic_bible/src/features/reader/application/view_models/bible_library_view_models.dart';
 import 'package:basic_bible/src/widgets/app_back_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -176,15 +178,16 @@ void removePrayerWithUndo(
 
 /// One prayer as a card: title, the start of its details, its verse, and
 /// for answered prayers when and how.
-class PrayerCard extends StatelessWidget {
+class PrayerCard extends ConsumerWidget {
   const PrayerCard({super.key, required this.item, this.onTap});
 
   final PrayerItem item;
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context)!;
+    final books = ref.watch(readableBibleBooksProvider).value ?? const [];
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final verse = item.verse;
@@ -238,18 +241,35 @@ class PrayerCard extends StatelessWidget {
                   ),
                 ],
                 if (verse != null) ...[
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Icon(Icons.menu_book_outlined, size: 16, color: muted),
-                      const SizedBox(width: 6),
-                      Text(
-                        prayerVerseLabel(verse),
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: muted,
+                  const SizedBox(height: 4),
+                  // Its own tap target: shows the passage in a sheet, while
+                  // the rest of the card opens the prayer.
+                  Tooltip(
+                    message: t.prayerVerseShow,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(8),
+                      onTap: () => showPrayerVerseSheet(context, ref, verse),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.menu_book_outlined,
+                              size: 16,
+                              color: theme.colorScheme.primary,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              prayerVerseLabel(verse, books: books),
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                color: theme.colorScheme.primary,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
+                    ),
                   ),
                 ],
               ],

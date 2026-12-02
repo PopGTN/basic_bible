@@ -21,7 +21,11 @@ class _NoReminder implements PrayerReminderScheduler {
   Future<void> cancel() async {}
 }
 
-Future<void> _pumpApp(WidgetTester tester, {List<String>? prayers}) async {
+Future<void> _pumpApp(
+  WidgetTester tester, {
+  List<String>? prayers,
+  PrayerVerse? firstVerse,
+}) async {
   SharedPreferences.setMockInitialValues({
     if (prayers != null)
       'prayer_list': [
@@ -29,6 +33,7 @@ Future<void> _pumpApp(WidgetTester tester, {List<String>? prayers}) async {
           PrayerItem(
             id: 'p$i',
             title: title,
+            verse: i == 0 ? firstVerse : null,
             createdAt: i,
             updatedAt: i,
           ).toJsonString(),
@@ -168,5 +173,35 @@ void main() {
       find.ancestor(of: find.text('Mary'), matching: find.byType(Card)),
     );
     expect(prayerCard.width, startCard);
+  });
+
+  testWidgets('swiping moves to the next prayer card', (tester) async {
+    await _pumpApp(tester, prayers: ['Mary', 'John']);
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 of 2'), findsOneWidget);
+
+    await tester.fling(find.byType(PageView), const Offset(-600, 0), 1500);
+    await tester.pumpAndSettle();
+    expect(find.text('2 of 2'), findsOneWidget);
+  });
+
+  testWidgets('tapping a verse shows it in a sheet with a way back', (
+    tester,
+  ) async {
+    await _pumpApp(
+      tester,
+      prayers: ['Mary'],
+      firstVerse: const PrayerVerse(bookId: 'JHN', chapter: 3, verse: 16),
+    );
+    await tester.tap(find.text('John 3:16'));
+    // The sheet keeps a spinner while it looks up the passage (no Bible
+    // in this test), so wait a set time rather than for it to settle.
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('Back to prayer'), findsOneWidget);
+    await tester.tap(find.text('Back to prayer'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Praying (1)'), findsOneWidget, reason: 'still here');
   });
 }

@@ -3659,17 +3659,29 @@ abstract class AppLocalizations {
   /// **'Add a verse'**
   String get prayerVerseAdd;
 
-  /// No description provided for @prayerVerseOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Open in the Bible'**
-  String get prayerVerseOpen;
-
   /// No description provided for @prayerVerseRemove.
   ///
   /// In en, this message translates to:
   /// **'Remove verse'**
   String get prayerVerseRemove;
+
+  /// No description provided for @prayerVerseShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Read this passage'**
+  String get prayerVerseShow;
+
+  /// No description provided for @prayerVerseChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get prayerVerseChange;
+
+  /// No description provided for @prayerBackToPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to prayer'**
+  String get prayerBackToPrayer;
 
   /// No description provided for @prayerMarkAnswered.
   ///

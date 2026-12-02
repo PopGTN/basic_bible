@@ -2024,10 +2024,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerVerseAdd => 'Add a verse';
 
   @override
-  String get prayerVerseOpen => 'Open in the Bible';
+  String get prayerVerseRemove => 'Remove verse';
 
   @override
-  String get prayerVerseRemove => 'Remove verse';
+  String get prayerVerseShow => 'Read this passage';
+
+  @override
+  String get prayerVerseChange => 'Change';
+
+  @override
+  String get prayerBackToPrayer => 'Back to prayer';
 
   @override
   String get prayerMarkAnswered => 'Mark as answered';
