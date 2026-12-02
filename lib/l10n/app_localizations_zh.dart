@@ -1862,6 +1862,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get verseOfDayUnavailable => '今天的经文暂时无法使用。';
 
   @override
+  String get homeGreetingMorning => '早上好';
+
+  @override
+  String get homeGreetingAfternoon => '下午好';
+
+  @override
+  String get homeGreetingEvening => '晚上好';
+
+  @override
+  String get homeContinueReading => '继续阅读';
+
+  @override
+  String get verseOfDayShare => '分享经文';
+
+  @override
   String get menuHelp => '帮助';
 
   @override

@@ -3338,6 +3338,36 @@ abstract class AppLocalizations {
   /// **'Today\'s verse is not available right now.'**
   String get verseOfDayUnavailable;
 
+  /// No description provided for @homeGreetingMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get homeGreetingMorning;
+
+  /// No description provided for @homeGreetingAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon'**
+  String get homeGreetingAfternoon;
+
+  /// No description provided for @homeGreetingEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
+  String get homeGreetingEvening;
+
+  /// No description provided for @homeContinueReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue reading'**
+  String get homeContinueReading;
+
+  /// No description provided for @verseOfDayShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share verse'**
+  String get verseOfDayShare;
+
   /// No description provided for @menuHelp.
   ///
   /// In en, this message translates to:

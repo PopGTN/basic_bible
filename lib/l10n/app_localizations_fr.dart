@@ -1974,6 +1974,21 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le verset d\'aujourd\'hui n\'est pas disponible pour le moment.';
 
   @override
+  String get homeGreetingMorning => 'Bonjour';
+
+  @override
+  String get homeGreetingAfternoon => 'Bon après-midi';
+
+  @override
+  String get homeGreetingEvening => 'Bonsoir';
+
+  @override
+  String get homeContinueReading => 'Continuer la lecture';
+
+  @override
+  String get verseOfDayShare => 'Partager le verset';
+
+  @override
   String get menuHelp => 'Aide';
 
   @override

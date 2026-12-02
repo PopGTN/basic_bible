@@ -1947,6 +1947,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verseOfDayUnavailable => 'Today\'s verse is not available right now.';
 
   @override
+  String get homeGreetingMorning => 'Good morning';
+
+  @override
+  String get homeGreetingAfternoon => 'Good afternoon';
+
+  @override
+  String get homeGreetingEvening => 'Good evening';
+
+  @override
+  String get homeContinueReading => 'Continue reading';
+
+  @override
+  String get verseOfDayShare => 'Share verse';
+
+  @override
   String get menuHelp => 'Help';
 
   @override

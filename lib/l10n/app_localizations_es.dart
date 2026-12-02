@@ -1967,6 +1967,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get verseOfDayUnavailable => 'El versículo de hoy no está disponible en este momento.';
 
   @override
+  String get homeGreetingMorning => 'Buenos días';
+
+  @override
+  String get homeGreetingAfternoon => 'Buenas tardes';
+
+  @override
+  String get homeGreetingEvening => 'Buenas noches';
+
+  @override
+  String get homeContinueReading => 'Seguir leyendo';
+
+  @override
+  String get verseOfDayShare => 'Compartir versículo';
+
+  @override
   String get menuHelp => 'Ayuda';
 
   @override

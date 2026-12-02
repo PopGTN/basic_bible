@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:basic_bible/src/features/library/data/app_bible_repository.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/bible_library_view_models.dart';
+import 'package:basic_bible/src/features/reader/application/view_models/reader_session_view_models.dart';
+import 'package:basic_bible/src/features/verse_of_day/application/local_date_view_model.dart';
 import 'package:basic_bible/src/features/verse_of_day/data/verse_of_day_list_repository.dart';
 import 'package:basic_bible/src/features/verse_of_day/data/verse_of_day_schedule.dart';
 import 'package:basic_bible/src/services/shared_preferences_provider.dart';
@@ -33,19 +35,16 @@ class VerseOfDay {
   final String bookName;
   final String text;
 
+  /// What is copied or shared: reference, text, translation.
+  String get shareText =>
+      '$referenceLabel\n$text\n(${translationId.toUpperCase()})';
+
   String get referenceLabel =>
       '$bookName ${entry.chapter}:${entry.firstVerse}'
       '${entry.isRange ? '-${entry.lastVerse}' : ''}';
 }
 
 const String _fallbackTranslationId = 'kjv';
-
-/// How long until the next local midnight, when the verse changes.
-///
-/// Built from the local calendar (not a fixed 24 hours) so it stays right on
-/// the days the clocks change.
-Duration timeUntilNextLocalDay(DateTime now) =>
-    DateTime(now.year, now.month, now.day + 1).difference(now);
 
 final verseOfDayListRepositoryProvider = Provider<VerseOfDayListRepository>(
   (ref) =>
@@ -114,3 +113,20 @@ final verseOfDayProvider = FutureProvider.autoDispose
       }
       return attempt(_fallbackTranslationId);
     });
+
+/// Today's verse in the reader's translation. It follows the local date and
+/// the translation, so the screen and the Home card just watch this.
+final todaysVerseProvider = Provider.autoDispose<AsyncValue<VerseOfDay?>>((
+  ref,
+) {
+  final date = ref.watch(localDateProvider);
+  final translationId = ref.watch(currentTranslationProvider);
+  return ref.watch(
+    verseOfDayProvider((
+      translationId: translationId,
+      year: date.year,
+      month: date.month,
+      day: date.day,
+    )),
+  );
+});

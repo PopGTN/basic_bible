@@ -69,7 +69,7 @@ Use `TODO_STATUS.md` beside this file as the execution tracker:
   - `NavigationRail` on wider screens
 - The four primary tabs are (indexes are the `HomeTabs` constants in
   `home_navigation_view_model.dart` — never use bare numbers):
-  - Home
+  - Home (YouVersion-style landing page: greeting, Verse of the Day card, Continue reading, shortcuts)
   - Bible
   - Hymns
   - Menu

@@ -1972,6 +1972,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get verseOfDayUnavailable => 'Der heutige Vers ist gerade nicht verfügbar.';
 
   @override
+  String get homeGreetingMorning => 'Guten Morgen';
+
+  @override
+  String get homeGreetingAfternoon => 'Guten Tag';
+
+  @override
+  String get homeGreetingEvening => 'Guten Abend';
+
+  @override
+  String get homeContinueReading => 'Weiterlesen';
+
+  @override
+  String get verseOfDayShare => 'Vers teilen';
+
+  @override
   String get menuHelp => 'Hilfe';
 
   @override

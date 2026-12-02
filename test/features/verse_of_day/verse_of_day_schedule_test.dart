@@ -1,4 +1,4 @@
-import 'package:basic_bible/src/features/verse_of_day/application/verse_of_day_view_model.dart';
+import 'package:basic_bible/src/features/verse_of_day/application/local_date_view_model.dart';
 import 'package:basic_bible/src/features/verse_of_day/data/verse_of_day_schedule.dart';
 import 'package:flutter_test/flutter_test.dart';
 
