@@ -1,10 +1,14 @@
 import 'package:basic_bible/src/features/sync/data/drive_app_data_file_api.dart';
 import 'package:basic_bible/src/features/sync/data/google_auth_service.dart';
+import 'package:basic_bible/src/features/sync/models/sync_choices.dart';
 
 /// A document kept in sync as one file in the Drive app-data folder.
 abstract interface class AppDataDocumentSync {
   /// The file's name in the app-data folder (see [AppDataFiles]).
   String get fileName;
+
+  /// Which "Choose what to sync" switch controls this document.
+  SyncDataType get dataType;
 
   /// One pass for this document. [file] is null when it is not in Drive yet.
   Future<void> sync(String accessToken, DriveAppDataFile? file);
@@ -34,16 +38,23 @@ class AppDataSyncRunner {
   /// cannot hold the rest back. The first failure is then rethrown so the
   /// pass is reported and retried with backoff; a lost sign-in is rethrown
   /// straight away because only the user can fix it.
-  Future<void> syncAll() async {
-    if (_documents.isEmpty) return;
+  ///
+  /// Only documents whose type is in [only] run (all when null). With none
+  /// to run, the pass makes no network call at all.
+  Future<void> syncAll({Set<SyncDataType>? only}) async {
+    final documents = [
+      for (final document in _documents)
+        if (only == null || only.contains(document.dataType)) document,
+    ];
+    if (documents.isEmpty) return;
     final token = await _accessToken();
     final files = await _api.findAll(token, [
-      for (final document in _documents) document.fileName,
+      for (final document in documents) document.fileName,
     ]);
 
     Object? failure;
     StackTrace? failureStack;
-    for (final document in _documents) {
+    for (final document in documents) {
       try {
         await document.sync(token, files[document.fileName]);
       } on GoogleSignInRequiredException {

@@ -1518,6 +1518,154 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get syncChooseTitle => 'Choose what to sync';
+
+  @override
+  String get syncChooseEverything => 'Everything';
+
+  @override
+  String syncChooseSome(int count, int total) {
+    return '$count of $total items';
+  }
+
+  @override
+  String get syncChooseNothing => 'Nothing';
+
+  @override
+  String get syncEverythingTitle => 'Sync everything';
+
+  @override
+  String get syncEverythingSubtitle =>
+      'Also includes anything added to sync in future versions.';
+
+  @override
+  String get syncTypeNotes => 'Notes and highlights';
+
+  @override
+  String get syncTypeNotesSubtitle =>
+      'Your notes, highlights and the verses they are linked to';
+
+  @override
+  String get syncTypePrayerList => 'Prayer list';
+
+  @override
+  String get syncTypePrayerListSubtitle =>
+      'Names and requests on your prayer list';
+
+  @override
+  String get syncTypeSettings => 'Settings';
+
+  @override
+  String get syncTypeSettingsSubtitle =>
+      'Theme, language and how the Bible text is shown';
+
+  @override
+  String get syncTypeReadingPosition => 'Reading position';
+
+  @override
+  String get syncTypeReadingPositionSubtitle =>
+      'Offers to continue where you stopped reading on another device';
+
+  @override
+  String get syncChooseFooter =>
+      'These choices apply to this device only. Turning an item off stops syncing it here; the copy already in your Google Drive is kept, and anything you change while it is off syncs when you turn it back on.';
+
+  @override
+  String get syncTypeHymnFavorites => 'Hymn favourites';
+
+  @override
+  String get syncTypeHymnFavoritesSubtitle =>
+      'The hymns you starred, in every hymn book';
+
+  @override
+  String get syncTypeHymnBooks => 'Hymn books';
+
+  @override
+  String get syncTypeHymnBooksSubtitle =>
+      'Which books you have. Books from a repository are offered for download on your other devices';
+
+  @override
+  String get syncTypeImportedHymnBooks => 'Imported hymn book files';
+
+  @override
+  String get syncTypeImportedHymnBooksSubtitle =>
+      'Also copies books you imported from a file to your Google Drive, so your other devices can download them. Only sync books you have the right to copy.';
+
+  @override
+  String get deleteDataTitle => 'Delete your data';
+
+  @override
+  String get deleteDataEntrySubtitle =>
+      'Remove notes, lists and other data from this device or your Google Drive';
+
+  @override
+  String get deleteDataWhat => 'What to delete';
+
+  @override
+  String get deleteDataWhere => 'Where';
+
+  @override
+  String get deleteDataHymnBooksHint =>
+      'Downloaded and imported books, and their synced files. Built-in books stay.';
+
+  @override
+  String get deleteDataSettingsHint =>
+      'On this device, settings go back to their defaults.';
+
+  @override
+  String get deleteDataOnDevice => 'This device';
+
+  @override
+  String get deleteDataOnDrive => 'Google Drive';
+
+  @override
+  String get deleteDataBoth => 'Both';
+
+  @override
+  String get deleteDataOnDeviceHint =>
+      'Your Google Drive copy is kept. Syncing these items stops on this device, or the next sync would bring them back.';
+
+  @override
+  String get deleteDataOnDriveHint =>
+      'This device keeps its data. Syncing these items stops on this device, or the next sync would upload them again.';
+
+  @override
+  String get deleteDataBothHint =>
+      'Deleted here and from your Google Drive. Other devices that still sync these items will upload their own copy again; delete them there too or turn their sync off.';
+
+  @override
+  String get deleteDataSignedOutHint =>
+      'You are not signed in, so only this device\'s data can be deleted.';
+
+  @override
+  String get deleteDataAction => 'Delete';
+
+  @override
+  String get deleteDataConfirmTitle => 'Delete this data?';
+
+  @override
+  String deleteDataConfirmBody(String items, String place) {
+    return '$items will be deleted from: $place. This can\'t be undone.';
+  }
+
+  @override
+  String get deleteDataDone => 'Deleted.';
+
+  @override
+  String deleteDataFailed(String error) {
+    return 'Could not delete everything: $error';
+  }
+
+  @override
+  String get hymnalFromOtherDevicesSection => 'From your other devices';
+
+  @override
+  String get hymnalImportedOnOtherDevice => 'Imported on another device';
+
+  @override
+  String get hymnalRemoveFromList => 'Remove from list';
+
+  @override
   String get syncNowAction => 'Sync now';
 
   @override

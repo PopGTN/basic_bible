@@ -19,6 +19,8 @@ import 'features/reader/models/reader_deep_link.dart';
 import 'features/library/presentation/versions_screen.dart';
 import 'features/annotations/presentation/notes_screen.dart';
 import 'features/prayer/presentation/prayer_list_screen.dart';
+import 'features/sync/presentation/delete_data_screen.dart';
+import 'features/sync/presentation/sync_choices_screen.dart';
 import 'features/settings/application/view_models/app_launch_preferences_view_models.dart';
 import 'views/placeholder/other_screen.dart';
 import 'features/settings/presentation/settings_screen.dart';
@@ -201,6 +203,14 @@ class _MyAppState extends ConsumerState<MyApp> {
                 GoRoute(
                   path: 'legal',
                   builder: (context, state) => const LegalTakedownScreen(),
+                ),
+                GoRoute(
+                  path: 'sync',
+                  builder: (context, state) => const SyncChoicesScreen(),
+                ),
+                GoRoute(
+                  path: 'delete-data',
+                  builder: (context, state) => const DeleteDataScreen(),
                 ),
               ],
             ),

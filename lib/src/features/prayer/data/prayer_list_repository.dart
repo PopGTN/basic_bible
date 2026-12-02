@@ -1,4 +1,5 @@
 import 'package:basic_bible/src/features/prayer/models/prayer_item.dart';
+import 'package:basic_bible/src/features/sync/data/lww_document_sync.dart';
 import 'package:basic_bible/src/features/sync/data/prayer_merge_engine.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -8,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Both the screen's view model and the Drive sync go through this one
 /// instance (it is a provider), so it can keep the parsed list in memory
 /// and nothing is re-parsed on each edit or sync pass.
-class PrayerListRepository {
+class PrayerListRepository implements LwwStore<PrayerItem> {
   PrayerListRepository(this._prefs, {int Function()? clock})
     : _clock = clock ?? (() => DateTime.now().millisecondsSinceEpoch);
 
@@ -24,6 +25,7 @@ class PrayerListRepository {
 
   /// Every stored entry (removed ones too), in display order. Unreadable
   /// entries are skipped rather than failing the whole list.
+  @override
   List<PrayerItem> readAll() => _cache ??= List.unmodifiable(_load());
 
   List<PrayerItem> _load() {
@@ -46,9 +48,17 @@ class PrayerListRepository {
     ]);
   }
 
+  /// Forgets the whole list on this device, removals included (so a sync
+  /// brings the account's list back if the prayer list still syncs).
+  Future<void> clear() async {
+    _cache = const [];
+    await _prefs.remove(prefsKey);
+  }
+
   /// Folds entries that came from Drive into what is stored *now* (not what
   /// was read when the sync started), so a name added while a sync was in
   /// flight is never lost. Returns whether anything on the device changed.
+  @override
   Future<bool> mergeIn(List<PrayerItem> remote) async {
     final current = readAll();
     final merged = mergePrayerLists(current, remote, now: _clock());

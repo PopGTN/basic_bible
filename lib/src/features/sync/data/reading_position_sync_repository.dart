@@ -1,6 +1,7 @@
 import 'package:basic_bible/src/features/reader/data/reader_position_keys.dart';
 import 'package:basic_bible/src/features/sync/data/app_data_sync.dart';
 import 'package:basic_bible/src/features/sync/data/drive_app_data_file_api.dart';
+import 'package:basic_bible/src/features/sync/models/sync_choices.dart';
 import 'package:basic_bible/src/features/sync/models/reading_position.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -46,6 +47,14 @@ class ReadingPositionStore {
 
   Future<void> recordSyncedState(String state) =>
       _prefs.setString(syncedStateKey, state);
+
+  /// Forgets the position's change time and the sync's bookkeeping, so
+  /// there is nothing to send until the reader moves again.
+  Future<void> clear() async {
+    await _prefs.remove(changedAtKey);
+    await _prefs.remove(lastOfferedKey);
+    await _prefs.remove(syncedStateKey);
+  }
 }
 
 /// Keeps the reading position in sync as `reading_position.sync`.
@@ -67,6 +76,9 @@ class ReadingPositionSyncRepository implements AppDataDocumentSync {
 
   @override
   String get fileName => AppDataFiles.readingPosition;
+
+  @override
+  SyncDataType get dataType => SyncDataType.readingPosition;
 
   @override
   Future<void> sync(String accessToken, DriveAppDataFile? file) async {

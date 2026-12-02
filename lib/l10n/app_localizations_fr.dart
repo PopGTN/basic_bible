@@ -1534,6 +1534,154 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get syncChooseTitle => 'Choisir les éléments à synchroniser';
+
+  @override
+  String get syncChooseEverything => 'Tout';
+
+  @override
+  String syncChooseSome(int count, int total) {
+    return '$count éléments sur $total';
+  }
+
+  @override
+  String get syncChooseNothing => 'Rien';
+
+  @override
+  String get syncEverythingTitle => 'Tout synchroniser';
+
+  @override
+  String get syncEverythingSubtitle =>
+      'Inclut aussi ce que les futures versions synchroniseront.';
+
+  @override
+  String get syncTypeNotes => 'Notes et surlignages';
+
+  @override
+  String get syncTypeNotesSubtitle =>
+      'Vos notes, surlignages et les versets associés';
+
+  @override
+  String get syncTypePrayerList => 'Liste de prières';
+
+  @override
+  String get syncTypePrayerListSubtitle =>
+      'Noms et sujets de votre liste de prières';
+
+  @override
+  String get syncTypeSettings => 'Paramètres';
+
+  @override
+  String get syncTypeSettingsSubtitle =>
+      'Thème, langue et affichage du texte biblique';
+
+  @override
+  String get syncTypeReadingPosition => 'Position de lecture';
+
+  @override
+  String get syncTypeReadingPositionSubtitle =>
+      'Propose de reprendre là où vous vous êtes arrêté sur un autre appareil';
+
+  @override
+  String get syncChooseFooter =>
+      'Ces choix ne s\'appliquent qu\'à cet appareil. Désactiver un élément arrête sa synchronisation ici ; la copie dans votre Google Drive est conservée et vos modifications entre-temps sont synchronisées quand vous le réactivez.';
+
+  @override
+  String get syncTypeHymnFavorites => 'Cantiques favoris';
+
+  @override
+  String get syncTypeHymnFavoritesSubtitle =>
+      'Les cantiques que vous avez marqués d\'une étoile, dans tous les recueils';
+
+  @override
+  String get syncTypeHymnBooks => 'Recueils de cantiques';
+
+  @override
+  String get syncTypeHymnBooksSubtitle =>
+      'Les recueils que vous avez. Ceux d\'un dépôt sont proposés au téléchargement sur vos autres appareils';
+
+  @override
+  String get syncTypeImportedHymnBooks => 'Fichiers de recueils importés';
+
+  @override
+  String get syncTypeImportedHymnBooksSubtitle =>
+      'Copie aussi dans votre Google Drive les recueils importés depuis un fichier, pour que vos autres appareils puissent les télécharger. Ne synchronisez que des recueils que vous avez le droit de copier.';
+
+  @override
+  String get deleteDataTitle => 'Supprimer vos données';
+
+  @override
+  String get deleteDataEntrySubtitle =>
+      'Retirer les notes, listes et autres données de cet appareil ou de votre Google Drive';
+
+  @override
+  String get deleteDataWhat => 'Quoi supprimer';
+
+  @override
+  String get deleteDataWhere => 'Où';
+
+  @override
+  String get deleteDataHymnBooksHint =>
+      'Recueils téléchargés et importés, et leurs fichiers synchronisés. Les recueils intégrés restent.';
+
+  @override
+  String get deleteDataSettingsHint =>
+      'Sur cet appareil, les paramètres reviennent à leurs valeurs par défaut.';
+
+  @override
+  String get deleteDataOnDevice => 'Cet appareil';
+
+  @override
+  String get deleteDataOnDrive => 'Google Drive';
+
+  @override
+  String get deleteDataBoth => 'Les deux';
+
+  @override
+  String get deleteDataOnDeviceHint =>
+      'La copie dans votre Google Drive est conservée. La synchronisation de ces éléments s\'arrête sur cet appareil ; sinon, la prochaine synchronisation les ramènerait.';
+
+  @override
+  String get deleteDataOnDriveHint =>
+      'Cet appareil garde ses données. La synchronisation de ces éléments s\'arrête sur cet appareil ; sinon, la prochaine synchronisation les renverrait.';
+
+  @override
+  String get deleteDataBothHint =>
+      'Supprimé ici et dans votre Google Drive. Les autres appareils qui synchronisent encore ces éléments renverront leur propre copie ; supprimez-les aussi là-bas ou désactivez leur synchronisation.';
+
+  @override
+  String get deleteDataSignedOutHint =>
+      'Vous n\'êtes pas connecté : seules les données de cet appareil peuvent être supprimées.';
+
+  @override
+  String get deleteDataAction => 'Supprimer';
+
+  @override
+  String get deleteDataConfirmTitle => 'Supprimer ces données ?';
+
+  @override
+  String deleteDataConfirmBody(String items, String place) {
+    return '$items sera supprimé de : $place. Cette action est irréversible.';
+  }
+
+  @override
+  String get deleteDataDone => 'Supprimé.';
+
+  @override
+  String deleteDataFailed(String error) {
+    return 'Impossible de tout supprimer : $error';
+  }
+
+  @override
+  String get hymnalFromOtherDevicesSection => 'De vos autres appareils';
+
+  @override
+  String get hymnalImportedOnOtherDevice => 'Importé sur un autre appareil';
+
+  @override
+  String get hymnalRemoveFromList => 'Retirer de la liste';
+
+  @override
   String get syncNowAction => 'Synchroniser maintenant';
 
   @override

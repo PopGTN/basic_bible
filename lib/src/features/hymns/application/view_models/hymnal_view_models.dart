@@ -1,7 +1,11 @@
+import 'package:basic_bible/src/features/sync/application/view_models/sync_view_models.dart'
+    show localChangeSyncTriggerProvider;
+import 'package:basic_bible/src/features/sync/models/sync_choices.dart';
 import 'package:basic_bible/src/services/shared_preferences_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/content_repo_service.dart';
+import '../../data/hymn_favorites_store.dart';
 import '../../data/hymn_search.dart';
 import '../../data/hymnal_repository.dart';
 import '../../data/hymnal_store.dart';
@@ -114,7 +118,14 @@ class HymnFavoritesOnlyNotifier extends Notifier<bool> {
   void set(bool value) => state = value;
 }
 
-/// Favorite hymn numbers for one book, saved on device per book.
+/// Every book's favourites with their change times; shared by the screens
+/// and the Drive sync.
+final hymnFavoritesStoreProvider = Provider<HymnFavoritesStore>(
+  (ref) => HymnFavoritesStore(ref.read(sharedPreferencesProvider)),
+);
+
+/// Favorite hymn numbers for one book. Invalidate the whole family after a
+/// sync changed them.
 final hymnFavoritesProvider =
     NotifierProvider.family<HymnFavoritesNotifier, Set<int>, String>(
       HymnFavoritesNotifier.new,
@@ -125,23 +136,16 @@ class HymnFavoritesNotifier extends Notifier<Set<int>> {
 
   final String bookId;
 
-  String get _key => 'hymn_favorites_$bookId';
-
   @override
-  Set<int> build() => {
-    for (final value
-        in ref.read(sharedPreferencesProvider).getStringList(_key) ??
-            const <String>[])
-      if (int.tryParse(value) case final number?) number,
-  };
+  Set<int> build() => ref.read(hymnFavoritesStoreProvider).numbersFor(bookId);
 
   void toggle(int number) {
-    final next = {...state};
-    if (!next.remove(number)) next.add(number);
-    state = next;
-    ref.read(sharedPreferencesProvider).setStringList(_key, [
-      for (final n in next.toList()..sort()) '$n',
-    ]);
+    final starred = !state.contains(number);
+    state = starred ? {...state, number} : ({...state}..remove(number));
+    ref.read(hymnFavoritesStoreProvider).setStarred(bookId, number, starred);
+    ref
+        .read(localChangeSyncTriggerProvider(SyncDataType.hymnFavorites))
+        .schedule();
   }
 }
 

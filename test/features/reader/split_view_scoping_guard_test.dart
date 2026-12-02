@@ -24,6 +24,8 @@ const _rootOnly = {
   'bibleSearchResultsProvider', // a family: riverpod scopes those itself
   'splitPaneContainerProvider', // split view's own machinery
   'splitViewEnabledProvider',
+  'syncChangeTrackerProvider', // syncs the main reader's position only
+  'appDataEraserProvider', // resets the main reader's position only
 };
 
 final _providerDef = RegExp(r'^final (\w+Provider)\s*=', multiLine: true);

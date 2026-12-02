@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
@@ -12,6 +13,12 @@ abstract final class AppDataFiles {
   static const prayerList = 'prayer_list.sync';
   static const settings = 'settings.sync';
   static const readingPosition = 'reading_position.sync';
+  static const hymnFavorites = 'hymn_favorites.sync';
+  static const hymnLibrary = 'hymn_library.sync';
+
+  /// Prefix of each imported hymn book's own file (see the hymn library
+  /// sync); the rest of the name is a hash of the book id.
+  static const importedHymnalPrefix = 'imported_hymnal_';
 }
 
 /// SHA-256 of [content]. Stamped into a file's appProperties at upload time
@@ -54,6 +61,21 @@ abstract class DriveAppDataFileApi {
     required String content,
     String? existingFileId,
   });
+
+  /// Creates a new binary file and returns its id.
+  Future<String> uploadBytes({
+    required String accessToken,
+    required String name,
+    required Uint8List bytes,
+  });
+
+  Future<Uint8List> downloadBytes(String accessToken, String fileId);
+
+  /// Deletes a file for good. A file that is already gone is not an error.
+  Future<void> delete(String accessToken, String fileId);
+
+  /// Ids of every file whose name starts with [prefix].
+  Future<List<String>> listIdsWithPrefix(String accessToken, String prefix);
 }
 
 /// Drive v3 REST calls against the hidden appDataFolder, in the same
@@ -112,13 +134,106 @@ class GoogleDriveAppDataFileApi implements DriveAppDataFileApi {
   }
 
   @override
-  Future<String> download(String accessToken, String fileId) async {
+  Future<String> download(String accessToken, String fileId) async =>
+      utf8.decode(await downloadBytes(accessToken, fileId));
+
+  @override
+  Future<Uint8List> downloadBytes(String accessToken, String fileId) async {
     final response = await _client.get(
       Uri.https(_host, '/drive/v3/files/$fileId', {'alt': 'media'}),
       headers: _auth(accessToken),
     );
     if (response.statusCode != 200) _fail(response, 'download');
-    return utf8.decode(response.bodyBytes);
+    return response.bodyBytes;
+  }
+
+  @override
+  Future<String> uploadBytes({
+    required String accessToken,
+    required String name,
+    required Uint8List bytes,
+  }) async {
+    const boundary = 'basic_bible_app_data_binary';
+    final head = utf8.encode(
+      '--$boundary\r\n'
+      'Content-Type: application/json; charset=UTF-8\r\n\r\n'
+      '${jsonEncode({
+        'name': name,
+        'parents': ['appDataFolder'],
+      })}\r\n'
+      '--$boundary\r\n'
+      'Content-Type: application/octet-stream\r\n\r\n',
+    );
+    final tail = utf8.encode('\r\n--$boundary--');
+    final body = BytesBuilder(copy: false)
+      ..add(head)
+      ..add(bytes)
+      ..add(tail);
+    final request =
+        http.Request(
+            'POST',
+            Uri.https(_host, '/upload/drive/v3/files', {
+              'uploadType': 'multipart',
+              'fields': 'id',
+            }),
+          )
+          ..headers.addAll({
+            ..._auth(accessToken),
+            'Content-Type': 'multipart/related; boundary=$boundary',
+          })
+          ..bodyBytes = body.takeBytes();
+    final response = await http.Response.fromStream(
+      await _client.send(request),
+    );
+    if (response.statusCode != 200) _fail(response, 'upload of $name');
+    return (jsonDecode(response.body) as Map<String, dynamic>)['id'] as String;
+  }
+
+  @override
+  Future<void> delete(String accessToken, String fileId) async {
+    final response = await _client.delete(
+      Uri.https(_host, '/drive/v3/files/$fileId'),
+      headers: _auth(accessToken),
+    );
+    // 404: already gone, which is what was wanted.
+    if (response.statusCode != 204 &&
+        response.statusCode != 200 &&
+        response.statusCode != 404) {
+      _fail(response, 'delete');
+    }
+  }
+
+  @override
+  Future<List<String>> listIdsWithPrefix(
+    String accessToken,
+    String prefix,
+  ) async {
+    // Drive's `contains` matches whole-word prefixes; the exact check below
+    // drops anything it lets through that does not really start with it.
+    final ids = <String>[];
+    String? pageToken;
+    do {
+      final response = await _client.get(
+        Uri.https(_host, '/drive/v3/files', {
+          'spaces': 'appDataFolder',
+          'q': "name contains '$prefix' and trashed = false",
+          'fields': 'nextPageToken,files(id,name)',
+          'pageSize': '1000',
+          'pageToken': ?pageToken,
+        }),
+        headers: _auth(accessToken),
+      );
+      if (response.statusCode != 200) _fail(response, 'lookup');
+      final json = jsonDecode(response.body) as Map<String, dynamic>;
+      for (final raw in json['files'] as List<dynamic>? ?? const []) {
+        final file = raw as Map<String, dynamic>;
+        if ((file['name'] as String? ?? '').startsWith(prefix)) {
+          ids.add(file['id'] as String);
+        }
+      }
+      pageToken = json['nextPageToken'] as String?;
+    } while (pageToken != null);
+    return ids;
   }
 
   @override

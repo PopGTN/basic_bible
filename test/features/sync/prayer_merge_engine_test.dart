@@ -1,6 +1,6 @@
 import 'package:basic_bible/src/features/prayer/models/prayer_item.dart';
 import 'package:basic_bible/src/features/sync/data/prayer_merge_engine.dart';
-import 'package:basic_bible/src/features/sync/models/prayer_sync_codec.dart';
+import 'package:basic_bible/src/features/sync/models/lww.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 PrayerItem item(
@@ -74,26 +74,31 @@ void main() {
   });
 
   group('codec', () {
+    LwwDoc<PrayerItem> decode(String raw) =>
+        decodeLwwDoc(raw, schema: 1, fromJson: PrayerItem.tryFromJson);
+
     test('round trips', () {
       final items = [item('a', text: 'Mary', created: 2, updated: 3)];
-      final doc = decodePrayerSyncDoc(encodePrayerSyncDoc(items));
-      expect((doc as PrayerSyncDocItems).items, items);
+      final doc = decode(encodeLwwDoc(1, items));
+      expect((doc as LwwDocItems<PrayerItem>).items, items);
     });
 
     test('tells corrupt files from newer-version files', () {
-      expect(decodePrayerSyncDoc('nope'), isA<PrayerSyncDocCorrupt>());
-      expect(decodePrayerSyncDoc('{"items": 3}'), isA<PrayerSyncDocCorrupt>());
+      expect(decode('nope'), isA<LwwDocCorrupt<PrayerItem>>());
+      expect(decode('{"items": 3}'), isA<LwwDocCorrupt<PrayerItem>>());
       expect(
-        decodePrayerSyncDoc('{"schema": 2, "whatever": true}'),
-        isA<PrayerSyncDocTooNew>(),
+        decode('{"schema": 2, "whatever": true}'),
+        isA<LwwDocTooNew<PrayerItem>>(),
       );
     });
 
     test('bad entries are skipped, the rest kept', () {
-      final doc = decodePrayerSyncDoc(
+      final doc = decode(
         '{"schema":1,"items":[{"id":"a","text":"Mary","createdAt":1},5]}',
       );
-      expect((doc as PrayerSyncDocItems).items.map((i) => i.text), ['Mary']);
+      expect((doc as LwwDocItems<PrayerItem>).items.map((i) => i.text), [
+        'Mary',
+      ]);
     });
   });
 }

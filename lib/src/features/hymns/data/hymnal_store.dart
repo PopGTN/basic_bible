@@ -19,6 +19,10 @@ class StoredHymnal {
 /// they load straight from assets.
 abstract class HymnalStore {
   Future<List<HymnalInfo>> listInfos();
+
+  /// Every installed book's metadata and digest, without loading the file
+  /// contents (used by the hymn library sync).
+  Future<List<({HymnalInfo info, String? sha256})>> listSummaries();
   Future<StoredHymnal?> read(String id);
   Future<void> save(StoredHymnal hymnal);
   Future<void> delete(String id);
@@ -43,6 +47,24 @@ class DriftHymnalStore implements HymnalStore {
       for (final row in rows)
         HymnalInfo.fromJson(
           jsonDecode(row.read<String>('info_json')) as Map<String, dynamic>,
+        ),
+    ];
+  }
+
+  @override
+  Future<List<({HymnalInfo info, String? sha256})>> listSummaries() async {
+    final rows = await _db
+        .customSelect(
+          'SELECT info_json, sha256 FROM installed_hymnals ORDER BY installed_at',
+        )
+        .get();
+    return [
+      for (final row in rows)
+        (
+          info: HymnalInfo.fromJson(
+            jsonDecode(row.read<String>('info_json')) as Map<String, dynamic>,
+          ),
+          sha256: row.readNullable<String>('sha256'),
         ),
     ];
   }
@@ -116,6 +138,11 @@ class InMemoryHymnalStore implements HymnalStore {
   @override
   Future<List<HymnalInfo>> listInfos() async => [
     for (final item in _items.values) item.info,
+  ];
+
+  @override
+  Future<List<({HymnalInfo info, String? sha256})>> listSummaries() async => [
+    for (final item in _items.values) (info: item.info, sha256: item.sha256),
   ];
 
   @override

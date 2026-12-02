@@ -1,14 +1,17 @@
 import 'package:basic_bible/src/features/sync/data/app_data_sync.dart';
 import 'package:basic_bible/src/features/sync/data/drive_app_data_file_api.dart';
 import 'package:basic_bible/src/features/sync/data/google_auth_service.dart';
+import 'package:basic_bible/src/features/sync/models/sync_choices.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_app_data_drive.dart';
 
 class _Doc implements AppDataDocumentSync {
-  _Doc(this.fileName, {this.error});
+  _Doc(this.fileName, {this.error, this.dataType = SyncDataType.prayerList});
   @override
   final String fileName;
+  @override
+  final SyncDataType dataType;
   final Object? error;
   DriveAppDataFile? seen;
   int runs = 0;
@@ -68,5 +71,18 @@ void main() {
       throwsA(isA<GoogleSignInRequiredException>()),
     );
     expect(second.runs, 0);
+  });
+
+  test('only the chosen types run', () async {
+    final prayer = _Doc('a.sync');
+    final settings = _Doc('b.sync', dataType: SyncDataType.settings);
+    await runner([prayer, settings]).syncAll(only: {SyncDataType.settings});
+    expect((prayer.runs, settings.runs), (0, 1));
+  });
+
+  test('with every type turned off, a pass makes no network call', () async {
+    final prayer = _Doc('a.sync');
+    await runner([prayer]).syncAll(only: const {});
+    expect((tokenCalls, drive.lookups, prayer.runs), (0, 0, 0));
   });
 }

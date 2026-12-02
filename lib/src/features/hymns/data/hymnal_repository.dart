@@ -301,6 +301,45 @@ class HymnalRepository {
     return info;
   }
 
+  /// Installs an imported book's file synced from another device. [content]
+  /// is the file as that device stores it; the id, name and digest are kept
+  /// so both devices agree it is the same book.
+  Future<HymnalInfo> installSyncedImport({
+    required String id,
+    required String title,
+    String? shortTitle,
+    required Uint8List content,
+    String? sha256,
+  }) async {
+    final parsed = await parseHymnalInBackground(
+      HymnalParseRequest(
+        bytes: content,
+        fallbackId: id,
+        fallbackTitle: title,
+        sourceKind: HymnalSourceKind.imported,
+      ),
+    );
+    final info = parsed.info.copyWith(
+      id: id,
+      title: title,
+      shortTitle: shortTitle ?? '',
+      sourceKind: HymnalSourceKind.imported,
+    );
+    _cache.remove(id);
+    await _store.save(
+      StoredHymnal(info: info, content: content, sha256: sha256),
+    );
+    return info;
+  }
+
+  /// Deletes every installed (non-bundled) book on this device.
+  Future<void> deleteAllInstalled() async {
+    _cache.clear();
+    for (final info in await _store.listInfos()) {
+      await _store.delete(info.id);
+    }
+  }
+
   Future<void> delete(String id) async {
     if (isBundled(id)) return;
     _cache.remove(id);

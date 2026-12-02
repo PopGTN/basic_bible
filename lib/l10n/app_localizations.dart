@@ -2678,6 +2678,258 @@ abstract class AppLocalizations {
   /// **'{count} h ago'**
   String syncHoursAgo(int count);
 
+  /// No description provided for @syncChooseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to sync'**
+  String get syncChooseTitle;
+
+  /// No description provided for @syncChooseEverything.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything'**
+  String get syncChooseEverything;
+
+  /// No description provided for @syncChooseSome.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} items'**
+  String syncChooseSome(int count, int total);
+
+  /// No description provided for @syncChooseNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing'**
+  String get syncChooseNothing;
+
+  /// No description provided for @syncEverythingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync everything'**
+  String get syncEverythingTitle;
+
+  /// No description provided for @syncEverythingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Also includes anything added to sync in future versions.'**
+  String get syncEverythingSubtitle;
+
+  /// No description provided for @syncTypeNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes and highlights'**
+  String get syncTypeNotes;
+
+  /// No description provided for @syncTypeNotesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your notes, highlights and the verses they are linked to'**
+  String get syncTypeNotesSubtitle;
+
+  /// No description provided for @syncTypePrayerList.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer list'**
+  String get syncTypePrayerList;
+
+  /// No description provided for @syncTypePrayerListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Names and requests on your prayer list'**
+  String get syncTypePrayerListSubtitle;
+
+  /// No description provided for @syncTypeSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get syncTypeSettings;
+
+  /// No description provided for @syncTypeSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme, language and how the Bible text is shown'**
+  String get syncTypeSettingsSubtitle;
+
+  /// No description provided for @syncTypeReadingPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading position'**
+  String get syncTypeReadingPosition;
+
+  /// No description provided for @syncTypeReadingPositionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offers to continue where you stopped reading on another device'**
+  String get syncTypeReadingPositionSubtitle;
+
+  /// No description provided for @syncChooseFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'These choices apply to this device only. Turning an item off stops syncing it here; the copy already in your Google Drive is kept, and anything you change while it is off syncs when you turn it back on.'**
+  String get syncChooseFooter;
+
+  /// No description provided for @syncTypeHymnFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Hymn favourites'**
+  String get syncTypeHymnFavorites;
+
+  /// No description provided for @syncTypeHymnFavoritesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The hymns you starred, in every hymn book'**
+  String get syncTypeHymnFavoritesSubtitle;
+
+  /// No description provided for @syncTypeHymnBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Hymn books'**
+  String get syncTypeHymnBooks;
+
+  /// No description provided for @syncTypeHymnBooksSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which books you have. Books from a repository are offered for download on your other devices'**
+  String get syncTypeHymnBooksSubtitle;
+
+  /// No description provided for @syncTypeImportedHymnBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported hymn book files'**
+  String get syncTypeImportedHymnBooks;
+
+  /// No description provided for @syncTypeImportedHymnBooksSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Also copies books you imported from a file to your Google Drive, so your other devices can download them. Only sync books you have the right to copy.'**
+  String get syncTypeImportedHymnBooksSubtitle;
+
+  /// No description provided for @deleteDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your data'**
+  String get deleteDataTitle;
+
+  /// No description provided for @deleteDataEntrySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove notes, lists and other data from this device or your Google Drive'**
+  String get deleteDataEntrySubtitle;
+
+  /// No description provided for @deleteDataWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What to delete'**
+  String get deleteDataWhat;
+
+  /// No description provided for @deleteDataWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Where'**
+  String get deleteDataWhere;
+
+  /// No description provided for @deleteDataHymnBooksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded and imported books, and their synced files. Built-in books stay.'**
+  String get deleteDataHymnBooksHint;
+
+  /// No description provided for @deleteDataSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device, settings go back to their defaults.'**
+  String get deleteDataSettingsHint;
+
+  /// No description provided for @deleteDataOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get deleteDataOnDevice;
+
+  /// No description provided for @deleteDataOnDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive'**
+  String get deleteDataOnDrive;
+
+  /// No description provided for @deleteDataBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get deleteDataBoth;
+
+  /// No description provided for @deleteDataOnDeviceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Google Drive copy is kept. Syncing these items stops on this device, or the next sync would bring them back.'**
+  String get deleteDataOnDeviceHint;
+
+  /// No description provided for @deleteDataOnDriveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This device keeps its data. Syncing these items stops on this device, or the next sync would upload them again.'**
+  String get deleteDataOnDriveHint;
+
+  /// No description provided for @deleteDataBothHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted here and from your Google Drive. Other devices that still sync these items will upload their own copy again; delete them there too or turn their sync off.'**
+  String get deleteDataBothHint;
+
+  /// No description provided for @deleteDataSignedOutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not signed in, so only this device\'s data can be deleted.'**
+  String get deleteDataSignedOutHint;
+
+  /// No description provided for @deleteDataAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteDataAction;
+
+  /// No description provided for @deleteDataConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this data?'**
+  String get deleteDataConfirmTitle;
+
+  /// No description provided for @deleteDataConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{items} will be deleted from: {place}. This can\'t be undone.'**
+  String deleteDataConfirmBody(String items, String place);
+
+  /// No description provided for @deleteDataDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted.'**
+  String get deleteDataDone;
+
+  /// No description provided for @deleteDataFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete everything: {error}'**
+  String deleteDataFailed(String error);
+
+  /// No description provided for @hymnalFromOtherDevicesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'From your other devices'**
+  String get hymnalFromOtherDevicesSection;
+
+  /// No description provided for @hymnalImportedOnOtherDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported on another device'**
+  String get hymnalImportedOnOtherDevice;
+
+  /// No description provided for @hymnalRemoveFromList.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from list'**
+  String get hymnalRemoveFromList;
+
   /// No description provided for @syncNowAction.
   ///
   /// In en, this message translates to:

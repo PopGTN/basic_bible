@@ -1,11 +1,13 @@
 import 'dart:convert';
 
+import 'package:basic_bible/src/features/sync/models/lww.dart';
+
 /// One entry on the prayer list: a person, event or request to remember.
 ///
 /// A removed entry is kept as a hidden "tombstone" ([deleted] == true) for a
 /// while so the removal reaches the user's other devices through sync; the UI
 /// only ever shows entries that are not deleted.
-class PrayerItem {
+class PrayerItem implements LwwRecord {
   const PrayerItem({
     required this.id,
     required this.text,
@@ -22,8 +24,15 @@ class PrayerItem {
 
   /// Milliseconds since epoch of the last change, removal included. The
   /// newest change wins when two devices disagree.
+  @override
   final int updatedAt;
   final bool deleted;
+
+  @override
+  String get key => id;
+
+  @override
+  bool get removed => deleted;
 
   PrayerItem copyWith({int? updatedAt, bool? deleted}) => PrayerItem(
     id: id,
@@ -35,6 +44,7 @@ class PrayerItem {
 
   /// Key order is fixed so equal entries always encode to the same text
   /// (the sync compares files by digest).
+  @override
   Map<String, Object?> toJson() => {
     'id': id,
     'text': text,

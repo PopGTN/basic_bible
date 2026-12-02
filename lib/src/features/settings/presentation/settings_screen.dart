@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:basic_bible/src/features/settings/application/view_models/language_view_model.dart';
 import 'package:basic_bible/src/features/settings/application/view_models/theme_view_model.dart';
+import 'package:basic_bible/src/features/sync/presentation/delete_data_screen.dart';
 import 'package:go_router/go_router.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -336,6 +337,14 @@ class SettingsScreen extends ConsumerWidget {
               subtitle: Text(l10n.settingsAdvancedSubtitle),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/home/settings/advanced'),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.delete_outline),
+              title: Text(l10n.deleteDataTitle),
+              subtitle: Text(l10n.deleteDataEntrySubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(DeleteDataScreen.routePath),
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,

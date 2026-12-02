@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:basic_bible/src/features/reader/application/view_models/reader_session_view_models.dart';
 import 'package:basic_bible/src/features/settings/application/synced_settings.dart';
+import 'package:basic_bible/src/features/sync/application/view_models/sync_choices_view_models.dart';
 import 'package:basic_bible/src/features/sync/application/view_models/sync_view_models.dart';
 import 'package:basic_bible/src/features/sync/data/reading_position_sync_repository.dart';
 import 'package:basic_bible/src/features/sync/data/settings_sync_repository.dart';
 import 'package:basic_bible/src/features/sync/data/settings_sync_store.dart';
 import 'package:basic_bible/src/features/sync/models/reading_position.dart';
+import 'package:basic_bible/src/features/sync/models/sync_choices.dart';
 import 'package:basic_bible/src/services/shared_preferences_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -75,7 +77,9 @@ final syncChangeTrackerProvider = Provider<void>((ref) {
         // Equal to the baseline means a sync just applied it: not an edit.
         if (!settingsStore.differsFromBaseline(setting.key)) return;
         settingsStore.recordLocalChange(setting.key, now());
-        ref.read(noteChangeSyncTriggerProvider).schedule();
+        ref
+            .read(localChangeSyncTriggerProvider(SyncDataType.settings))
+            .schedule();
       });
     });
     ref.onDispose(stop);
@@ -83,7 +87,13 @@ final syncChangeTrackerProvider = Provider<void>((ref) {
 
   ref.listen(currentReferenceProvider, (previous, next) {
     if (previous == next) return;
+    // Always stamped, so the right position goes out if reading-position
+    // sync is turned on later; only marks sync pending while it is on.
     positionStore.recordMove(now());
-    ref.read(syncControllerProvider.notifier).markLocalChange();
+    if (ref.read(syncChoicesProvider).isOn(SyncDataType.readingPosition)) {
+      ref.read(syncControllerProvider.notifier).markLocalChange();
+    }
   });
-});
+  // currentReferenceProvider is declared scoped (split view overrides it), so
+  // Riverpod requires every provider that listens to it to say so.
+}, dependencies: [currentReferenceProvider]);

@@ -1,8 +1,9 @@
 import 'package:basic_bible/src/features/prayer/data/prayer_list_repository.dart';
 import 'package:basic_bible/src/features/prayer/models/prayer_item.dart';
 import 'package:basic_bible/src/features/sync/data/drive_app_data_file_api.dart';
-import 'package:basic_bible/src/features/sync/data/prayer_sync_repository.dart';
-import 'package:basic_bible/src/features/sync/models/prayer_sync_codec.dart';
+import 'package:basic_bible/src/features/sync/data/lww_document_sync.dart';
+import 'package:basic_bible/src/features/sync/models/lww.dart';
+import 'package:basic_bible/src/features/sync/models/sync_choices.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -19,13 +20,19 @@ PrayerItem item(String id, String text, int created, {int? updated}) =>
 const _file = AppDataFiles.prayerList;
 
 List<PrayerItem> cloudItems(FakeAppDataDrive drive) =>
-    (decodePrayerSyncDoc(drive.contents[_file]!) as PrayerSyncDocItems).items;
+    (decodeLwwDoc<PrayerItem>(
+              drive.contents[_file]!,
+              schema: 1,
+              fromJson: PrayerItem.tryFromJson,
+            )
+            as LwwDocItems<PrayerItem>)
+        .items;
 
 void main() {
   const now = 5000000;
   late FakeAppDataDrive drive;
   late PrayerListRepository store;
-  late PrayerSyncRepository sync;
+  late LwwDocumentSync<PrayerItem> sync;
   late int localChanges;
 
   setUp(() async {
@@ -36,7 +43,11 @@ void main() {
       await SharedPreferences.getInstance(),
       clock: () => now,
     );
-    sync = PrayerSyncRepository(
+    sync = LwwDocumentSync<PrayerItem>(
+      fileName: _file,
+      dataType: SyncDataType.prayerList,
+      schema: 1,
+      fromJson: PrayerItem.tryFromJson,
       store: store,
       api: drive,
       onChangedLocally: () => localChanges++,
@@ -60,7 +71,7 @@ void main() {
   });
 
   test('a new device receives the list from Drive', () async {
-    drive.put(_file, encodePrayerSyncDoc([item('a', 'Mary', 1)]));
+    drive.put(_file, encodeLwwDoc(1, [item('a', 'Mary', 1)]));
     await pass();
     expect(store.readAll().single.text, 'Mary');
     expect(localChanges, 1);
@@ -68,7 +79,7 @@ void main() {
   });
 
   test('both sides keep what only they had', () async {
-    drive.put(_file, encodePrayerSyncDoc([item('a', 'Mary', 1)]));
+    drive.put(_file, encodeLwwDoc(1, [item('a', 'Mary', 1)]));
     await store.writeAll([item('b', 'John', 2)]);
     await pass();
     expect(store.readAll().map((i) => i.text), ['Mary', 'John']);
@@ -79,7 +90,7 @@ void main() {
     final live = item('a', 'Mary', 1);
     drive.put(
       _file,
-      encodePrayerSyncDoc([live.copyWith(deleted: true, updatedAt: 10)]),
+      encodeLwwDoc(1, [live.copyWith(deleted: true, updatedAt: 10)]),
     );
     await store.writeAll([live]);
     await pass();
@@ -96,7 +107,7 @@ void main() {
   });
 
   test('an unstamped cloud file is stamped once, then skipped', () async {
-    drive.put(_file, encodePrayerSyncDoc([item('a', 'Mary', 1)]));
+    drive.put(_file, encodeLwwDoc(1, [item('a', 'Mary', 1)]));
     drive.digests.remove(_file);
     await pass();
     drive.resetCounts();
@@ -121,7 +132,7 @@ void main() {
   });
 
   test('prayers added while the sync runs are kept', () async {
-    drive.put(_file, encodePrayerSyncDoc([item('a', 'Mary', 1)]));
+    drive.put(_file, encodeLwwDoc(1, [item('a', 'Mary', 1)]));
     drive.afterDownload = () async {
       await store.writeAll([...store.readAll(), item('late', 'Late', 9)]);
     };

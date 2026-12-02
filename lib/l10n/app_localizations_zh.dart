@@ -1460,6 +1460,142 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get syncChooseTitle => '选择要同步的内容';
+
+  @override
+  String get syncChooseEverything => '全部';
+
+  @override
+  String syncChooseSome(int count, int total) {
+    return '$total 项中的 $count 项';
+  }
+
+  @override
+  String get syncChooseNothing => '无';
+
+  @override
+  String get syncEverythingTitle => '同步所有内容';
+
+  @override
+  String get syncEverythingSubtitle => '也包括以后版本新增的同步内容。';
+
+  @override
+  String get syncTypeNotes => '笔记和高亮';
+
+  @override
+  String get syncTypeNotesSubtitle => '你的笔记、高亮及其关联的经文';
+
+  @override
+  String get syncTypePrayerList => '祷告清单';
+
+  @override
+  String get syncTypePrayerListSubtitle => '祷告清单上的名字和代祷事项';
+
+  @override
+  String get syncTypeSettings => '设置';
+
+  @override
+  String get syncTypeSettingsSubtitle => '主题、语言和经文显示方式';
+
+  @override
+  String get syncTypeReadingPosition => '阅读位置';
+
+  @override
+  String get syncTypeReadingPositionSubtitle => '在另一台设备上提示从上次停下的地方继续阅读';
+
+  @override
+  String get syncChooseFooter =>
+      '这些选择仅适用于此设备。关闭某一项后，此设备将不再同步它；Google 云端硬盘中已有的副本会保留，关闭期间的更改会在重新开启时同步。';
+
+  @override
+  String get syncTypeHymnFavorites => '收藏的诗歌';
+
+  @override
+  String get syncTypeHymnFavoritesSubtitle => '你在各本诗歌本中加星标的诗歌';
+
+  @override
+  String get syncTypeHymnBooks => '诗歌本';
+
+  @override
+  String get syncTypeHymnBooksSubtitle => '你拥有哪些诗歌本。来自资源库的诗歌本会在你的其他设备上提供下载';
+
+  @override
+  String get syncTypeImportedHymnBooks => '导入的诗歌本文件';
+
+  @override
+  String get syncTypeImportedHymnBooksSubtitle =>
+      '同时把你从文件导入的诗歌本复制到你的 Google 云端硬盘，方便其他设备下载。请只同步你有权复制的诗歌本。';
+
+  @override
+  String get deleteDataTitle => '删除你的数据';
+
+  @override
+  String get deleteDataEntrySubtitle => '从此设备或你的 Google 云端硬盘中移除笔记、清单和其他数据';
+
+  @override
+  String get deleteDataWhat => '要删除的内容';
+
+  @override
+  String get deleteDataWhere => '位置';
+
+  @override
+  String get deleteDataHymnBooksHint => '下载和导入的诗歌本及其同步文件。内置诗歌本会保留。';
+
+  @override
+  String get deleteDataSettingsHint => '在此设备上，设置会恢复为默认值。';
+
+  @override
+  String get deleteDataOnDevice => '此设备';
+
+  @override
+  String get deleteDataOnDrive => 'Google 云端硬盘';
+
+  @override
+  String get deleteDataBoth => '两者';
+
+  @override
+  String get deleteDataOnDeviceHint =>
+      'Google 云端硬盘中的副本会保留。此设备将停止同步这些内容，否则下次同步会把它们恢复。';
+
+  @override
+  String get deleteDataOnDriveHint => '此设备保留其数据。此设备将停止同步这些内容，否则下次同步会重新上传。';
+
+  @override
+  String get deleteDataBothHint =>
+      '将从此处和你的 Google 云端硬盘中删除。仍在同步这些内容的其他设备会重新上传它们自己的副本；请在那些设备上也删除或关闭同步。';
+
+  @override
+  String get deleteDataSignedOutHint => '你尚未登录，因此只能删除此设备上的数据。';
+
+  @override
+  String get deleteDataAction => '删除';
+
+  @override
+  String get deleteDataConfirmTitle => '删除这些数据？';
+
+  @override
+  String deleteDataConfirmBody(String items, String place) {
+    return '将从$place删除：$items。此操作无法撤销。';
+  }
+
+  @override
+  String get deleteDataDone => '已删除。';
+
+  @override
+  String deleteDataFailed(String error) {
+    return '未能全部删除：$error';
+  }
+
+  @override
+  String get hymnalFromOtherDevicesSection => '来自你的其他设备';
+
+  @override
+  String get hymnalImportedOnOtherDevice => '在另一台设备上导入';
+
+  @override
+  String get hymnalRemoveFromList => '从列表中移除';
+
+  @override
   String get syncNowAction => '立即同步';
 
   @override

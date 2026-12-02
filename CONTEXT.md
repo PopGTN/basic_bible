@@ -49,6 +49,27 @@ Use `TODO_STATUS.md` beside this file as the execution tracker:
     another device is offered once ("Continue reading ...", `reading_position_offer.dart`)
     and opened through `ReaderLinkOpener`. Reader moves only mark sync pending (no
     network per page turn); the app syncs when it goes to the background.
+- "Choose what to sync" (`/home/settings/sync`, `sync_choices_screen.dart`) works like
+  Chrome: "Sync everything" (default; includes types added later) or one switch per
+  `SyncDataType` (notes, prayer list, settings, reading position). Device-only, not
+  synced. A turned-off type is skipped by the pass (`SyncController` reads the choice
+  each pass; `AppDataSyncRunner.syncAll(only:)` makes no network call if nothing is on)
+  and its edits don't wake sync (`localChangeSyncTriggerProvider(type)`). Edits are still
+  recorded, so they go out when the type is turned back on. A new single-file sync must
+  declare its `dataType` and get a switch.
+- Hymn favourites (`hymn_favorites.sync`) and the hymn book list (`hymn_library.sync`) use the
+  shared last-writer-wins engine in `sync/data/lww_document_sync.dart` (per-entry `updatedAt`,
+  removals kept 60 days as tombstones). Reuse it for any new keyed-list sync.
+  - Favourites: `HymnFavoritesStore` (one prefs key; migrates the old `hymn_favorites_<bookId>` lists).
+  - Book list: `HymnLibrarySyncRepository` finds edits by diffing installed books against the last
+    pass, so install/delete code only schedules a sync. Nothing from other devices is destructive:
+    books added elsewhere are *offered* ("From your other devices" in the hymn library), removals
+    elsewhere leave local copies alone, only renames are applied. Repository books sync by reference
+    (repo URL + id); imported files upload to Drive only with the opt-in `importedHymnBooks` switch
+    (not covered by "Sync everything").
+- "Delete your data" (`/home/settings/delete-data`, `AppDataEraser`): per type, on this device,
+  Google Drive, or both. One-sided deletes turn that type's sync off first, or the next sync would
+  copy it back; deleting from Drive also clears the device's copy of the cloud book list.
 - Several non-reader features are still placeholders, "coming soon" destinations, or partially scaffolded.
 - Localization support exists in code/assets for English, French, Spanish, German, and Chinese.
   - `lib/l10n/app_en.arb` is the template; `flutter gen-l10n` (via `generate: true`) writes `AppLocalizations` into `lib/l10n/`. Every key in `app_en.arb` must also be in the other four ARB files; check with `flutter gen-l10n --untranslated-messages-file=<file>`.

@@ -13,16 +13,15 @@ class ThemeNotifier extends StateNotifier<AppThemeMode> {
   Future<void> _loadTheme() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString('themeMode');
-    if (saved != null) {
-      if (saved == 'AppThemeMode.oledBlack') {
-        state = AppThemeMode.black;
-        return;
-      }
-      state = AppThemeMode.values.firstWhere(
-        (e) => e.toString() == saved,
-        orElse: () => AppThemeMode.system,
-      );
+    if (saved == 'AppThemeMode.oledBlack') {
+      state = AppThemeMode.black;
+      return;
     }
+    // No saved theme (first launch, or the settings were reset): system.
+    state = AppThemeMode.values.firstWhere(
+      (e) => e.toString() == saved,
+      orElse: () => AppThemeMode.system,
+    );
   }
 
   /// Re-reads the saved theme in place (after a sync changed it), without

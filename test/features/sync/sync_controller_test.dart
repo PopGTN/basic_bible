@@ -1,6 +1,7 @@
 import 'package:basic_bible/src/features/sync/application/view_models/sync_view_models.dart';
 import 'package:basic_bible/src/features/sync/data/google_auth_service.dart';
 import 'package:basic_bible/src/features/sync/data/notes_sync_repository.dart';
+import 'package:basic_bible/src/features/sync/models/sync_choices.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -51,13 +52,17 @@ void main() {
     now = DateTime(2026, 11, 3, 12);
   });
 
-  Future<SyncController> controllerWith(Map<String, Object> prefs) async {
+  Future<SyncController> controllerWith(
+    Map<String, Object> prefs, {
+    Set<SyncDataType> Function()? enabledTypes,
+  }) async {
     SharedPreferences.setMockInitialValues(prefs);
     final controller = SyncController(
       auth,
       repository,
       await SharedPreferences.getInstance(),
       clock: () => now,
+      enabledTypes: enabledTypes,
     );
     addTearDown(controller.dispose);
     // Let the async restore in the constructor settle.
@@ -132,5 +137,17 @@ void main() {
     controller.markLocalChange();
     await controller.syncPendingChanges();
     expect(repository.syncCalls, 2);
+  });
+
+  test('notes are skipped while notes sync is turned off', () async {
+    var enabled = {SyncDataType.prayerList};
+    final controller = await controllerWith({
+      'googleSyncSignedIn': true,
+    }, enabledTypes: () => enabled);
+    expect(repository.syncCalls, 0);
+
+    enabled = {SyncDataType.notes};
+    await controller.triggerSync();
+    expect(repository.syncCalls, 1, reason: 'read again on every pass');
   });
 }
