@@ -29,6 +29,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:basic_bible/src/services/trusted_clock.dart';
 
 final googleAuthServiceProvider = Provider<GoogleAuthService>((ref) {
   return createGoogleAuthService();
@@ -38,7 +39,8 @@ final googleAuthServiceProvider = Provider<GoogleAuthService>((ref) {
 /// kept-alive connection (one TLS handshake) instead of opening one per
 /// feature.
 final driveHttpClientProvider = Provider<http.Client>((ref) {
-  final client = http.Client();
+  // Every Drive response also corrects the clock that stamps changes.
+  final client = ClockObservingClient(http.Client());
   ref.onDispose(client.close);
   return client;
 });

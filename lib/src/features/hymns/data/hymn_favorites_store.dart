@@ -5,13 +5,14 @@ import 'package:basic_bible/src/features/hymns/models/hymn_favorite.dart';
 import 'package:basic_bible/src/features/sync/data/lww_document_sync.dart';
 import 'package:basic_bible/src/features/sync/models/lww.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:basic_bible/src/services/trusted_clock.dart';
 
 /// Favourite hymns of every book, with when each was starred or unstarred,
 /// in one SharedPreferences entry. One instance is shared (a provider) by
 /// the screens and the Drive sync, so the parsed list stays in memory.
 class HymnFavoritesStore implements LwwStore<HymnFavorite> {
   HymnFavoritesStore(this._prefs, {int Function()? clock})
-    : _clock = clock ?? (() => DateTime.now().millisecondsSinceEpoch);
+    : _clock = clock ?? (() => TrustedClock.instance.nowMillis());
 
   static const prefsKey = 'hymn_favorite_entries';
 

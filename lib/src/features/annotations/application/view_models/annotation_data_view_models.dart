@@ -8,6 +8,7 @@ import 'package:basic_bible/src/features/sync/models/sync_choices.dart';
 import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:basic_bible/src/services/app_database.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:basic_bible/src/services/trusted_clock.dart';
 
 final userAnnotationRepositoryProvider = Provider<UserAnnotationRepository>((
   ref,
@@ -90,7 +91,7 @@ AnnotationVerseLink buildAnnotationVerseLink({
 }
 
 UserAnnotation draftToAnnotation(AnnotationEditorDraft draft) {
-  final now = DateTime.now();
+  final now = TrustedClock.instance.now();
   return UserAnnotation(
     id: draft.editingAnnotationId,
     type: draft.type,

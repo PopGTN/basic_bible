@@ -70,6 +70,9 @@ Use `TODO_STATUS.md` beside this file as the execution tracker:
 - "Delete your data" (`/home/settings/delete-data`, `AppDataEraser`): per type, on this device,
   Google Drive, or both. One-sided deletes turn that type's sync off first, or the next sync would
   copy it back; deleting from Drive also clears the device's copy of the cloud book list.
+- Every synced change is stamped with `TrustedClock.instance` (`services/trusted_clock.dart`), not
+  `DateTime.now()`: device time corrected by the `Date` header of Drive responses, so a device
+  with a wrong clock cannot win every "newest change wins" conflict. Use it for any new stamp.
 - Several non-reader features are still placeholders, "coming soon" destinations, or partially scaffolded.
 - Localization support exists in code/assets for English, French, Spanish, German, and Chinese.
   - `lib/l10n/app_en.arb` is the template; `flutter gen-l10n` (via `generate: true`) writes `AppLocalizations` into `lib/l10n/`. Every key in `app_en.arb` must also be in the other four ARB files; check with `flutter gen-l10n --untranslated-messages-file=<file>`.

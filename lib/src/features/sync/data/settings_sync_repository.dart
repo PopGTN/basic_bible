@@ -5,6 +5,7 @@ import 'package:basic_bible/src/features/sync/data/settings_merge_engine.dart';
 import 'package:basic_bible/src/features/sync/data/settings_sync_store.dart';
 import 'package:basic_bible/src/features/sync/models/settings_sync_codec.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:basic_bible/src/services/trusted_clock.dart';
 
 /// Keeps settings in sync (#103) as `settings.sync`.
 ///
@@ -19,7 +20,7 @@ class SettingsSyncRepository implements AppDataDocumentSync {
     int Function()? clock,
   }) : _store = store,
        _api = api,
-       _clock = clock ?? (() => DateTime.now().millisecondsSinceEpoch);
+       _clock = clock ?? (() => TrustedClock.instance.nowMillis());
 
   final SettingsSyncStore _store;
   final DriveAppDataFileApi _api;
