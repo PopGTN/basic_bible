@@ -8,6 +8,7 @@ import 'package:basic_bible/src/features/verse_of_day/data/verse_of_day_list_rep
 import 'package:basic_bible/src/features/verse_of_day/data/verse_of_day_schedule.dart';
 import 'package:basic_bible/src/services/shared_preferences_provider.dart';
 import 'package:basic_bible/src/utils/reference_utils.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Which verse to load: [year]/[month]/[day] is the reader's local date.
@@ -57,14 +58,28 @@ final verseOfDayListRepositoryProvider = Provider<VerseOfDayListRepository>(
 final verseOfDayScheduleProvider =
     FutureProvider.autoDispose<VerseOfDaySchedule>((ref) {
       final repository = ref.watch(verseOfDayListRepositoryProvider);
+      final schedule = repository.loadCached() ?? VerseOfDaySchedule.bundled;
       if (repository.isStale) {
         unawaited(
           repository.refresh().then((changed) {
-            if (changed && ref.mounted) ref.invalidateSelf();
+            if (!changed || !ref.mounted) return;
+            // Swap the new list in only if it changes what is on screen, so
+            // an unrelated edit (say, next month's verses) never makes
+            // today's card reload under the reader.
+            final today = ref.read(localDateProvider);
+            final updated = repository.loadCached();
+            if (updated == null) return;
+            final before = schedule.entryFor(
+              today.year,
+              today.month,
+              today.day,
+            );
+            final after = updated.entryFor(today.year, today.month, today.day);
+            if (before.toString() != after.toString()) ref.invalidateSelf();
           }),
         );
       }
-      return repository.loadCached() ?? VerseOfDaySchedule.bundled;
+      return schedule;
     });
 
 /// Reads the verse text from the Bible already on the device (no network),
@@ -77,7 +92,12 @@ final verseOfDayProvider = FutureProvider.autoDispose
 
       Future<VerseOfDay?> attempt(String translationId) async {
         try {
-          final books = await repository.loadLocalBibleShell(translationId);
+          // Not loadLocalBibleShell: that makes the translation the
+          // repository's active one, so falling back to KJV here would
+          // quietly switch what the reader considers current.
+          final books = await repository.loadShellWithoutActivating(
+            translationId,
+          );
           final book = books.where((b) => b.id == entry.bookId).firstOrNull;
           if (book == null) return null;
           final chapter = await repository.loadChapterVerses(
@@ -99,9 +119,10 @@ final verseOfDayProvider = FutureProvider.autoDispose
             bookName: preferredBookName(book),
             text: verses.map((v) => v.text.trim()).join(' '),
           );
-        } catch (_) {
+        } catch (error) {
           // A translation that is missing or unreadable is not an error here:
           // the caller falls back to KJV, then to the "not available" state.
+          debugPrint('Verse of the Day: $translationId unavailable: $error');
           return null;
         }
       }

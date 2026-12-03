@@ -1,11 +1,9 @@
 import 'package:basic_bible/l10n/app_localizations.dart';
+import 'package:basic_bible/src/features/home/application/view_models/continue_reading_view_model.dart';
 import 'package:basic_bible/src/features/home/application/view_models/home_navigation_view_model.dart';
-import 'package:basic_bible/src/features/reader/application/view_models/bible_library_view_models.dart';
-import 'package:basic_bible/src/features/reader/application/view_models/reader_session_view_models.dart';
 import 'package:basic_bible/src/features/verse_of_day/application/local_date_view_model.dart';
 import 'package:basic_bible/src/features/verse_of_day/application/verse_of_day_view_model.dart';
 import 'package:basic_bible/src/features/verse_of_day/presentation/verse_of_day_card.dart';
-import 'package:basic_bible/src/utils/reference_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -131,11 +129,7 @@ class _ContinueReadingCard extends ConsumerWidget {
     final t = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final reference = ref.watch(currentReferenceProvider);
-    final translationId = ref.watch(currentTranslationProvider);
-    final books = ref.watch(bibleBooksShellProvider).asData?.value ?? const [];
-    final book = books.where((b) => b.id == reference.bookId).firstOrNull;
-    final bookName = book == null ? reference.bookId : preferredBookName(book);
+    final reading = ref.watch(continueReadingProvider);
 
     return Card(
       margin: EdgeInsets.zero,
@@ -148,7 +142,8 @@ class _ContinueReadingCard extends ConsumerWidget {
         leading: Icon(Icons.menu_book, color: colors.primary, size: 28),
         title: Text(t.homeContinueReading),
         subtitle: Text(
-          '$bookName ${reference.chapter}  ·  ${translationId.toUpperCase()}',
+          '${reading.bookName} ${reading.chapter}  ·  '
+          '${reading.translationId.toUpperCase()}',
         ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () =>

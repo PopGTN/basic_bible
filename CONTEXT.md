@@ -56,7 +56,6 @@ Use `TODO_STATUS.md` beside this file as the execution tracker:
   - `/`
   - `/login`
   - `/home`
-  - `/home/other`
   - `/home/settings` (+ `/home/settings/advanced`, `/home/settings/legal`)
   - `/home/verse-of-the-day`
   - `/home/hymns/library`, `/home/hymns/repos`

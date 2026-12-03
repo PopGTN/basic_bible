@@ -52,9 +52,10 @@ class VerseOfDayCard extends ConsumerWidget {
     final colors = theme.colorScheme;
     final onCard = colors.onPrimaryContainer;
 
+    // The visible text is read as it is; a separate label here would make a
+    // screen reader say the whole verse twice.
     return Semantics(
       container: true,
-      label: '${t.verseOfDayTitle}. ${verse.text} ${verse.referenceLabel}',
       child: Material(
         borderRadius: BorderRadius.circular(28),
         clipBehavior: Clip.antiAlias,
@@ -84,12 +85,16 @@ class VerseOfDayCard extends ConsumerWidget {
                     children: [
                       Icon(Icons.auto_stories, size: 18, color: onCard),
                       const SizedBox(width: 8),
-                      Text(
-                        t.verseOfDayTitle,
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: onCard,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.5,
+                      Flexible(
+                        child: Text(
+                          t.verseOfDayTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: onCard,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.5,
+                          ),
                         ),
                       ),
                     ],
@@ -114,13 +119,26 @@ class VerseOfDayCard extends ConsumerWidget {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      TextButton.icon(
-                        style: TextButton.styleFrom(foregroundColor: onCard),
-                        onPressed: () => _readInContext(context, ref),
-                        icon: const Icon(Icons.menu_book),
-                        label: Text(t.verseOfDayReadInContext),
+                      // Takes the room the two icons leave and shortens its
+                      // label if needed, so a long translation or a large
+                      // system text size cannot overflow the card.
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TextButton.icon(
+                            style: TextButton.styleFrom(
+                              foregroundColor: onCard,
+                            ),
+                            onPressed: () => _readInContext(context, ref),
+                            icon: const Icon(Icons.menu_book),
+                            label: Text(
+                              t.verseOfDayReadInContext,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
                       ),
-                      const Spacer(),
                       IconButton(
                         color: onCard,
                         tooltip: t.verseOfDayCopy,

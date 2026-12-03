@@ -24,9 +24,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get logout => '登出';
 
   @override
-  String get goToOther => '前往其他页面';
-
-  @override
   String get aboutDescription =>
       '这个圣经应用是 PopGTN 的免费项目。它是学习 Flutter 和 Dart 的练习项目。该应用允许阅读圣经、做笔记、支持 TTS 等功能。它的灵感来自 YouVersion 圣经等应用，但具有额外功能和改进的界面。';
 
@@ -1895,9 +1892,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get comingSoonBody => '此菜单项现在会有意跳转到这里，而不是指向一个不存在的页面。';
-
-  @override
-  String get openSettingsAction => '打开设置';
 
   @override
   String get otherPageTitle => '其他页面';

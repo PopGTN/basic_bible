@@ -24,9 +24,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get logout => 'Se déconnecter';
 
   @override
-  String get goToOther => 'Aller à l\'autre page';
-
-  @override
   String get aboutDescription =>
       'Cette application Bible est un projet gratuit de PopGTN. C\'est un projet pratique pour apprendre Flutter et Dart. L\'application permet de lire la Bible, de prendre des notes, de bénéficier du support TTS, et plus encore. Elle est inspirée d\'applications comme YouVersion Bible mais avec des fonctionnalités supplémentaires et une interface améliorée.';
 
@@ -2008,9 +2005,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get comingSoonBody =>
       'Cette entrée de menu est désormais redirigée volontairement au lieu de pointer vers un écran inexistant.';
-
-  @override
-  String get openSettingsAction => 'Ouvrir les paramètres';
 
   @override
   String get otherPageTitle => 'Autre page';

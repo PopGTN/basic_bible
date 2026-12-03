@@ -24,9 +24,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Logout';
 
   @override
-  String get goToOther => 'Go to Other Page';
-
-  @override
   String get aboutDescription =>
       'This Bible app is a free project by PopGTN. It is a practice project for learning Flutter & Dart. The app allows reading the Bible, taking notes, TTS support, and more. It is inspired by apps like YouVersion Bible but with extra features and improved UI.';
 
@@ -1941,10 +1938,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verseOfDayCopied => 'Verse copied';
 
   @override
-  String get verseOfDayLoadError => 'Today\'s verse could not be loaded. Please try again.';
+  String get verseOfDayLoadError =>
+      'Today\'s verse could not be loaded. Please try again.';
 
   @override
-  String get verseOfDayUnavailable => 'Today\'s verse is not available right now.';
+  String get verseOfDayUnavailable =>
+      'Today\'s verse is not available right now.';
 
   @override
   String get homeGreetingMorning => 'Good morning';
@@ -1981,9 +1980,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get comingSoonBody =>
       'This menu entry is now routed intentionally instead of pointing to a missing screen.';
-
-  @override
-  String get openSettingsAction => 'Open Settings';
 
   @override
   String get otherPageTitle => 'Other Page';

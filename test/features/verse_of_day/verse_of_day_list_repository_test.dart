@@ -87,14 +87,12 @@ void main() {
     late DateTime now;
     late String served;
     late int status;
-    late int requests;
 
     VerseOfDayListRepository build() => VerseOfDayListRepository(
       prefs: prefs,
       url: Uri.parse('https://example.org/votd.json'),
       now: () => now,
       client: MockClient((_) async {
-        requests++;
         return http.Response(served, status);
       }),
     );
@@ -105,7 +103,6 @@ void main() {
       now = DateTime(2027, 1, 1, 9);
       served = _file(references: _list('PSA 23:1'));
       status = 200;
-      requests = 0;
     });
 
     test('has nothing cached and is due on first run', () {

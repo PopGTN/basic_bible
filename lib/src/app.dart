@@ -20,7 +20,6 @@ import 'features/library/presentation/versions_screen.dart';
 import 'features/annotations/presentation/notes_screen.dart';
 import 'features/verse_of_day/presentation/verse_of_day_screen.dart';
 import 'features/settings/application/view_models/app_launch_preferences_view_models.dart';
-import 'views/placeholder/other_screen.dart';
 import 'features/settings/presentation/settings_screen.dart';
 import 'features/settings/presentation/advanced_settings_screen.dart';
 import 'features/settings/presentation/reader_font_screen.dart';
@@ -165,7 +164,6 @@ class _MyAppState extends ConsumerState<MyApp> {
           path: '/home',
           builder: (context, state) => const HomeScreen(),
           routes: [
-            GoRoute(path: 'other', builder: (context, state) => OtherScreen()),
             GoRoute(
               path: 'translations',
               builder: (context, state) => const VersionsScreen(),

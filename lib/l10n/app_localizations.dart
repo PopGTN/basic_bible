@@ -134,12 +134,6 @@ abstract class AppLocalizations {
   /// **'Logout'**
   String get logout;
 
-  /// No description provided for @goToOther.
-  ///
-  /// In en, this message translates to:
-  /// **'Go to Other Page'**
-  String get goToOther;
-
   /// No description provided for @aboutDescription.
   ///
   /// In en, this message translates to:
@@ -3403,12 +3397,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This menu entry is now routed intentionally instead of pointing to a missing screen.'**
   String get comingSoonBody;
-
-  /// No description provided for @openSettingsAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Open Settings'**
-  String get openSettingsAction;
 
   /// No description provided for @otherPageTitle.
   ///

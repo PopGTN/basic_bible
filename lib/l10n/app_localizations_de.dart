@@ -24,9 +24,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get logout => 'Abmelden';
 
   @override
-  String get goToOther => 'Zur anderen Seite gehen';
-
-  @override
   String get aboutDescription =>
       'Diese Bibel-App ist ein kostenloses Projekt von PopGTN. Es ist ein Übungsprojekt zum Lernen von Flutter und Dart. Die App ermöglicht das Lesen der Bibel, das Erstellen von Notizen, TTS-Unterstützung und mehr. Sie ist inspiriert von Apps wie YouVersion Bible, jedoch mit zusätzlichen Funktionen und einer verbesserten Benutzeroberfläche.';
 
@@ -1969,7 +1966,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der heutige Vers konnte nicht geladen werden. Bitte versuchen Sie es erneut.';
 
   @override
-  String get verseOfDayUnavailable => 'Der heutige Vers ist gerade nicht verfügbar.';
+  String get verseOfDayUnavailable =>
+      'Der heutige Vers ist gerade nicht verfügbar.';
 
   @override
   String get homeGreetingMorning => 'Guten Morgen';
@@ -2006,9 +2004,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get comingSoonBody =>
       'Dieser Menüeintrag wird jetzt gezielt umgeleitet, statt auf einen fehlenden Bildschirm zu verweisen.';
-
-  @override
-  String get openSettingsAction => 'Einstellungen öffnen';
 
   @override
   String get otherPageTitle => 'Andere Seite';
