@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Verse of the Day home-screen widget. The sample text below is what the
+     widget picker shows (previewLayout) before the app has written data. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/verse_of_day_widget_background"
+    android:clipToOutline="true"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/votd_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="@string/votd_widget_title"
+        android:textColor="@color/votd_widget_text"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <!-- Fills the space between title and reference and shrinks long verses
+         to fit (autoSize applies on Android 8+; older versions ellipsize). -->
+    <TextView
+        android:id="@+id/votd_text"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="6dp"
+        android:layout_weight="1"
+        android:autoSizeMaxTextSize="20sp"
+        android:autoSizeMinTextSize="11sp"
+        android:autoSizeStepGranularity="1sp"
+        android:autoSizeTextType="uniform"
+        android:ellipsize="end"
+        android:gravity="center_vertical"
+        android:lineSpacingMultiplier="1.15"
+        android:text="@string/votd_widget_sample_text"
+        android:textColor="@color/votd_widget_text"
+        android:textSize="16sp" />
+
+    <TextView
+        android:id="@+id/votd_reference"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="@string/votd_widget_sample_reference"
+        android:textColor="@color/votd_widget_text"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+</LinearLayout>

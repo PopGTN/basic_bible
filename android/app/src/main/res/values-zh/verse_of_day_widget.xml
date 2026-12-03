@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="votd_widget_title">每日经文</string>
+    <string name="votd_widget_description">在主屏幕上显示今日经文，每天更新。</string>
+    <string name="votd_widget_open_app">打开 Basic Bible 查看今日经文。</string>
+</resources>

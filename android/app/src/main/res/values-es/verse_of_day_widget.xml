@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="votd_widget_title">Versículo del día</string>
+    <string name="votd_widget_description">El versículo de hoy en tu pantalla de inicio, nuevo cada día.</string>
+    <string name="votd_widget_open_app">Abre Basic Bible para ver el versículo de hoy.</string>
+</resources>

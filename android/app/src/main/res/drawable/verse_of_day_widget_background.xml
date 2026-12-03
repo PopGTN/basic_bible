@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same gradient as the in-app Verse of the Day card. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="@dimen/votd_widget_corner_radius" />
+    <gradient
+        android:angle="315"
+        android:endColor="@color/votd_widget_background_end"
+        android:startColor="@color/votd_widget_background_start"
+        android:type="linear" />
+</shape>
