@@ -27,6 +27,9 @@ dependencies:
   archive: ^4.0.7
   ffi: ^2.1.4
   shimmer: ^3.0.0
+  # Verse of the Day home-screen widget: shares data between the app and the
+  # native Android/iOS widget. 0.9.3+ needs Flutter 3.38.1.
+  home_widget: 0.9.2+1
   window_size:
     git:
       url: https://github.com/google/flutter-desktop-embedding.git

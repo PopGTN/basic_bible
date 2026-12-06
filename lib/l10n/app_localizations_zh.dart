@@ -21,9 +21,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings => '设置';
 
   @override
-  String get goToOther => '前往其他页面';
-
-  @override
   String get aboutDescription => '这个圣经应用是 PopGTN 的免费项目。它是学习 Flutter 和 Dart 的练习项目。该应用允许阅读圣经、做笔记、支持 TTS 等功能。它的灵感来自 YouVersion 圣经等应用，但具有额外功能和改进的界面。';
 
   @override
@@ -1964,6 +1961,60 @@ class AppLocalizationsZh extends AppLocalizations {
   String get menuVersesOfTheDay => '每日经文';
 
   @override
+  String get verseOfDayTitle => '每日经文';
+
+  @override
+  String get verseOfDayReadInContext => '在上下文中阅读';
+
+  @override
+  String get verseOfDayCopy => '复制经文';
+
+  @override
+  String get verseOfDayCopied => '经文已复制';
+
+  @override
+  String get verseOfDayLoadError => '无法加载今天的经文，请重试。';
+
+  @override
+  String get verseOfDayUnavailable => '今天的经文暂时无法使用。';
+
+  @override
+  String get homeGreetingMorning => '早上好';
+
+  @override
+  String get homeGreetingAfternoon => '下午好';
+
+  @override
+  String get homeGreetingEvening => '晚上好';
+
+  @override
+  String get homeContinueReading => '继续阅读';
+
+  @override
+  String get verseOfDayShare => '分享经文';
+
+  @override
+  String get verseOfDayPreviousDays => '往日经文';
+
+  @override
+  String get verseOfDayPreviousDay => '前一天';
+
+  @override
+  String get verseOfDayNextDay => '后一天';
+
+  @override
+  String get verseOfDayPickDate => '选择日期';
+
+  @override
+  String get verseOfDayToday => '今天';
+
+  @override
+  String get verseOfDayYesterday => '昨天';
+
+  @override
+  String get verseOfDayDayUnavailable => '这一天的经文暂不可用。';
+
+  @override
   String get menuHelp => '帮助';
 
   @override
@@ -1982,9 +2033,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get comingSoonBody => '此菜单项现在会有意跳转到这里，而不是指向一个不存在的页面。';
-
-  @override
-  String get openSettingsAction => '打开设置';
 
   @override
   String get otherPageTitle => '其他页面';

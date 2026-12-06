@@ -26,6 +26,11 @@ const _rootOnly = {
   'splitViewEnabledProvider',
   'syncChangeTrackerProvider', // syncs the main reader's position only
   'appDataEraserProvider', // resets the main reader's position only
+  // Home tab and home-screen widget: they follow the main reader, never a pane.
+  'todaysVerseProvider',
+  'verseOfDayOnProvider',
+  'verseOfDayWidgetUpdaterProvider',
+  'continueReadingProvider',
 };
 
 final _providerDef = RegExp(r'^final (\w+Provider)\s*=', multiLine: true);

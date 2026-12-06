@@ -44,6 +44,29 @@ extension AppBibleRepositoryLoading on AppBibleRepository {
     return loadLocalBibleShell(translationId);
   }
 
+  /// One book's details (names, TOC labels) without its chapters, or null if
+  /// [translationId] does not have it. Does not activate the translation.
+  ///
+  /// For callers that only need a book's name (the Verse of the Day): reading
+  /// one row is far cheaper than [loadShellWithoutActivating], which decodes
+  /// every chapter's layout blocks on the UI isolate.
+  Future<BibleBook?> loadBookInfo(String translationId, String bookId) async {
+    BibleBook? find(List<BibleBook> books) =>
+        books.where((b) => b.id == bookId).firstOrNull;
+
+    final inMemory = peekLoadedTranslation(translationId);
+    if (inMemory != null) return find(inMemory);
+    if (await _isCacheValid(translationId)) {
+      final path = await _sqlitePathFor(translationId);
+      final translationDb = await _dbManager.open(translationId, path);
+      final book = await translationDb.getBookInfo(bookId);
+      if (book != null) return book;
+    }
+    // Not installed yet, or the book is missing: let the full shell path
+    // decide (it also handles translations that still need parsing).
+    return find(await loadShellWithoutActivating(translationId));
+  }
+
   // ---------------------------------------------------------------------------
   // Full load (parses XML if needed, in-flight dedup via _inFlight map)
   // ---------------------------------------------------------------------------
@@ -165,11 +188,15 @@ extension AppBibleRepositoryLoading on AppBibleRepository {
   // Chapter load (on-demand verse hydration)
   // ---------------------------------------------------------------------------
 
+  /// One chapter with its verses. Pass [remember] false for one-off reads
+  /// (the Verse of the Day, the home-screen widget's week ahead) so they do
+  /// not push the reader's recent chapters out of the small chapter cache.
   Future<BibleChapter?> loadChapterVerses(
     String translationId,
     String bookId,
-    int chapterNumber,
-  ) async {
+    int chapterNumber, {
+    bool remember = true,
+  }) async {
     final cachedChapter = _lookupCachedChapter(
       translationId,
       bookId,
@@ -187,7 +214,9 @@ extension AppBibleRepositoryLoading on AppBibleRepository {
           if (chapter.number != chapterNumber || chapter.verses.isEmpty) {
             continue;
           }
-          return _rememberHydratedChapter(translationId, bookId, chapter);
+          return remember
+              ? _rememberHydratedChapter(translationId, bookId, chapter)
+              : chapter;
         }
       }
     }
@@ -199,7 +228,9 @@ extension AppBibleRepositoryLoading on AppBibleRepository {
     final translationDb = await _dbManager.open(translationId, path);
     final chapter = await translationDb.getChapter(bookId, chapterNumber);
     if (chapter == null) return null;
-    return _rememberHydratedChapter(translationId, bookId, chapter);
+    return remember
+        ? _rememberHydratedChapter(translationId, bookId, chapter)
+        : chapter;
   }
 
   // ---------------------------------------------------------------------------

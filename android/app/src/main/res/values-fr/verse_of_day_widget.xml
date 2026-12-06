@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="votd_widget_title">Verset du jour</string>
+    <string name="votd_widget_description">Le verset du jour sur votre écran d\'accueil, chaque jour un nouveau.</string>
+    <string name="votd_widget_open_app">Ouvrez Basic Bible pour voir le verset du jour.</string>
+</resources>

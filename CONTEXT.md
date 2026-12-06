@@ -109,8 +109,8 @@ Use `TODO_STATUS.md` beside this file as the execution tracker:
   - `/`
   - `/login`
   - `/home`
-  - `/home/other`
   - `/home/settings` (+ `/home/settings/advanced`, `/home/settings/legal`)
+  - `/home/verse-of-the-day`
   - `/home/hymns/library`, `/home/hymns/repos`
   - `/home/hymns/<bookId>/<number>` (deep link; sets providers, redirects to `/home`)
 
@@ -121,7 +121,7 @@ Use `TODO_STATUS.md` beside this file as the execution tracker:
   - `NavigationRail` on wider screens
 - The four primary tabs are (indexes are the `HomeTabs` constants in
   `home_navigation_view_model.dart` — never use bare numbers):
-  - Home
+  - Home (YouVersion-style landing page: greeting, Verse of the Day card, Continue reading, shortcuts)
   - Bible
   - Hymns
   - Menu

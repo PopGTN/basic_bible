@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="votd_widget_title">Vers des Tages</string>
+    <string name="votd_widget_description">Der heutige Vers auf dem Startbildschirm, jeden Tag neu.</string>
+    <string name="votd_widget_open_app">Öffnen Sie Basic Bible, um den heutigen Vers zu sehen.</string>
+</resources>

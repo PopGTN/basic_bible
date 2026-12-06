@@ -125,12 +125,6 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settings;
 
-  /// No description provided for @goToOther.
-  ///
-  /// In en, this message translates to:
-  /// **'Go to Other Page'**
-  String get goToOther;
-
   /// No description provided for @aboutDescription.
   ///
   /// In en, this message translates to:
@@ -3578,8 +3572,116 @@ abstract class AppLocalizations {
   /// No description provided for @menuVersesOfTheDay.
   ///
   /// In en, this message translates to:
-  /// **'Verses of the Day'**
+  /// **'Verse of the Day'**
   String get menuVersesOfTheDay;
+
+  /// No description provided for @verseOfDayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verse of the Day'**
+  String get verseOfDayTitle;
+
+  /// No description provided for @verseOfDayReadInContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Read in context'**
+  String get verseOfDayReadInContext;
+
+  /// No description provided for @verseOfDayCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy verse'**
+  String get verseOfDayCopy;
+
+  /// No description provided for @verseOfDayCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Verse copied'**
+  String get verseOfDayCopied;
+
+  /// No description provided for @verseOfDayLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s verse could not be loaded. Please try again.'**
+  String get verseOfDayLoadError;
+
+  /// No description provided for @verseOfDayUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s verse is not available right now.'**
+  String get verseOfDayUnavailable;
+
+  /// No description provided for @homeGreetingMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get homeGreetingMorning;
+
+  /// No description provided for @homeGreetingAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon'**
+  String get homeGreetingAfternoon;
+
+  /// No description provided for @homeGreetingEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
+  String get homeGreetingEvening;
+
+  /// No description provided for @homeContinueReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue reading'**
+  String get homeContinueReading;
+
+  /// No description provided for @verseOfDayShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share verse'**
+  String get verseOfDayShare;
+
+  /// No description provided for @verseOfDayPreviousDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous days'**
+  String get verseOfDayPreviousDays;
+
+  /// No description provided for @verseOfDayPreviousDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get verseOfDayPreviousDay;
+
+  /// No description provided for @verseOfDayNextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get verseOfDayNextDay;
+
+  /// No description provided for @verseOfDayPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date'**
+  String get verseOfDayPickDate;
+
+  /// No description provided for @verseOfDayToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get verseOfDayToday;
+
+  /// No description provided for @verseOfDayYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get verseOfDayYesterday;
+
+  /// No description provided for @verseOfDayDayUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This day\'s verse is not available.'**
+  String get verseOfDayDayUnavailable;
 
   /// No description provided for @menuHelp.
   ///
@@ -3616,12 +3718,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This menu entry is now routed intentionally instead of pointing to a missing screen.'**
   String get comingSoonBody;
-
-  /// No description provided for @openSettingsAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Open Settings'**
-  String get openSettingsAction;
 
   /// No description provided for @otherPageTitle.
   ///

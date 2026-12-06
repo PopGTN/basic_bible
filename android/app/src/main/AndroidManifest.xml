@@ -37,6 +37,21 @@
                 <data android:scheme="basicbible" />
             </intent-filter>
         </activity>
+        <!-- Verse of the Day home-screen widget. Time and time-zone changes
+             redraw it so "today" stays right after travel or a clock change. -->
+        <receiver
+            android:name=".VerseOfDayWidgetProvider"
+            android:exported="false"
+            android:label="@string/votd_widget_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/verse_of_day_widget_info" />
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

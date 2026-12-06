@@ -191,6 +191,26 @@ class TranslationDatabase extends _$TranslationDatabase {
     ];
   }
 
+  /// One book's own details (names, TOC labels) without its chapters, or null
+  /// if this translation does not have it. For callers that only need a
+  /// book's name: [getBooksShell] decodes every chapter's blocks.
+  Future<BibleBook?> getBookInfo(String bookId) async {
+    final row = await (select(
+      tBooks,
+    )..where((b) => b.id.equals(bookId.toUpperCase()))).getSingleOrNull();
+    if (row == null) return null;
+    return BibleBook(
+      id: row.id,
+      name: row.name,
+      shortName: row.shortName,
+      bookNumber: row.bookNumber,
+      bookType: _bookTypeFromIndex(row.bookType),
+      chapters: const [],
+      tocLabels: row.tocLabels ?? const [],
+      introductionBlocks: const [],
+    );
+  }
+
   // -------------------------------------------------------------------------
   // Read — full (with verses)
   // -------------------------------------------------------------------------

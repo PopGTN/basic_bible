@@ -21,9 +21,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings => 'Configuración';
 
   @override
-  String get goToOther => 'Ir a otra página';
-
-  @override
   String get aboutDescription => 'Esta aplicación de la Biblia es un proyecto gratuito de PopGTN. Es un proyecto de práctica para aprender Flutter y Dart. La aplicación permite leer la Biblia, tomar notas, soporte TTS y más. Está inspirada en aplicaciones como YouVersion Bible, pero con funciones adicionales y una interfaz mejorada.';
 
   @override
@@ -1968,7 +1965,61 @@ class AppLocalizationsEs extends AppLocalizations {
   String get prayerEmptyMessage => 'Añade los nombres de personas, eventos o peticiones que quieras recordar en oración. Desliza un nombre hacia la izquierda, o toca la X, para quitarlo.';
 
   @override
-  String get menuVersesOfTheDay => 'Versículos del día';
+  String get menuVersesOfTheDay => 'Versículo del día';
+
+  @override
+  String get verseOfDayTitle => 'Versículo del día';
+
+  @override
+  String get verseOfDayReadInContext => 'Leer en contexto';
+
+  @override
+  String get verseOfDayCopy => 'Copiar versículo';
+
+  @override
+  String get verseOfDayCopied => 'Versículo copiado';
+
+  @override
+  String get verseOfDayLoadError => 'No se pudo cargar el versículo de hoy. Inténtalo de nuevo.';
+
+  @override
+  String get verseOfDayUnavailable => 'El versículo de hoy no está disponible en este momento.';
+
+  @override
+  String get homeGreetingMorning => 'Buenos días';
+
+  @override
+  String get homeGreetingAfternoon => 'Buenas tardes';
+
+  @override
+  String get homeGreetingEvening => 'Buenas noches';
+
+  @override
+  String get homeContinueReading => 'Seguir leyendo';
+
+  @override
+  String get verseOfDayShare => 'Compartir versículo';
+
+  @override
+  String get verseOfDayPreviousDays => 'Días anteriores';
+
+  @override
+  String get verseOfDayPreviousDay => 'Día anterior';
+
+  @override
+  String get verseOfDayNextDay => 'Día siguiente';
+
+  @override
+  String get verseOfDayPickDate => 'Elegir una fecha';
+
+  @override
+  String get verseOfDayToday => 'Hoy';
+
+  @override
+  String get verseOfDayYesterday => 'Ayer';
+
+  @override
+  String get verseOfDayDayUnavailable => 'El versículo de este día no está disponible.';
 
   @override
   String get menuHelp => 'Ayuda';
@@ -1989,9 +2040,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get comingSoonBody => 'Esta entrada del menú ahora se redirige a propósito en lugar de apuntar a una pantalla que no existe.';
-
-  @override
-  String get openSettingsAction => 'Abrir ajustes';
 
   @override
   String get otherPageTitle => 'Otra página';
