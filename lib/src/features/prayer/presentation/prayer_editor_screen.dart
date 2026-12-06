@@ -68,7 +68,16 @@ class _PrayerEditorState extends ConsumerState<PrayerEditorScreen> {
     super.dispose();
   }
 
-  void _changed() => setState(() {});
+  /// What the screen shows that depends on the text: Save enabled, and
+  /// whether leaving asks to discard. Rebuilt only when one of them flips,
+  /// not on every keystroke.
+  (bool, bool) _textState = (false, false);
+
+  void _changed() {
+    final next = (_canSave, _dirty);
+    if (next == _textState) return;
+    setState(() => _textState = next);
+  }
 
   bool get _dirty =>
       _title.text.trim() != (_original?.title ?? '') ||
@@ -81,6 +90,8 @@ class _PrayerEditorState extends ConsumerState<PrayerEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
+    // What this build shows, whatever triggered it (see [_changed]).
+    _textState = (_canSave, _dirty);
     // Follows changes from Pray mode or a sync while open.
     final current = _isNew
         ? null

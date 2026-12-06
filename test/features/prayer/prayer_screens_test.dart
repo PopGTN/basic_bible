@@ -87,6 +87,7 @@ Future<void> _pumpApp(
 }
 
 void main() {
+  _largeTextMain();
   testWidgets('add a prayer with details through the editor', (tester) async {
     await _pumpApp(tester);
     expect(find.text('Your prayer list is empty'), findsOneWidget);
@@ -232,5 +233,43 @@ void main() {
     final top = tester.getRect(find.byIcon(Icons.favorite)).top;
     final bottom = tester.getRect(find.text('Mary')).bottom;
     expect(((top + bottom) / 2 - card.center.dy).abs(), lessThan(8));
+  });
+}
+
+void _smallPhoneLargeText(WidgetTester tester) {
+  tester.view.physicalSize = const Size(320, 568);
+  tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+}
+
+void _largeTextMain() {
+  testWidgets('the list fits a small phone with very large text', (
+    tester,
+  ) async {
+    _smallPhoneLargeText(tester);
+    await _pumpApp(tester, prayers: ['Mary', 'The church in Toronto']);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Pray mode fits a small phone with very large text', (
+    tester,
+  ) async {
+    _smallPhoneLargeText(tester);
+    await _pumpApp(tester, prayers: ['Mary']);
+    await tester.tap(find.byIcon(Icons.play_arrow_rounded));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the editor fits a small phone with very large text', (
+    tester,
+  ) async {
+    _smallPhoneLargeText(tester);
+    await _pumpApp(tester, prayers: ['Mary']);
+    await tester.tap(find.text('Mary'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 }

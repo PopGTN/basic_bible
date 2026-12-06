@@ -42,12 +42,24 @@ abstract interface class PrayerReminderScheduler {
 /// The real scheduler: a repeating local notification. On Android it uses
 /// an inexact alarm, which may arrive a few minutes late but needs no
 /// exact-alarm permission and lets the system batch wake-ups.
+///
+/// Rescheduling at every app start is cheap when nothing changed: it then
+/// only checks that the reminder is still pending, without loading the
+/// time-zone database (a large synchronous parse on the UI isolate).
 class LocalPrayerReminderScheduler implements PrayerReminderScheduler {
-  LocalPrayerReminderScheduler([LocalNotifications? notifications])
-    : _notifications = notifications ?? LocalNotifications.instance;
+  LocalPrayerReminderScheduler({
+    LocalNotifications? notifications,
+    SharedPreferences? prefs,
+  }) : _notifications = notifications ?? LocalNotifications.instance,
+       _prefs = prefs;
 
   final LocalNotifications _notifications;
+  final SharedPreferences? _prefs;
   bool _timeZonesReady = false;
+
+  /// What was last scheduled: time, time zone and text. When all match and
+  /// the system still has the reminder, there is nothing to do.
+  static const scheduledKey = 'prayer_reminder_scheduled';
 
   static const _id = 7001;
   static const _channelId = 'prayer_reminder';
@@ -74,7 +86,17 @@ class LocalPrayerReminderScheduler implements PrayerReminderScheduler {
       return false;
     }
     try {
-      await _setUpTimeZones();
+      final zone = await _localTimeZoneName();
+      final signature = [
+        time.hour,
+        time.minute,
+        zone,
+        text.title,
+        text.body,
+        text.channelName,
+      ].join('|');
+      if (!askPermission && await _alreadyScheduled(signature)) return true;
+      _setUpTimeZones(zone);
       await plugin.zonedSchedule(
         id: _id,
         scheduledDate: nextOccurrence(tz.TZDateTime.now(tz.local), time),
@@ -94,6 +116,7 @@ class LocalPrayerReminderScheduler implements PrayerReminderScheduler {
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         matchDateTimeComponents: DateTimeComponents.time,
       );
+      await _prefs?.setString(scheduledKey, signature);
       return true;
     } catch (error) {
       debugPrint('[PrayerReminder] could not schedule: $error');
@@ -105,24 +128,48 @@ class LocalPrayerReminderScheduler implements PrayerReminderScheduler {
   Future<void> cancel() async {
     if (!isSupported) return;
     try {
+      await _prefs?.remove(scheduledKey);
       await _notifications.plugin.cancel(id: _id);
     } catch (error) {
       debugPrint('[PrayerReminder] could not cancel: $error');
     }
   }
 
-  /// "Every day at 8:00" must follow the device's time zone, including
-  /// daylight-saving changes, so the zone is looked up by name.
-  Future<void> _setUpTimeZones() async {
-    if (_timeZonesReady) return;
-    tz_data.initializeTimeZones();
+  Future<bool> _alreadyScheduled(String signature) async {
+    final prefs = _prefs;
+    if (prefs == null || prefs.getString(scheduledKey) != signature) {
+      return false;
+    }
+    // The system can drop it (app data cleared, notifications reset).
+    final pending = await _notifications.plugin.pendingNotificationRequests();
+    return pending.any((request) => request.id == _id);
+  }
+
+  /// The device's time zone name, e.g. "America/Toronto"; null if unknown.
+  Future<String?> _localTimeZoneName() async {
     try {
-      final local = await FlutterTimezone.getLocalTimezone();
-      tz.setLocalLocation(tz.getLocation(local.identifier));
+      return (await FlutterTimezone.getLocalTimezone()).identifier;
     } catch (error) {
       debugPrint('[PrayerReminder] unknown time zone, using UTC: $error');
+      return null;
     }
-    _timeZonesReady = true;
+  }
+
+  /// "Every day at 8:00" must follow the device's time zone, including
+  /// daylight-saving changes, so the zone is looked up by name. The zone
+  /// can change while the app runs (travel), so it is set every time; only
+  /// the database is loaded once.
+  void _setUpTimeZones(String? zone) {
+    if (!_timeZonesReady) {
+      tz_data.initializeTimeZones();
+      _timeZonesReady = true;
+    }
+    if (zone == null) return;
+    try {
+      tz.setLocalLocation(tz.getLocation(zone));
+    } catch (error) {
+      debugPrint('[PrayerReminder] unknown time zone $zone: $error');
+    }
   }
 }
 
@@ -203,7 +250,8 @@ class PrayerReminderNotifier extends StateNotifier<PrayerReminderSettings> {
 }
 
 final prayerReminderSchedulerProvider = Provider<PrayerReminderScheduler>(
-  (ref) => LocalPrayerReminderScheduler(),
+  (ref) =>
+      LocalPrayerReminderScheduler(prefs: ref.read(sharedPreferencesProvider)),
 );
 
 final prayerReminderProvider =
