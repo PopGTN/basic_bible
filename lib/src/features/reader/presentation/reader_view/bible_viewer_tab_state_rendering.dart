@@ -46,6 +46,9 @@ extension _BibleTextViewStateRendering on _BibleTextViewState {
         ),
         child: ListView.builder(
           controller: _scrollController,
+          // Keeps the end of the chapter in view while the app bar and tab
+          // bar collapse/return around it (see ReaderScrollPhysics).
+          physics: const ReaderScrollPhysics(),
           // When jumping to a verse (search result, picker, note), build the
           // whole chapter so Scrollable.ensureVisible can reach a verse a lazy
           // list hasn't built yet. Otherwise stay lazy: building all of
@@ -159,6 +162,7 @@ extension _BibleTextViewStateRendering on _BibleTextViewState {
         initialAlignment: 0.02,
         itemScrollController: _continuousItemScrollController,
         itemPositionsListener: _continuousItemPositionsListener,
+        physics: const ReaderScrollPhysics(),
         padding: EdgeInsets.only(
           left: 16,
           right: 16,

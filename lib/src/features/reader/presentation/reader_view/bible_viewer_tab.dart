@@ -27,6 +27,7 @@ import 'package:basic_bible/src/platform/runtime_support.dart';
 import 'package:basic_bible/src/services/font_size_service.dart';
 import 'package:basic_bible/src/services/line_spacing_service.dart';
 import 'package:basic_bible/src/features/reader/presentation/reader_view/reader_font_scope.dart';
+import 'package:basic_bible/src/features/reader/presentation/reader_view/reader_scroll_behavior.dart';
 import 'package:basic_bible/src/features/reader/presentation/reader_view/translation_rights_footer.dart';
 import 'package:basic_bible/src/utils/reference_range_parser.dart';
 import 'package:basic_bible/src/utils/reference_utils.dart';
@@ -122,28 +123,15 @@ class _BibleViewerTabState extends ConsumerState<BibleViewerTab> {
     super.dispose();
   }
 
-  double? _lastScroll;
   bool _selectionActionInFlight = false;
 
   void _handleScrollNotification(ScrollNotification notification) {
-    final current = notification.metrics.pixels;
-    final max = notification.metrics.maxScrollExtent;
-    final delta = current - (_lastScroll ?? current);
-    _lastScroll = current;
-
-    if (delta.abs() < 1) return;
-
-    // A large single-notification jump is a programmatic reposition (chapter
-    // navigation, continuous-list key reset), not the user scrolling. Only
-    // rebaseline — toggling the bars here would hide them when the user taps
-    // next/previous chapter.
-    if (delta.abs() > 400) return;
-
-    // Scrolling down hides the bars; scrolling up, or reaching the bottom,
-    // shows them. The bars are shared by both split-view panes, so whether
-    // they are hidden is the home screen's to track (its show/hide calls are
-    // no-ops when already there), not this reader's.
-    _toggleBars(show: delta < 0 || current >= max);
+    // The bars are shared by both split-view panes, so whether they are
+    // hidden is the home screen's to track (its show/hide calls are no-ops
+    // when already there), not this reader's.
+    final request = readerChromeRequestFor(notification);
+    if (request == null) return;
+    _toggleBars(show: request == ReaderChromeRequest.show);
   }
 
   void _toggleBars({required bool show}) {

@@ -47,6 +47,13 @@ must not do it:
   there rebuilt every verse on every frame of that animation. Use the narrow
   accessors (`MediaQuery.sizeOf`, `paddingOf`) in small widgets, never the
   full `MediaQuery.of(context)`.
+- The bars collapsing and returning resize the reader's viewport mid-scroll.
+  Both reader lists use `ReaderScrollPhysics` (`reader_scroll_behavior.dart`)
+  so the end of the text stays in view across that resize instead of sliding
+  under the returning tab bar or bouncing back on a fast fling. Bar show/hide
+  decisions come from `readerChromeRequestFor`, which uses each update's
+  `scrollDelta`: the physics moves the position without a notification, so
+  comparing positions between notifications misreads it as scrolling.
 
 Details: `docs/READER_STATE_MEMORY.md`, "Rebuild rules".
 

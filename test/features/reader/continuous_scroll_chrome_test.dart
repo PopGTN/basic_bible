@@ -1,48 +1,31 @@
 // Reproduces the reader's bar auto-hide chain in continuous mode:
-// ScrollablePositionedList → NotificationListener → the shell's
-// _handleScrollNotification logic (replicated verbatim below).
+// ScrollablePositionedList → NotificationListener → readerChromeRequestFor,
+// the same decision the shell's _handleScrollNotification makes.
 //
 // Guards the fix for "bars never auto-hide in continuous mode" and
 // documents ScrollablePositionedList's notification/metrics behavior.
 
+import 'package:basic_bible/src/features/reader/presentation/reader_view/reader_scroll_behavior.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
-/// Replica of _BibleViewerTabState._handleScrollNotification so the widget
-/// test can observe the toggle decisions. Keep in sync with
-/// bible_viewer_tab.dart.
+/// Stands in for the home screen's bars: records the requests the reader
+/// makes and, like the home screen, ignores a request for the state the bars
+/// are already in.
 class _ChromeToggleProbe {
-  double? lastScroll;
   bool isHiding = false;
-  final List<bool> toggles = []; // recorded show=true / hide=false calls
-  final List<double> deltas = [];
+  final List<bool> toggles = []; // recorded show=true / hide=false changes
+  final List<ReaderChromeRequest> requests = [];
 
   void handle(ScrollNotification notification) {
-    final current = notification.metrics.pixels;
-    final max = notification.metrics.maxScrollExtent;
-    final delta = current - (lastScroll ?? current);
-    lastScroll = current;
-
-    if (delta.abs() < 1) return;
-    deltas.add(delta);
-    if (delta.abs() > 400) return;
-
-    if (current >= max) {
-      if (isHiding) _toggle(show: true);
-      return;
-    }
-
-    if (delta > 0 && !isHiding) {
-      _toggle(show: false);
-    } else if (delta < 0 && isHiding) {
-      _toggle(show: true);
-    }
-  }
-
-  void _toggle({required bool show}) {
-    toggles.add(show);
-    isHiding = !show;
+    final request = readerChromeRequestFor(notification);
+    if (request == null) return;
+    requests.add(request);
+    final hide = request == ReaderChromeRequest.hide;
+    if (hide == isHiding) return;
+    toggles.add(!hide);
+    isHiding = hide;
   }
 }
 
@@ -55,6 +38,7 @@ Widget _harness(_ChromeToggleProbe probe, {int initialScrollIndex = 0}) {
           return false;
         },
         child: ScrollablePositionedList.builder(
+          physics: const ReaderScrollPhysics(),
           initialScrollIndex: initialScrollIndex,
           initialAlignment: 0.02,
           itemCount: 1189,
@@ -85,7 +69,7 @@ void main() {
       isNotEmpty,
       reason:
           'scroll notifications never reached the chrome handler — '
-          'deltas seen: ${probe.deltas}',
+          'requests seen: ${probe.requests}',
     );
     expect(probe.toggles.first, isFalse, reason: 'first toggle should hide');
     expect(probe.isHiding, isTrue);
@@ -118,7 +102,7 @@ void main() {
     expect(
       probe.toggles,
       isNotEmpty,
-      reason: 'no toggles mid-Bible — deltas seen: ${probe.deltas}',
+      reason: 'no toggles mid-Bible — requests seen: ${probe.requests}',
     );
     expect(probe.toggles.first, isFalse);
 
