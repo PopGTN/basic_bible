@@ -24,6 +24,10 @@ const _rootOnly = {
   'bibleSearchResultsProvider', // a family: riverpod scopes those itself
   'splitPaneContainerProvider', // split view's own machinery
   'splitViewEnabledProvider',
+  // Home tab and home-screen widget: they follow the main reader, never a pane.
+  'todaysVerseProvider',
+  'verseOfDayWidgetUpdaterProvider',
+  'continueReadingProvider',
 };
 
 final _providerDef = RegExp(r'^final (\w+Provider)\s*=', multiLine: true);

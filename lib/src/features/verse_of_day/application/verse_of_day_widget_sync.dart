@@ -163,7 +163,7 @@ final verseOfDayWidgetUpdaterProvider = Provider.autoDispose<void>((ref) {
   );
   final timer = Timer(verseOfDayWidgetStartupDelay, () => sync.sync(today));
   ref.onDispose(timer.cancel);
-});
+}, dependencies: [currentTranslationProvider]);
 
 /// Long enough to stay clear of start-up work, short enough that the widget is
 /// right within seconds of opening the app.

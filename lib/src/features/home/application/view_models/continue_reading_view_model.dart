@@ -13,14 +13,21 @@ typedef ContinueReading = ({
 /// The reader's current book, chapter and translation. The book's display name
 /// follows the "Book names" setting; until the book list has loaded, the book
 /// id is shown rather than nothing.
-final continueReadingProvider = Provider.autoDispose<ContinueReading>((ref) {
-  final reference = ref.watch(currentReferenceProvider);
-  final translationId = ref.watch(currentTranslationProvider);
-  final books = ref.watch(bibleBooksShellProvider).asData?.value ?? const [];
-  final book = books.where((b) => b.id == reference.bookId).firstOrNull;
-  return (
-    bookName: book == null ? reference.bookId : preferredBookName(book),
-    chapter: reference.chapter,
-    translationId: translationId,
-  );
-});
+final continueReadingProvider = Provider.autoDispose<ContinueReading>(
+  (ref) {
+    final reference = ref.watch(currentReferenceProvider);
+    final translationId = ref.watch(currentTranslationProvider);
+    final books = ref.watch(bibleBooksShellProvider).asData?.value ?? const [];
+    final book = books.where((b) => b.id == reference.bookId).firstOrNull;
+    return (
+      bookName: book == null ? reference.bookId : preferredBookName(book),
+      chapter: reference.chapter,
+      translationId: translationId,
+    );
+  },
+  dependencies: [
+    currentReferenceProvider,
+    currentTranslationProvider,
+    bibleBooksShellProvider,
+  ],
+);

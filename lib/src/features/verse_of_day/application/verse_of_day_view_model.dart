@@ -150,4 +150,4 @@ final todaysVerseProvider = Provider.autoDispose<AsyncValue<VerseOfDay?>>((
       day: date.day,
     )),
   );
-});
+}, dependencies: [currentTranslationProvider]);
