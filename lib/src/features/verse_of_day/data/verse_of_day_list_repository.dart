@@ -39,6 +39,10 @@ class VerseOfDayListRepository {
   /// this only has to be often enough to pick up a correction quickly.
   static const Duration refreshInterval = Duration(hours: 24);
 
+  /// After a failed download (usually offline), how long to wait before trying
+  /// again. Without it every visit to the Home tab would retry the network.
+  static const Duration retryInterval = Duration(minutes: 30);
+
   /// The real file is about 5 KB; anything near this size is not our file.
   static const int maxBytes = 256 * 1024;
 
@@ -49,6 +53,13 @@ class VerseOfDayListRepository {
   final http.Client _client;
   final Uri _url;
   final DateTime Function() _now;
+
+  /// The download in progress, so overlapping callers share one request.
+  Future<bool>? _inFlight;
+
+  /// When the last download failed, kept in memory only: a restart may try
+  /// again straight away.
+  DateTime? _failedAt;
 
   /// The last good downloaded list, or null if there is none (or the saved
   /// copy no longer passes validation, in which case it is discarded).
@@ -66,6 +77,13 @@ class VerseOfDayListRepository {
 
   /// Whether it is time to look for a newer list.
   bool get isStale {
+    final failedAt = _failedAt;
+    if (failedAt != null) {
+      final sinceFailure = _now().difference(failedAt);
+      if (!sinceFailure.isNegative && sinceFailure < retryInterval) {
+        return false;
+      }
+    }
     final millis = _prefs.getInt(_fetchedAtKey);
     if (millis == null) return true;
     final age = _now().difference(DateTime.fromMillisecondsSinceEpoch(millis));
@@ -75,8 +93,12 @@ class VerseOfDayListRepository {
 
   /// Downloads the published list. Returns true if it differs from the saved
   /// copy (so the caller should rebuild), false if it is the same or could not
-  /// be used. Never throws: this runs in the background.
-  Future<bool> refresh() async {
+  /// be used. Never throws: this runs in the background. Calls made while a
+  /// download is in progress share it.
+  Future<bool> refresh() =>
+      _inFlight ??= _download().whenComplete(() => _inFlight = null);
+
+  Future<bool> _download() async {
     try {
       final bytes = await fetchVerifiedHttps(
         _url,
@@ -89,9 +111,11 @@ class VerseOfDayListRepository {
       final changed = body != _prefs.getString(_bodyKey);
       await _prefs.setString(_bodyKey, body);
       await _prefs.setInt(_fetchedAtKey, _now().millisecondsSinceEpoch);
+      _failedAt = null;
       return changed;
     } on Object {
       // Offline, server error, corrupt or unsupported file: keep what we have.
+      _failedAt = _now();
       return false;
     }
   }

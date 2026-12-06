@@ -92,18 +92,21 @@ final verseOfDayProvider = FutureProvider.autoDispose
 
       Future<VerseOfDay?> attempt(String translationId) async {
         try {
-          // Not loadLocalBibleShell: that makes the translation the
-          // repository's active one, so falling back to KJV here would
-          // quietly switch what the reader considers current.
-          final books = await repository.loadShellWithoutActivating(
+          // Only the one book row: the full shell would decode every
+          // chapter's blocks on the UI isolate, for each of the widget's
+          // seven days. It also leaves the reader's active translation alone,
+          // so falling back to KJV here never switches what is current.
+          final book = await repository.loadBookInfo(
             translationId,
+            entry.bookId,
           );
-          final book = books.where((b) => b.id == entry.bookId).firstOrNull;
           if (book == null) return null;
+          // A one-off read: keep it out of the reader's chapter cache.
           final chapter = await repository.loadChapterVerses(
             translationId,
             book.id,
             entry.chapter,
+            remember: false,
           );
           if (chapter == null) return null;
           final verses = chapter.verses

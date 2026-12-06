@@ -64,6 +64,9 @@ Future<ProviderContainer> _pump(
       ),
     ],
   );
+  // Some tests pump twice; unmount the previous app first so its GoRouter's
+  // navigator key is gone before the new router uses its own.
+  await tester.pumpWidget(const SizedBox.shrink());
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,

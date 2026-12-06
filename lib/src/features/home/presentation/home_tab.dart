@@ -185,16 +185,33 @@ class _Shortcuts extends ConsumerWidget {
       ),
     ];
 
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
-      childAspectRatio: 2.3,
+    // Two per row, as rows rather than a GridView: a grid cell has a fixed
+    // aspect ratio, so a large system text size clipped the labels. Here each
+    // row grows to its taller tile, and there is no nested scrollable.
+    Widget tile(int i) => _ShortcutTile(
+      icon: items[i].icon,
+      label: items[i].label,
+      onTap: items[i].onTap,
+    );
+    return Column(
       children: [
-        for (final item in items)
-          _ShortcutTile(icon: item.icon, label: item.label, onTap: item.onTap),
+        for (var i = 0; i < items.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: 12),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: tile(i)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: i + 1 < items.length
+                      ? tile(i + 1)
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -221,7 +238,7 @@ class _ShortcutTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
             children: [
               Icon(icon, color: colors.onSecondaryContainer),

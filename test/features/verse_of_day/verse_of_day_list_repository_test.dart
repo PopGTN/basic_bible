@@ -153,6 +153,33 @@ void main() {
       expect(repo.loadCached(), isNull);
     });
 
+    test('waits before retrying after a failure', () async {
+      final repo = build();
+      status = 500;
+      expect(await repo.refresh(), isFalse);
+      expect(repo.isStale, isFalse);
+      now = now.add(VerseOfDayListRepository.retryInterval);
+      expect(repo.isStale, isTrue);
+      status = 200;
+      expect(await repo.refresh(), isTrue);
+    });
+
+    test('overlapping refreshes share one download', () async {
+      var requests = 0;
+      final repo = VerseOfDayListRepository(
+        prefs: prefs,
+        url: Uri.parse('https://example.org/votd.json'),
+        now: () => now,
+        client: MockClient((_) async {
+          requests++;
+          return http.Response(served, 200);
+        }),
+      );
+      final results = await Future.wait([repo.refresh(), repo.refresh()]);
+      expect(results, [isTrue, isTrue]);
+      expect(requests, 1);
+    });
+
     test('refuses plain http', () async {
       final repo = VerseOfDayListRepository(
         prefs: prefs,

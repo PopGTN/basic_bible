@@ -29,6 +29,16 @@ class VerseOfDayCard extends ConsumerWidget {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<void> _share(BuildContext buttonContext) {
+    final box = buttonContext.findRenderObject() as RenderBox?;
+    return Share.share(
+      verse.shareText,
+      sharePositionOrigin: box == null
+          ? null
+          : box.localToGlobal(Offset.zero) & box.size,
+    );
+  }
+
   Future<void> _readInContext(BuildContext context, WidgetRef ref) async {
     await ref
         .read(readerLinkOpenerProvider)
@@ -145,11 +155,16 @@ class VerseOfDayCard extends ConsumerWidget {
                         onPressed: () => _copy(context),
                         icon: const Icon(Icons.copy),
                       ),
-                      IconButton(
-                        color: onCard,
-                        tooltip: t.verseOfDayShare,
-                        onPressed: () => Share.share(verse.shareText),
-                        icon: const Icon(Icons.ios_share),
+                      // Its own context, so the share sheet can anchor to
+                      // this button: iPad requires an origin and throws
+                      // without one.
+                      Builder(
+                        builder: (buttonContext) => IconButton(
+                          color: onCard,
+                          tooltip: t.verseOfDayShare,
+                          onPressed: () => _share(buttonContext),
+                          icon: const Icon(Icons.ios_share),
+                        ),
                       ),
                     ],
                   ),
