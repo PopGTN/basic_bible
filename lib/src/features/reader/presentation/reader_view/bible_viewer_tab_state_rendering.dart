@@ -26,7 +26,7 @@ extension _BibleTextViewStateRendering on _BibleTextViewState {
       if (widget.layoutMode == ReaderLayoutMode.verseList)
         ..._buildVerseListWithInlineHeadings(context, widget.chapter)
       else
-        _buildDocumentReadingView(context),
+        ..._buildDocumentReadingItems(context),
       const TranslationRightsFooter(),
     ];
 

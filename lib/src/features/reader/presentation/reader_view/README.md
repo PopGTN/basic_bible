@@ -47,6 +47,11 @@ must not do it:
   there rebuilt every verse on every frame of that animation. Use the narrow
   accessors (`MediaQuery.sizeOf`, `paddingOf`) in small widgets, never the
   full `MediaQuery.of(context)`.
+- Single-chapter mode gives its list one item per verse (verse list) or per
+  paragraph (document, `_buildDocumentReadingItems`). Never wrap the whole
+  chapter in one item: the list then builds and lays out every verse when the
+  chapter opens and on every rebuild (Psalm 119 opened about 4x slower and
+  stuttered). Guarded by `test/features/reader/document_mode_lazy_test.dart`.
 - The bars collapsing and returning resize the reader's viewport mid-scroll.
   Both reader lists use `ReaderScrollPhysics` (`reader_scroll_behavior.dart`)
   so the end of the text stays in view across that resize instead of sliding

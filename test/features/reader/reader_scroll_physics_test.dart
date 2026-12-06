@@ -117,11 +117,7 @@ void main() {
       harness.controller.jumpTo(harness.position.maxScrollExtent - 300);
       await tester.pump();
 
-      await tester.fling(
-        find.byType(ListView),
-        const Offset(0, -200),
-        3000,
-      );
+      await tester.fling(find.byType(ListView), const Offset(0, -200), 3000);
 
       // Bars collapse during the fling: the viewport grows each frame.
       var worstOvershoot = 0.0;
