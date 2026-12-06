@@ -9,10 +9,6 @@ class _ReaderShellStateSnapshot {
     required this.chapterAsync,
     required this.showBookIntroductions,
     required this.showVerseSelector,
-    required this.selectedVerses,
-    required this.selectedVerse,
-    required this.showHighlightPalette,
-    required this.selectedVerseAnnotations,
   });
 
   final ReaderLayoutMode layoutMode;
@@ -26,8 +22,4 @@ class _ReaderShellStateSnapshot {
   final AsyncValue<BibleChapter?> chapterAsync;
   final bool showBookIntroductions;
   final bool showVerseSelector;
-  final List<BibleReference> selectedVerses;
-  final BibleReference? selectedVerse;
-  final bool showHighlightPalette;
-  final List<UserAnnotation> selectedVerseAnnotations;
 }

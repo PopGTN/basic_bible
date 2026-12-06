@@ -203,15 +203,21 @@ extension _BibleTextViewStateCore on _BibleTextViewState {
     );
   }
 
-  bool _isSelectedVerse(String bookId, int chapterNumber, BibleVerse verse) {
-    final selectedVerses = ref.watch(selectedVersesProvider);
-    return selectedVerses.any(
-      (reference) =>
-          reference.bookId == bookId &&
-          reference.chapter == chapterNumber &&
-          reference.verse == verse.number,
-    );
-  }
+  /// Whether [verse] is selected.
+  ///
+  /// [context] must be the verse card's or paragraph's own (see
+  /// [_buildVerseCard] and [_buildDocumentSection]): that element alone is
+  /// rebuilt when the verse is selected or deselected (see [_SelectedVerses]).
+  bool _isSelectedVerse(
+    BuildContext context,
+    String bookId,
+    int chapterNumber,
+    BibleVerse verse,
+  ) => _SelectedVerses.isSelected(context, (
+    bookId,
+    chapterNumber,
+    verse.number,
+  ));
 
   /// Annotations touching this exact verse, resolved through the per-chapter
   /// index so cost scales with the chapter's annotations rather than the

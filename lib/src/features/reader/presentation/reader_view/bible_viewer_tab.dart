@@ -32,7 +32,7 @@ import 'package:basic_bible/src/features/reader/presentation/reader_view/transla
 import 'package:basic_bible/src/utils/reference_range_parser.dart';
 import 'package:basic_bible/src/utils/reference_utils.dart';
 import 'package:basic_bible/src/widgets/horizontal_mouse_scroll_list.dart';
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/foundation.dart' show ValueListenable, setEquals;
 import 'package:flutter/gestures.dart'
     show PointerScrollEvent, TapGestureRecognizer;
 import 'package:flutter/material.dart';
@@ -156,10 +156,6 @@ class _BibleViewerTabState extends ConsumerState<BibleViewerTab> {
     // Rebuild when the "Book names" setting or app language changes.
     ref.watch(bookNameStyleProvider);
     final readerState = _watchReaderShellState();
-    final contentBottomPadding = _contentBottomPadding(
-      hasSelection: readerState.selectedVerses.isNotEmpty,
-      showHighlightPalette: readerState.showHighlightPalette,
-    );
     // Shell books are always available quickly (metadata only, no verses).
     // Use them for the nav bar and picker so they work instantly regardless
     // of whether the full verse data has finished loading in continuous mode.
@@ -179,9 +175,7 @@ class _BibleViewerTabState extends ConsumerState<BibleViewerTab> {
           left: false,
           top: false,
           right: false,
-          child: ReaderFontScope(
-            child: _buildReaderContentLayer(readerState, contentBottomPadding),
-          ),
+          child: ReaderFontScope(child: _buildReaderContentLayer(readerState)),
         ),
 
         // Floating chapter/reference controls.
@@ -202,14 +196,33 @@ class _BibleViewerTabState extends ConsumerState<BibleViewerTab> {
         // Selection action tray for highlight / note / copy / share.
         // Selection actions use shell books for labels while verse text is
         // resolved lazily from chapter storage when needed.
-        if (readerState.selectedVerses.isNotEmpty &&
-            readerState.selectedVerse != null)
-          _buildSelectionOverlay(
-            selectedVerses: readerState.selectedVerses,
-            books: navBooks,
-            selectedVerseAnnotations: readerState.selectedVerseAnnotations,
-            showHighlightPalette: readerState.showHighlightPalette,
-          ),
+        //
+        // The tray watches the selection itself, as the verses do (see
+        // _SelectedVersesScope), so selecting a verse doesn't rebuild this
+        // shell or its chapter bar. It watches all four unconditionally: the
+        // selection providers are autoDispose, and this keeps them alive
+        // while the reader is shown.
+        Consumer(
+          builder: (context, ref, _) {
+            final selectedVerses = ref.watch(selectedVersesProvider);
+            final selectedVerse = ref.watch(selectedVerseProvider);
+            final selectedVerseAnnotations = ref.watch(
+              selectedVerseAnnotationsProvider,
+            );
+            final showHighlightPalette = ref.watch(
+              highlightPaletteExpandedProvider,
+            );
+            if (selectedVerses.isEmpty || selectedVerse == null) {
+              return const SizedBox.shrink();
+            }
+            return _buildSelectionOverlay(
+              selectedVerses: selectedVerses,
+              books: navBooks,
+              selectedVerseAnnotations: selectedVerseAnnotations,
+              showHighlightPalette: showHighlightPalette,
+            );
+          },
+        ),
 
         // Translation selector removed — translations are selected from HomeScreen
       ],
@@ -231,36 +244,10 @@ class _BibleViewerTabState extends ConsumerState<BibleViewerTab> {
       chapterAsync: ref.watch(currentChapterProvider),
       showBookIntroductions: ref.watch(showBookIntroductionsProvider),
       showVerseSelector: ref.watch(showVerseSelectorProvider),
-      selectedVerses: ref.watch(selectedVersesProvider),
-      selectedVerse: ref.watch(selectedVerseProvider),
-      showHighlightPalette: ref.watch(highlightPaletteExpandedProvider),
-      selectedVerseAnnotations: ref.watch(selectedVerseAnnotationsProvider),
     );
   }
 
-  double _contentBottomPadding({
-    required bool hasSelection,
-    required bool showHighlightPalette,
-  }) {
-    // The reader has two independent bottom overlays:
-    // 1. the floating chapter/reference bar
-    // 2. the verse-selection action tray
-    // This helper keeps the content padding rule in one place so scrollable
-    // content does not get hidden behind either overlay as the UI state changes.
-    final selectionBarHeight = !hasSelection
-        ? 0.0
-        : showHighlightPalette
-        ? 140.0
-        : 92.0;
-    return _readerBarBottomPadding +
-        selectionBarHeight +
-        (hasSelection ? 12 : 0);
-  }
-
-  Widget _buildReaderContentLayer(
-    _ReaderShellStateSnapshot readerState,
-    double contentBottomPadding,
-  ) {
+  Widget _buildReaderContentLayer(_ReaderShellStateSnapshot readerState) {
     // The async content layer is isolated here so loading/error/data branching
     // stays separate from the shell overlays above it.
     return ListenableBuilder(
@@ -335,7 +322,6 @@ class _BibleViewerTabState extends ConsumerState<BibleViewerTab> {
                       continuousScrolling: readerState.continuousScrolling,
                       showBookIntroductions: readerState.showBookIntroductions,
                       isSmallDevice: widget.isSmallDevice,
-                      bottomOverlayPadding: contentBottomPadding,
                       barOverlayPadding: _readerBarBottomPadding,
                       onVisibleReferenceChanged: _setVisibleReference,
                     ),

@@ -59,6 +59,16 @@ must not do it:
   decisions come from `readerChromeRequestFor`, which uses each update's
   `scrollDelta`: the physics moves the position without a notification, so
   comparing positions between notifications misreads it as scrolling.
+- Selecting verses rebuilds only the verses whose selection changed (each
+  verse card or paragraph depends on its own verses through
+  `_SelectedVersesScope`), the tray and the list's bottom padding. Don't watch
+  `selectedVersesProvider` in the shell or `_BibleTextView`, and read the
+  selection while rendering only through `_isSelectedVerse` with the verse's
+  own context.
+- Continuous-mode chapters are wrapped in `_ReuseUntilChanged`: the list
+  rebuilds its items whenever its height changes (every frame of the bars
+  animating), and they must come back unchanged instead of being rebuilt.
+  Both guarded by `test/features/reader/verse_selection_rebuild_test.dart`.
 
 Details: `docs/READER_STATE_MEMORY.md`, "Rebuild rules".
 

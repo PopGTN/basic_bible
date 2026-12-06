@@ -35,14 +35,20 @@ extension _BibleTextViewStateRendering on _BibleTextViewState {
         widget.onScrollNotification(notification);
         return false;
       },
-      child: Padding(
-        padding: EdgeInsets.only(
-          left: 16,
-          right: 16,
-          top: 16,
-          // Keep the last verses and chapter blocks clear of the floating
-          // bottom reference bar on every layout size, not only on phones.
-          bottom: widget.bottomOverlayPadding,
+      // Only this padding depends on the selection (room for the tray). The
+      // list goes through as the Consumer's child, so a tap doesn't rebuild
+      // it; the verses tapped rebuild themselves (see _SelectedVerses).
+      child: Consumer(
+        builder: (context, ref, list) => Padding(
+          padding: EdgeInsets.only(
+            left: 16,
+            right: 16,
+            top: 16,
+            // Keep the last verses and chapter blocks clear of the floating
+            // bottom reference bar on every layout size, not only on phones.
+            bottom: _bottomOverlayPadding(ref),
+          ),
+          child: list,
         ),
         child: ListView.builder(
           controller: _scrollController,
@@ -154,96 +160,121 @@ extension _BibleTextViewStateRendering on _BibleTextViewState {
     // selecting a verse never resizes the viewport — resizing it relayouts
     // both of ScrollablePositionedList's internal viewports and can trigger
     // "RenderViewport exceeded its maximum number of layout cycles".
+    //
+    // Each chapter is rebuilt only when this view rebuilds (or the section at
+    // its index changes), not whenever the list rebuilds itself: see
+    // _ReuseUntilChanged.
+    final buildToken = Object();
+    final listKey = _scrollableListKey;
+    final initialIndex = _scrollableListInitialIndex;
+    final itemCount = _continuousSections.length;
+    Widget buildItem(BuildContext context, int index) {
+      final section = _continuousSections[index];
+      return _ReuseUntilChanged(
+        token: (buildToken, index, section),
+        builder: (context) => _buildContinuousItem(context, index, section),
+      );
+    }
+
     return Padding(
       padding: EdgeInsets.only(bottom: widget.barOverlayPadding),
-      child: ScrollablePositionedList.builder(
-        key: _scrollableListKey,
-        initialScrollIndex: _scrollableListInitialIndex,
-        initialAlignment: 0.02,
-        itemScrollController: _continuousItemScrollController,
-        itemPositionsListener: _continuousItemPositionsListener,
-        physics: const ReaderScrollPhysics(),
-        padding: EdgeInsets.only(
-          left: 16,
-          right: 16,
-          top: 16,
-          bottom: widget.bottomOverlayPadding - widget.barOverlayPadding,
+      // The selection changes only the list's bottom padding (room for the
+      // tray), so a tap rebuilds the list here without rebuilding this view.
+      child: Consumer(
+        builder: (context, ref, _) => ScrollablePositionedList.builder(
+          key: listKey,
+          initialScrollIndex: initialIndex,
+          initialAlignment: 0.02,
+          itemScrollController: _continuousItemScrollController,
+          itemPositionsListener: _continuousItemPositionsListener,
+          physics: const ReaderScrollPhysics(),
+          padding: EdgeInsets.only(
+            left: 16,
+            right: 16,
+            top: 16,
+            bottom: _bottomOverlayPadding(ref) - widget.barOverlayPadding,
+          ),
+          itemCount: itemCount,
+          itemBuilder: buildItem,
         ),
-        itemCount: _continuousSections.length,
-        itemBuilder: (context, index) {
-          final section = _continuousSections[index];
-          final chapterFuture = _continuousChapterFuture(section);
-          return Padding(
-            // No GlobalKey on the item root. ScrollablePositionedList builds
-            // the anchor item in two internal viewports simultaneously during
-            // scroll positioning; a GlobalKey here would be claimed by both
-            // trees at once, causing "Multiple widgets used the same GlobalKey"
-            // and the render-tree corruption cascade that follows.
-            // Chapter scroll-to is handled via _continuousItemScrollController
-            // which uses the item index, not a key context.
-            padding: const EdgeInsets.only(bottom: 28),
-            child: FutureBuilder<BibleChapter?>(
-              future: chapterFuture,
-              initialData: _hydratedContinuousChapter(
-                section.book.id,
-                section.chapter.number,
-              ),
-              builder: (context, snapshot) {
-                final hydratedChapter = snapshot.data;
-                final chapter = hydratedChapter ?? section.chapter;
-                final hasVerses = chapter.verses.isNotEmpty;
-                return _ChapterSectionView(
-                  book: section.book,
-                  chapter: chapter,
-                  reference: widget.reference,
-                  fontSize: widget.fontSize,
-                  layoutMode: widget.layoutMode,
-                  buildChapterBlocks: (chapter) =>
-                      _buildChapterBlocksFor(context, chapter),
-                  buildVerse: (verse) => _buildVerseForChapter(
-                    context,
-                    section.book.id,
-                    section.chapter.number,
-                    verse,
-                    sectionIndex: index,
-                  ),
-                  buildDocumentView: () => _buildDocumentReadingViewForChapter(
-                    context,
-                    section.book.id,
-                    chapter,
-                    sectionIndex: index,
-                  ),
-                  buildInlineHeading: (block) =>
-                      _buildInlineSectionHeading(context, block),
-                  introBuilder:
-                      section.chapter.number == 1 ||
-                          isFrontMatterChapter(section.chapter.number)
-                      ? () => Column(
-                          children: _buildBookIntroductionBlocksForBook(
-                            context,
-                            section.book,
-                            showForCurrentSection: true,
-                            isFrontMatterPage: isFrontMatterChapter(
-                              section.chapter.number,
-                            ),
-                          ),
-                        )
-                      : null,
-                  headerBuilder: () => _buildChapterHeaderForChapter(
-                    context,
-                    section.book,
-                    section.chapter.number,
-                  ),
-                  // A front-matter page never has verses; don't shimmer forever.
-                  fallbackBody:
-                      !hasVerses &&
-                          !isFrontMatterChapter(section.chapter.number)
-                      ? _buildContinuousChapterPlaceholder(context)
-                      : null,
-                  footer: hasVerses ? const TranslationRightsFooter() : null,
-                );
-              },
+      ),
+    );
+  }
+
+  /// One chapter of the continuous list.
+  Widget _buildContinuousItem(
+    BuildContext context,
+    int index,
+    ContinuousChapterSection section,
+  ) {
+    final chapterFuture = _continuousChapterFuture(section);
+    return Padding(
+      // No GlobalKey on the item root. ScrollablePositionedList builds
+      // the anchor item in two internal viewports simultaneously during
+      // scroll positioning; a GlobalKey here would be claimed by both
+      // trees at once, causing "Multiple widgets used the same GlobalKey"
+      // and the render-tree corruption cascade that follows.
+      // Chapter scroll-to is handled via _continuousItemScrollController
+      // which uses the item index, not a key context.
+      padding: const EdgeInsets.only(bottom: 28),
+      child: FutureBuilder<BibleChapter?>(
+        future: chapterFuture,
+        initialData: _hydratedContinuousChapter(
+          section.book.id,
+          section.chapter.number,
+        ),
+        builder: (context, snapshot) {
+          final hydratedChapter = snapshot.data;
+          final chapter = hydratedChapter ?? section.chapter;
+          final hasVerses = chapter.verses.isNotEmpty;
+          return _ChapterSectionView(
+            book: section.book,
+            chapter: chapter,
+            reference: widget.reference,
+            fontSize: widget.fontSize,
+            layoutMode: widget.layoutMode,
+            buildChapterBlocks: (chapter) =>
+                _buildChapterBlocksFor(context, chapter),
+            buildVerse: (verse) => _buildVerseForChapter(
+              context,
+              section.book.id,
+              section.chapter.number,
+              verse,
+              sectionIndex: index,
             ),
+            buildDocumentView: () => _buildDocumentReadingViewForChapter(
+              context,
+              section.book.id,
+              chapter,
+              sectionIndex: index,
+            ),
+            buildInlineHeading: (block) =>
+                _buildInlineSectionHeading(context, block),
+            introBuilder:
+                section.chapter.number == 1 ||
+                    isFrontMatterChapter(section.chapter.number)
+                ? () => Column(
+                    children: _buildBookIntroductionBlocksForBook(
+                      context,
+                      section.book,
+                      showForCurrentSection: true,
+                      isFrontMatterPage: isFrontMatterChapter(
+                        section.chapter.number,
+                      ),
+                    ),
+                  )
+                : null,
+            headerBuilder: () => _buildChapterHeaderForChapter(
+              context,
+              section.book,
+              section.chapter.number,
+            ),
+            // A front-matter page never has verses; don't shimmer forever.
+            fallbackBody:
+                !hasVerses && !isFrontMatterChapter(section.chapter.number)
+                ? _buildContinuousChapterPlaceholder(context)
+                : null,
+            footer: hasVerses ? const TranslationRightsFooter() : null,
           );
         },
       ),
@@ -456,7 +487,30 @@ extension _BibleTextViewStateRendering on _BibleTextViewState {
         .toList();
   }
 
+  /// One verse in verse-list mode.
+  ///
+  /// Built as its own element, with its own context, so that selecting the
+  /// verse rebuilds this card alone (see [_SelectedVerses]), and the card is
+  /// only created when the list builds it.
   Widget _buildVerseCard(
+    BuildContext context, {
+    required String bookId,
+    required int chapterNumber,
+    required BibleVerse verse,
+    int? sectionIndex,
+  }) {
+    return Builder(
+      builder: (context) => _buildVerseCardContent(
+        context,
+        bookId: bookId,
+        chapterNumber: chapterNumber,
+        verse: verse,
+        sectionIndex: sectionIndex,
+      ),
+    );
+  }
+
+  Widget _buildVerseCardContent(
     BuildContext context, {
     required String bookId,
     required int chapterNumber,
@@ -478,7 +532,7 @@ extension _BibleTextViewStateRendering on _BibleTextViewState {
     final verseAnnotations = _annotationsForVerse(bookId, chapterNumber, verse);
     final hasSavedAnnotations = _hasSavedAnnotations(verseAnnotations);
     final highlightColor = _highlightColorForVerse(context, verseAnnotations);
-    final isSelected = _isSelectedVerse(bookId, chapterNumber, verse);
+    final isSelected = _isSelectedVerse(context, bookId, chapterNumber, verse);
     final containerColor = _selectionAwareBackground(
       context,
       isSelected: isSelected,

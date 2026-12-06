@@ -114,8 +114,25 @@ continuous mode avoids it on the paths that fire while reading:
   half the window was spent on chapters just read (already cached) and the
   ones coming up from the bottom loaded only as they appeared: scrolling down
   showed placeholders while scrolling up was instant.
+- **Tapping a verse:** neither the reader shell nor `_BibleTextView` watches
+  the selection. It reaches the verses through `_SelectedVersesScope`, an
+  `InheritedModel` keyed by verse: each verse card (verse list) and paragraph
+  (document) is its own element and depends on its own verses only, so a tap
+  rebuilds the card or paragraph tapped, the selection tray and the list's
+  bottom padding. It used to rebuild the shell with its chapter bar and every
+  built verse: whole chapters in continuous mode. While rendering, read the
+  selection only through `_isSelectedVerse(context, ...)`, with the verse's
+  own context.
+- **The bars collapsing or returning:** they resize the reader on every frame
+  of their animation, and `ScrollablePositionedList` (inside a
+  `LayoutBuilder`) rebuilds its items on every resize. Each chapter is wrapped
+  in `_ReuseUntilChanged`, which hands back the chapter it built before unless
+  the reader itself rebuilt or the section changed. Without it every frame of
+  the animation rebuilt every built chapter (10-20 ms a frame in a debug
+  build).
 
-Keep new per-scroll or per-load work off `setState` on the reader states.
+Guarded by `test/features/reader/verse_selection_rebuild_test.dart`. Keep new
+per-scroll or per-load work off `setState` on the reader states.
 
 ## Important Bug Pattern
 

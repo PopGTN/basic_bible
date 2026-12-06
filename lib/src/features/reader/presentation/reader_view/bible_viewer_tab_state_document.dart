@@ -8,19 +8,18 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
   /// Column) every paragraph of a long chapter was built and laid out when it
   /// opened and on every rebuild, such as tapping a verse.
   ///
-  /// Each item is a [Builder] so a paragraph's spans are only created when
-  /// the list builds that item, not for the whole chapter on every rebuild.
+  /// A paragraph's spans are only created when the list builds its item
+  /// (see [_buildDocumentSection]), not for the whole chapter on every
+  /// rebuild.
   List<Widget> _buildDocumentReadingItems(BuildContext context) {
     final sections = _buildParagraphSectionsForChapter(widget.chapter);
     return [
       for (final section in sections)
-        Builder(
-          builder: (_) => _buildDocumentSection(
-            context,
-            widget.book.id,
-            widget.chapter.number,
-            section,
-          ),
+        _buildDocumentSection(
+          context,
+          widget.book.id,
+          widget.chapter.number,
+          section,
         ),
       // The bottom padding the chapter's Column had.
       const SizedBox(height: 16),
@@ -56,7 +55,29 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
   }
 
   /// One paragraph (or poetry) section with its leading blocks.
+  ///
+  /// Built as its own element, with its own context, so that selecting one
+  /// of its verses rebuilds this paragraph alone (see [_SelectedVerses]),
+  /// and its spans are only created when the paragraph itself is built.
   Widget _buildDocumentSection(
+    BuildContext context,
+    String bookId,
+    int chapterNumber,
+    _ParagraphSection section, {
+    int? sectionIndex,
+  }) {
+    return Builder(
+      builder: (context) => _buildDocumentSectionContent(
+        context,
+        bookId,
+        chapterNumber,
+        section,
+        sectionIndex: sectionIndex,
+      ),
+    );
+  }
+
+  Widget _buildDocumentSectionContent(
     BuildContext context,
     String bookId,
     int chapterNumber,
@@ -372,7 +393,7 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
     int chapterNumber,
     BibleVerse verse,
   ) {
-    final isSelected = _isSelectedVerse(bookId, chapterNumber, verse);
+    final isSelected = _isSelectedVerse(context, bookId, chapterNumber, verse);
     final inlineBackground = _selectionAwareBackground(
       context,
       isSelected: isSelected,

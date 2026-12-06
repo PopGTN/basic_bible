@@ -28,7 +28,6 @@ class _BibleTextView extends ConsumerStatefulWidget {
     required this.continuousScrolling,
     required this.showBookIntroductions,
     required this.isSmallDevice,
-    required this.bottomOverlayPadding,
     required this.barOverlayPadding,
     required this.onVisibleReferenceChanged,
   });
@@ -53,13 +52,9 @@ class _BibleTextView extends ConsumerStatefulWidget {
   final bool showBookIntroductions;
   final bool isSmallDevice;
 
-  /// Space reserved under the content for every bottom overlay (the reader
-  /// bar plus the verse-selection tray when it's showing). Changes with
-  /// selection state.
-  final double bottomOverlayPadding;
-
-  /// The part of [bottomOverlayPadding] taken by the reader bar alone.
-  /// Constant, so it's safe to use for sizing the viewport.
+  /// Space reserved under the content for the floating reader bar. Constant,
+  /// so it's safe to use for sizing the viewport. The verse-selection tray's
+  /// space is added on top by [_BibleTextViewState._bottomOverlayPadding].
   final double barOverlayPadding;
   final ValueChanged<BibleReference> onVisibleReferenceChanged;
 
@@ -124,6 +119,25 @@ class _BibleTextViewState extends ConsumerState<_BibleTextView> {
   // enabled once that positioning has fully settled, so precise verse-level
   // scrolling works in continuous mode without hitting that crash.
   int? _armedVerseSectionIndex;
+
+  /// Space to leave under the text for every bottom overlay: the reader bar,
+  /// plus the verse-selection tray while verses are selected.
+  ///
+  /// [ref] is the small Consumer around the list that applies it. Selecting
+  /// a verse then rebuilds that padding, the tray and the verse itself (see
+  /// [_SelectedVerses]), not this whole view or the shell and chapter bar.
+  double _bottomOverlayPadding(WidgetRef ref) {
+    final hasSelection = ref.watch(
+      selectedVersesProvider.select((verses) => verses.isNotEmpty),
+    );
+    if (!hasSelection) return widget.barOverlayPadding;
+    // The tray's height, larger while its highlight palette is open, plus
+    // the gap above it.
+    final trayHeight = ref.watch(highlightPaletteExpandedProvider)
+        ? 140.0
+        : 92.0;
+    return widget.barOverlayPadding + trayHeight + 12;
+  }
 
   /// What the reader shows: in continuous scrolling the chapter on screen,
   /// otherwise [_BibleTextView.reference].
@@ -267,46 +281,50 @@ class _BibleTextViewState extends ConsumerState<_BibleTextView> {
     // RichText, which ignores the inherited theme/default text style, so the
     // family has to be passed into each span explicitly (_readerFontFamily).
     ref.watch(readerFontFamilyProvider);
-    // Listener catches mouse-wheel scroll (PointerScrollEvent) on desktop,
-    // which does not set dragDetails on ScrollStartNotification.
-    return Listener(
-      onPointerDown: (event) {
-        final focusedVerseRect = _focusedVerseHitRect();
-        if (focusedVerseRect != null &&
-            !focusedVerseRect.contains(event.position)) {
-          _dismissSelectedVerseFocus();
-        }
-      },
-      onPointerSignal: (event) {
-        if (event is PointerScrollEvent) _dismissSelectedVerseFocus();
-      },
-      child: NotificationListener<ScrollStartNotification>(
-        onNotification: (notification) {
-          if (notification.dragDetails != null) {
-            // Keep the selected-verse focus treatment only until the user starts
-            // interacting with the scroll view. Programmatic scrolling from a
-            // verse jump should not immediately clear the visual focus.
+    // Selection reaches the verses through _SelectedVersesScope, not
+    // through this view's build: a tap rebuilds only the verses it changes.
+    return _SelectedVersesScope(
+      // Listener catches mouse-wheel scroll (PointerScrollEvent) on desktop,
+      // which does not set dragDetails on ScrollStartNotification.
+      child: Listener(
+        onPointerDown: (event) {
+          final focusedVerseRect = _focusedVerseHitRect();
+          if (focusedVerseRect != null &&
+              !focusedVerseRect.contains(event.position)) {
             _dismissSelectedVerseFocus();
           }
-          return false;
         },
-        child: widget.continuousScrolling
-            ? NotificationListener<ScrollNotification>(
-                onNotification: (notification) {
-                  // Forward to the shell so the top bar and tab bar auto-hide
-                  // on scroll here too — previously only single-chapter mode
-                  // forwarded these, so continuous mode never hid the bars.
-                  if (!_suppressChromeScrollEvents) {
-                    widget.onScrollNotification(notification);
-                  }
-                  if (notification is ScrollUpdateNotification) {
-                    _queueVisibleChapterSync(context);
-                  }
-                  return false;
-                },
-                child: _buildContinuousReadingView(context),
-              )
-            : _buildSingleChapterView(context),
+        onPointerSignal: (event) {
+          if (event is PointerScrollEvent) _dismissSelectedVerseFocus();
+        },
+        child: NotificationListener<ScrollStartNotification>(
+          onNotification: (notification) {
+            if (notification.dragDetails != null) {
+              // Keep the selected-verse focus treatment only until the user starts
+              // interacting with the scroll view. Programmatic scrolling from a
+              // verse jump should not immediately clear the visual focus.
+              _dismissSelectedVerseFocus();
+            }
+            return false;
+          },
+          child: widget.continuousScrolling
+              ? NotificationListener<ScrollNotification>(
+                  onNotification: (notification) {
+                    // Forward to the shell so the top bar and tab bar auto-hide
+                    // on scroll here too — previously only single-chapter mode
+                    // forwarded these, so continuous mode never hid the bars.
+                    if (!_suppressChromeScrollEvents) {
+                      widget.onScrollNotification(notification);
+                    }
+                    if (notification is ScrollUpdateNotification) {
+                      _queueVisibleChapterSync(context);
+                    }
+                    return false;
+                  },
+                  child: _buildContinuousReadingView(context),
+                )
+              : _buildSingleChapterView(context),
+        ),
       ),
     );
   }
