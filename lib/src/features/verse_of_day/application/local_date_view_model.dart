@@ -13,6 +13,21 @@ typedef LocalDate = ({int year, int month, int day});
 Duration timeUntilNextLocalDay(DateTime now) =>
     DateTime(now.year, now.month, now.day + 1).difference(now);
 
+/// [date] moved by [days] (negative for the past). DateTime handles month
+/// and year ends and leap years.
+LocalDate addDays(LocalDate date, int days) {
+  final d = DateTime(date.year, date.month, date.day + days);
+  return (year: d.year, month: d.month, day: d.day);
+}
+
+/// Whole days from [from] to [to]; negative when [to] is earlier. Counted in
+/// UTC so a clock change in between cannot make a day 23 or 25 hours long.
+int daysBetween(LocalDate from, LocalDate to) => DateTime.utc(
+  to.year,
+  to.month,
+  to.day,
+).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+
 LocalDate _today() {
   final now = DateTime.now();
   return (year: now.year, month: now.month, day: now.day);

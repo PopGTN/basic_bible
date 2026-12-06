@@ -138,19 +138,24 @@ final verseOfDayProvider = FutureProvider.autoDispose
       return attempt(_fallbackTranslationId);
     });
 
+/// The verse for [LocalDate] in the reader's translation: today's on the
+/// Home card, or a past day's on the Verse of the Day screen.
+final verseOfDayOnProvider = Provider.autoDispose
+    .family<AsyncValue<VerseOfDay?>, LocalDate>((ref, date) {
+      final translationId = ref.watch(currentTranslationProvider);
+      return ref.watch(
+        verseOfDayProvider((
+          translationId: translationId,
+          year: date.year,
+          month: date.month,
+          day: date.day,
+        )),
+      );
+    }, dependencies: [currentTranslationProvider]);
+
 /// Today's verse in the reader's translation. It follows the local date and
 /// the translation, so the screen and the Home card just watch this.
-final todaysVerseProvider = Provider.autoDispose<AsyncValue<VerseOfDay?>>((
-  ref,
-) {
-  final date = ref.watch(localDateProvider);
-  final translationId = ref.watch(currentTranslationProvider);
-  return ref.watch(
-    verseOfDayProvider((
-      translationId: translationId,
-      year: date.year,
-      month: date.month,
-      day: date.day,
-    )),
-  );
-}, dependencies: [currentTranslationProvider]);
+final todaysVerseProvider = Provider.autoDispose<AsyncValue<VerseOfDay?>>(
+  (ref) => ref.watch(verseOfDayOnProvider(ref.watch(localDateProvider))),
+  dependencies: [verseOfDayOnProvider],
+);

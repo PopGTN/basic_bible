@@ -26,6 +26,7 @@ const _rootOnly = {
   'splitViewEnabledProvider',
   // Home tab and home-screen widget: they follow the main reader, never a pane.
   'todaysVerseProvider',
+  'verseOfDayOnProvider',
   'verseOfDayWidgetUpdaterProvider',
   'continueReadingProvider',
 };

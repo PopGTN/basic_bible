@@ -44,6 +44,14 @@ void main() {
     expect(() => container.read(todaysVerseProvider), returnsNormally);
   });
 
+  test('verseOfDayOnProvider builds for a past day', () {
+    expect(
+      () =>
+          container.read(verseOfDayOnProvider((year: 2026, month: 1, day: 31))),
+      returnsNormally,
+    );
+  });
+
   test('continueReadingProvider builds', () {
     expect(() => container.read(continueReadingProvider), returnsNormally);
   });
