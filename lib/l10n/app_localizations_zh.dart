@@ -1937,15 +1937,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get menuPrayerList => '祷告清单';
 
   @override
-  String get prayerAddHint => '添加姓名、事件或请求';
-
-  @override
-  String get prayerAddTooltip => '添加到祷告清单';
-
-  @override
-  String get prayerRemoveTooltip => '移除';
-
-  @override
   String get prayerRemoved => '已从祷告清单中移除';
 
   @override
@@ -1953,12 +1944,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get prayerEmptyTitle => '你的祷告清单是空的';
-
-  @override
-  String get prayerEmptyMessage => '添加你想在祷告中记念的人、事件或请求。向左滑动某一项，或点按 X，即可将其移除。';
-
-  @override
-  String get menuVersesOfTheDay => '每日经文';
 
   @override
   String get verseOfDayTitle => '每日经文';
@@ -2013,6 +1998,166 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get verseOfDayDayUnavailable => '这一天的经文暂不可用。';
+
+  @override
+  String get prayerEmptyMessage => '添加你想在祷告中记念的人、事件和请求。向左滑动某项祷告即可移除。';
+
+  @override
+  String prayerTabPraying(int count) {
+    return '祷告中 ($count)';
+  }
+
+  @override
+  String prayerTabAnswered(int count) {
+    return '已蒙应允 ($count)';
+  }
+
+  @override
+  String get prayerAddAction => '添加祷告';
+
+  @override
+  String get prayerStartPrayingTitle => '祷告时间';
+
+  @override
+  String get prayerStartPraying => '开始';
+
+  @override
+  String prayerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项祷告',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prayerAnsweredOn(String date) {
+    return '$date蒙应允';
+  }
+
+  @override
+  String get prayerAnsweredEmptyTitle => '还没有蒙应允的祷告';
+
+  @override
+  String get prayerAnsweredEmptyMessage => '当祷告蒙应允时，将其标记为已蒙应允，它会移到这里，记念神的信实。';
+
+  @override
+  String get prayerNewTitle => '新祷告';
+
+  @override
+  String get prayerEditTitle => '祷告';
+
+  @override
+  String get prayerNotFound => '这项祷告已被移除。';
+
+  @override
+  String get prayerTitleLabel => '祷告';
+
+  @override
+  String get prayerTitleHint => '你在为谁或为什么祷告？';
+
+  @override
+  String get prayerDetailsLabel => '详情';
+
+  @override
+  String get prayerDetailsHint => '你想记住的内容（可选）';
+
+  @override
+  String get prayerVerseAdd => '添加经文';
+
+  @override
+  String get prayerVerseRemove => '移除经文';
+
+  @override
+  String get prayerVerseShow => '阅读这段经文';
+
+  @override
+  String get prayerVerseChange => '更改';
+
+  @override
+  String get prayerBackToPrayer => '返回祷告';
+
+  @override
+  String get prayerMarkAnswered => '标记为已蒙应允';
+
+  @override
+  String get prayerMoveBack => '重新开始为此祷告';
+
+  @override
+  String get prayerDelete => '删除祷告';
+
+  @override
+  String get prayerAnswerEdit => '编辑应允内容';
+
+  @override
+  String get prayerAnswerDialogTitle => '是怎样蒙应允的？';
+
+  @override
+  String get prayerAnswerDialogHint => '可选';
+
+  @override
+  String get prayerDiscardTitle => '放弃所做的更改？';
+
+  @override
+  String get prayerDiscardAction => '放弃';
+
+  @override
+  String get prayerKeepEditing => '继续编辑';
+
+  @override
+  String prayerProgress(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String get prayerAmen => '阿们';
+
+  @override
+  String get prayerNext => '下一个';
+
+  @override
+  String get prayerAnsweredAction => '已蒙应允';
+
+  @override
+  String get prayerSessionNone => '准备好祷告时再回来吧。';
+
+  @override
+  String prayerSessionDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '你为 $count 项祷告了。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prayerSessionClose => '完成';
+
+  @override
+  String get prayerReminderTitle => '每日提醒';
+
+  @override
+  String get prayerReminderSubtitle => '每天一条祷告提醒通知';
+
+  @override
+  String get prayerReminderTime => '时间';
+
+  @override
+  String get prayerReminderDenied => 'Basic Bible 的通知已关闭。请在设备设置中允许通知以接收提醒。';
+
+  @override
+  String get prayerReminderNotificationTitle => '祷告时间';
+
+  @override
+  String get prayerReminderNotificationBody => '花一点时间看看你的祷告清单。';
+
+  @override
+  String get prayerSelectionAction => '祷告';
+
+  @override
+  String get menuVersesOfTheDay => '每日经文';
 
   @override
   String get menuHelp => '帮助';

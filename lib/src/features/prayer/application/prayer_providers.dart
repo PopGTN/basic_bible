@@ -1,4 +1,5 @@
 import 'package:basic_bible/src/features/prayer/application/prayer_list_view_model.dart';
+import 'package:basic_bible/src/features/prayer/data/prayer_activity_store.dart';
 import 'package:basic_bible/src/features/prayer/data/prayer_list_repository.dart';
 import 'package:basic_bible/src/features/prayer/models/prayer_item.dart';
 import 'package:basic_bible/src/features/sync/application/view_models/sync_view_models.dart'
@@ -21,3 +22,8 @@ final prayerListProvider =
         ),
       );
     });
+
+/// When each prayer was last prayed for, on this device only.
+final prayerActivityStoreProvider = Provider<PrayerActivityStore>(
+  (ref) => PrayerActivityStore(ref.read(sharedPreferencesProvider)),
+);

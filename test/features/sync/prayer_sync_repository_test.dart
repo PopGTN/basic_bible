@@ -12,7 +12,7 @@ import 'fake_app_data_drive.dart';
 PrayerItem item(String id, String text, int created, {int? updated}) =>
     PrayerItem(
       id: id,
-      text: text,
+      title: text,
       createdAt: created,
       updatedAt: updated ?? created,
     );
@@ -22,7 +22,7 @@ const _file = AppDataFiles.prayerList;
 List<PrayerItem> cloudItems(FakeAppDataDrive drive) =>
     (decodeLwwDoc<PrayerItem>(
               drive.contents[_file]!,
-              schema: 1,
+              schema: prayerSyncSchema,
               fromJson: PrayerItem.tryFromJson,
             )
             as LwwDocItems<PrayerItem>)
@@ -46,7 +46,7 @@ void main() {
     sync = LwwDocumentSync<PrayerItem>(
       fileName: _file,
       dataType: SyncDataType.prayerList,
-      schema: 1,
+      schema: prayerSyncSchema,
       fromJson: PrayerItem.tryFromJson,
       store: store,
       api: drive,
@@ -60,7 +60,7 @@ void main() {
   test('first sync uploads the local list', () async {
     await store.writeAll([item('a', 'Mary', 1)]);
     await pass();
-    expect(cloudItems(drive).single.text, 'Mary');
+    expect(cloudItems(drive).single.title, 'Mary');
     expect(drive.downloads, 0);
   });
 
@@ -71,26 +71,42 @@ void main() {
   });
 
   test('a new device receives the list from Drive', () async {
-    drive.put(_file, encodeLwwDoc(1, [item('a', 'Mary', 1)]));
+    drive.put(_file, encodeLwwDoc(prayerSyncSchema, [item('a', 'Mary', 1)]));
     await pass();
-    expect(store.readAll().single.text, 'Mary');
+    expect(store.readAll().single.title, 'Mary');
     expect(localChanges, 1);
     expect(drive.uploads, 0);
   });
 
-  test('both sides keep what only they had', () async {
+  test('a file from before prayer details is upgraded once', () async {
     drive.put(_file, encodeLwwDoc(1, [item('a', 'Mary', 1)]));
+    await pass();
+    expect(store.readAll().single.title, 'Mary');
+    // Rewritten with the current version, so app versions that would drop
+    // the new fields now leave it alone…
+    expect(drive.uploads, 1);
+    expect(drive.contents[_file], contains('"schema":$prayerSyncSchema'));
+    // …and only once.
+    drive.resetCounts();
+    await pass();
+    expect((drive.downloads, drive.uploads), (0, 0));
+  });
+
+  test('both sides keep what only they had', () async {
+    drive.put(_file, encodeLwwDoc(prayerSyncSchema, [item('a', 'Mary', 1)]));
     await store.writeAll([item('b', 'John', 2)]);
     await pass();
-    expect(store.readAll().map((i) => i.text), ['Mary', 'John']);
-    expect(cloudItems(drive).map((i) => i.text), ['Mary', 'John']);
+    expect(store.readAll().map((i) => i.title), ['Mary', 'John']);
+    expect(cloudItems(drive).map((i) => i.title), ['Mary', 'John']);
   });
 
   test('a removal on one device reaches the other', () async {
     final live = item('a', 'Mary', 1);
     drive.put(
       _file,
-      encodeLwwDoc(1, [live.copyWith(deleted: true, updatedAt: 10)]),
+      encodeLwwDoc(prayerSyncSchema, [
+        live.copyWith(deleted: true, updatedAt: 10),
+      ]),
     );
     await store.writeAll([live]);
     await pass();
@@ -107,7 +123,7 @@ void main() {
   });
 
   test('an unstamped cloud file is stamped once, then skipped', () async {
-    drive.put(_file, encodeLwwDoc(1, [item('a', 'Mary', 1)]));
+    drive.put(_file, encodeLwwDoc(prayerSyncSchema, [item('a', 'Mary', 1)]));
     drive.digests.remove(_file);
     await pass();
     drive.resetCounts();
@@ -119,7 +135,7 @@ void main() {
     drive.put(_file, 'garbage');
     await store.writeAll([item('a', 'Mary', 1)]);
     await pass();
-    expect(cloudItems(drive).single.text, 'Mary');
+    expect(cloudItems(drive).single.title, 'Mary');
   });
 
   test('a file from a newer app version is never overwritten', () async {
@@ -128,11 +144,11 @@ void main() {
     await store.writeAll([item('a', 'Mary', 1)]);
     await pass();
     expect(drive.contents[_file], newer);
-    expect(store.readAll().single.text, 'Mary');
+    expect(store.readAll().single.title, 'Mary');
   });
 
   test('prayers added while the sync runs are kept', () async {
-    drive.put(_file, encodeLwwDoc(1, [item('a', 'Mary', 1)]));
+    drive.put(_file, encodeLwwDoc(prayerSyncSchema, [item('a', 'Mary', 1)]));
     drive.afterDownload = () async {
       await store.writeAll([...store.readAll(), item('late', 'Late', 9)]);
     };

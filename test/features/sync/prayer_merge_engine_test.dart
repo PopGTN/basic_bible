@@ -11,7 +11,7 @@ PrayerItem item(
   bool deleted = false,
 }) => PrayerItem(
   id: id,
-  text: text,
+  title: text,
   createdAt: created,
   updatedAt: updated,
   deleted: deleted,
@@ -74,12 +74,15 @@ void main() {
   });
 
   group('codec', () {
-    LwwDoc<PrayerItem> decode(String raw) =>
-        decodeLwwDoc(raw, schema: 1, fromJson: PrayerItem.tryFromJson);
+    LwwDoc<PrayerItem> decode(String raw) => decodeLwwDoc(
+      raw,
+      schema: prayerSyncSchema,
+      fromJson: PrayerItem.tryFromJson,
+    );
 
     test('round trips', () {
       final items = [item('a', text: 'Mary', created: 2, updated: 3)];
-      final doc = decode(encodeLwwDoc(1, items));
+      final doc = decode(encodeLwwDoc(prayerSyncSchema, items));
       expect((doc as LwwDocItems<PrayerItem>).items, items);
     });
 
@@ -87,7 +90,7 @@ void main() {
       expect(decode('nope'), isA<LwwDocCorrupt<PrayerItem>>());
       expect(decode('{"items": 3}'), isA<LwwDocCorrupt<PrayerItem>>());
       expect(
-        decode('{"schema": 2, "whatever": true}'),
+        decode('{"schema": 99, "whatever": true}'),
         isA<LwwDocTooNew<PrayerItem>>(),
       );
     });
@@ -96,7 +99,7 @@ void main() {
       final doc = decode(
         '{"schema":1,"items":[{"id":"a","text":"Mary","createdAt":1},5]}',
       );
-      expect((doc as LwwDocItems<PrayerItem>).items.map((i) => i.text), [
+      expect((doc as LwwDocItems<PrayerItem>).items.map((i) => i.title), [
         'Mary',
       ]);
     });

@@ -94,7 +94,7 @@ final appDataSyncRunnerProvider = Provider<AppDataSyncRunner>((ref) {
       LwwDocumentSync<PrayerItem>(
         fileName: AppDataFiles.prayerList,
         dataType: SyncDataType.prayerList,
-        schema: 1,
+        schema: prayerSyncSchema,
         fromJson: PrayerItem.tryFromJson,
         store: ref.watch(prayerListRepositoryProvider),
         api: api,

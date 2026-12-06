@@ -16,9 +16,10 @@ class PrayerListRepository implements LwwStore<PrayerItem> {
 
   static const String prefsKey = 'prayer_list';
 
-  /// Longest entry accepted, so a stray paste cannot bloat storage and every
-  /// sync upload.
-  static const int maxTextLength = 500;
+  /// Longest title and details accepted, so a stray paste cannot bloat
+  /// storage and every sync upload.
+  static const int maxTitleLength = 200;
+  static const int maxDetailsLength = 2000;
 
   final SharedPreferences _prefs;
   final int Function() _clock;

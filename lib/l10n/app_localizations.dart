@@ -3527,24 +3527,6 @@ abstract class AppLocalizations {
   /// **'Prayer List'**
   String get menuPrayerList;
 
-  /// No description provided for @prayerAddHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a name, event or request'**
-  String get prayerAddHint;
-
-  /// No description provided for @prayerAddTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Add to prayer list'**
-  String get prayerAddTooltip;
-
-  /// No description provided for @prayerRemoveTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove'**
-  String get prayerRemoveTooltip;
-
   /// No description provided for @prayerRemoved.
   ///
   /// In en, this message translates to:
@@ -3562,18 +3544,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your prayer list is empty'**
   String get prayerEmptyTitle;
-
-  /// No description provided for @prayerEmptyMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Add the names of people, events or requests you want to remember in prayer. Swipe a name left, or tap the X, to remove it.'**
-  String get prayerEmptyMessage;
-
-  /// No description provided for @menuVersesOfTheDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Verse of the Day'**
-  String get menuVersesOfTheDay;
 
   /// No description provided for @verseOfDayTitle.
   ///
@@ -3682,6 +3652,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This day\'s verse is not available.'**
   String get verseOfDayDayUnavailable;
+
+  /// No description provided for @prayerEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the people, events and requests you want to remember in prayer. Swipe a prayer left to remove it.'**
+  String get prayerEmptyMessage;
+
+  /// No description provided for @prayerTabPraying.
+  ///
+  /// In en, this message translates to:
+  /// **'Praying ({count})'**
+  String prayerTabPraying(int count);
+
+  /// No description provided for @prayerTabAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered ({count})'**
+  String prayerTabAnswered(int count);
+
+  /// No description provided for @prayerAddAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add prayer'**
+  String get prayerAddAction;
+
+  /// No description provided for @prayerStartPrayingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to pray'**
+  String get prayerStartPrayingTitle;
+
+  /// No description provided for @prayerStartPraying.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get prayerStartPraying;
+
+  /// No description provided for @prayerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 prayer} other{{count} prayers}}'**
+  String prayerCount(int count);
+
+  /// No description provided for @prayerAnsweredOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered {date}'**
+  String prayerAnsweredOn(String date);
+
+  /// No description provided for @prayerAnsweredEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No answered prayers yet'**
+  String get prayerAnsweredEmptyTitle;
+
+  /// No description provided for @prayerAnsweredEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'When a prayer is answered, mark it as answered and it moves here: a record of God\'s faithfulness.'**
+  String get prayerAnsweredEmptyMessage;
+
+  /// No description provided for @prayerNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New prayer'**
+  String get prayerNewTitle;
+
+  /// No description provided for @prayerEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer'**
+  String get prayerEditTitle;
+
+  /// No description provided for @prayerNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This prayer was removed.'**
+  String get prayerNotFound;
+
+  /// No description provided for @prayerTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer'**
+  String get prayerTitleLabel;
+
+  /// No description provided for @prayerTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Who or what are you praying for?'**
+  String get prayerTitleHint;
+
+  /// No description provided for @prayerDetailsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get prayerDetailsLabel;
+
+  /// No description provided for @prayerDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything you want to remember (optional)'**
+  String get prayerDetailsHint;
+
+  /// No description provided for @prayerVerseAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a verse'**
+  String get prayerVerseAdd;
+
+  /// No description provided for @prayerVerseRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove verse'**
+  String get prayerVerseRemove;
+
+  /// No description provided for @prayerVerseShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Read this passage'**
+  String get prayerVerseShow;
+
+  /// No description provided for @prayerVerseChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get prayerVerseChange;
+
+  /// No description provided for @prayerBackToPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to prayer'**
+  String get prayerBackToPrayer;
+
+  /// No description provided for @prayerMarkAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as answered'**
+  String get prayerMarkAnswered;
+
+  /// No description provided for @prayerMoveBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Move back to praying'**
+  String get prayerMoveBack;
+
+  /// No description provided for @prayerDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete prayer'**
+  String get prayerDelete;
+
+  /// No description provided for @prayerAnswerEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit answer'**
+  String get prayerAnswerEdit;
+
+  /// No description provided for @prayerAnswerDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How was it answered?'**
+  String get prayerAnswerDialogTitle;
+
+  /// No description provided for @prayerAnswerDialogHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get prayerAnswerDialogHint;
+
+  /// No description provided for @prayerDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard your changes?'**
+  String get prayerDiscardTitle;
+
+  /// No description provided for @prayerDiscardAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get prayerDiscardAction;
+
+  /// No description provided for @prayerKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get prayerKeepEditing;
+
+  /// No description provided for @prayerProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total}'**
+  String prayerProgress(int current, int total);
+
+  /// No description provided for @prayerAmen.
+  ///
+  /// In en, this message translates to:
+  /// **'Amen'**
+  String get prayerAmen;
+
+  /// No description provided for @prayerNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get prayerNext;
+
+  /// No description provided for @prayerAnsweredAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered'**
+  String get prayerAnsweredAction;
+
+  /// No description provided for @prayerSessionNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Come back whenever you are ready to pray.'**
+  String get prayerSessionNone;
+
+  /// No description provided for @prayerSessionDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You prayed for 1 prayer.} other{You prayed for {count} prayers.}}'**
+  String prayerSessionDone(int count);
+
+  /// No description provided for @prayerSessionClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get prayerSessionClose;
+
+  /// No description provided for @prayerReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reminder'**
+  String get prayerReminderTitle;
+
+  /// No description provided for @prayerReminderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A notification each day to pray'**
+  String get prayerReminderSubtitle;
+
+  /// No description provided for @prayerReminderTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get prayerReminderTime;
+
+  /// No description provided for @prayerReminderDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for Basic Bible. Allow them in your device settings to get the reminder.'**
+  String get prayerReminderDenied;
+
+  /// No description provided for @prayerReminderNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to pray'**
+  String get prayerReminderNotificationTitle;
+
+  /// No description provided for @prayerReminderNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a moment with your prayer list.'**
+  String get prayerReminderNotificationBody;
+
+  /// No description provided for @prayerSelectionAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Pray'**
+  String get prayerSelectionAction;
+
+  /// No description provided for @menuVersesOfTheDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Verse of the Day'**
+  String get menuVersesOfTheDay;
 
   /// No description provided for @menuHelp.
   ///

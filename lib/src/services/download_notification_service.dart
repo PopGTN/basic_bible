@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:basic_bible/src/services/local_notifications.dart';
 
 /// System notifications for translation downloads (#55).
 ///
@@ -60,7 +61,7 @@ class LocalDownloadNotifications implements DownloadNotifications {
   LocalDownloadNotifications({
     FlutterLocalNotificationsPlugin? plugin,
     AppLocalizations Function()? strings,
-  }) : _plugin = plugin ?? FlutterLocalNotificationsPlugin(),
+  }) : _plugin = plugin ?? LocalNotifications.instance.plugin,
        _strings = strings ?? (() => _stringsFor('en'));
 
   final FlutterLocalNotificationsPlugin _plugin;
@@ -69,54 +70,18 @@ class LocalDownloadNotifications implements DownloadNotifications {
 
   static const _channelId = 'translation_downloads';
 
-  /// Initialises once and asks for permission on first use (Android 13+,
-  /// Apple platforms) rather than at app start. Never throws: a missing
-  /// permission or plugin just means no notification.
+  /// Uses the shared notification setup and asks for permission on first
+  /// use (Android 13+, Apple platforms) rather than at app start. Never
+  /// throws: a missing permission or plugin just means no notification.
   Future<bool> _ensureReady() => _ready ??= () async {
-    try {
-      await _plugin.initialize(
-        settings: InitializationSettings(
-          android: AndroidInitializationSettings('@mipmap/launcher_icon'),
-          iOS: DarwinInitializationSettings(
-            requestAlertPermission: false,
-            requestBadgePermission: false,
-            requestSoundPermission: false,
-          ),
-          macOS: DarwinInitializationSettings(
-            requestAlertPermission: false,
-            requestBadgePermission: false,
-            requestSoundPermission: false,
-          ),
-          linux: LinuxInitializationSettings(
-            defaultActionName: _strings().openAction,
-          ),
-          windows: WindowsInitializationSettings(
-            appName: 'Basic Bible',
-            appUserModelId: 'ca.joshuamc.basic_bible',
-            guid: '6f1d0a35-6b1f-4d43-9f3e-2a7c0b5d9e41',
-          ),
-        ),
-      );
-      await _plugin
-          .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin
-          >()
-          ?.requestNotificationsPermission();
-      await _plugin
-          .resolvePlatformSpecificImplementation<
-            IOSFlutterLocalNotificationsPlugin
-          >()
-          ?.requestPermissions(alert: true);
-      await _plugin
-          .resolvePlatformSpecificImplementation<
-            MacOSFlutterLocalNotificationsPlugin
-          >()
-          ?.requestPermissions(alert: true);
-      return true;
-    } catch (error) {
-      debugPrint('[DownloadNotifications] unavailable: $error');
+    final notifications = LocalNotifications.instance;
+    if (!await notifications.ensureReady(
+      openActionName: _strings().openAction,
+    )) {
       return false;
     }
+    await notifications.requestPermission();
+    return true;
   }();
 
   /// Stable per-translation id so updates replace the same notification.

@@ -852,10 +852,25 @@
   "deleteDataAction": "Delete",
   "deleteDataConfirmTitle": "Delete this data?",
   "deleteDataConfirmBody": "{items} will be deleted from: {place}. This can't be undone.",
-  "@deleteDataConfirmBody": {"placeholders": {"items": {"type": "String"}, "place": {"type": "String"}}},
+  "@deleteDataConfirmBody": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
   "deleteDataDone": "Deleted.",
   "deleteDataFailed": "Could not delete everything: {error}",
-  "@deleteDataFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@deleteDataFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "hymnalFromOtherDevicesSection": "From your other devices",
   "hymnalImportedOnOtherDevice": "Imported on another device",
   "hymnalRemoveFromList": "Remove from list",
@@ -1129,14 +1144,9 @@
     }
   },
   "menuPrayerList": "Prayer List",
-  "prayerAddHint": "Add a name, event or request",
-  "prayerAddTooltip": "Add to prayer list",
-  "prayerRemoveTooltip": "Remove",
   "prayerRemoved": "Removed from your prayer list",
   "prayerUndo": "Undo",
   "prayerEmptyTitle": "Your prayer list is empty",
-  "prayerEmptyMessage": "Add the names of people, events or requests you want to remember in prayer. Swipe a name left, or tap the X, to remove it.",
-  "menuVersesOfTheDay": "Verse of the Day",
   "verseOfDayTitle": "Verse of the Day",
   "verseOfDayReadInContext": "Read in context",
   "verseOfDayCopy": "Copy verse",
@@ -1155,6 +1165,97 @@
   "verseOfDayToday": "Today",
   "verseOfDayYesterday": "Yesterday",
   "verseOfDayDayUnavailable": "This day's verse is not available.",
+  "prayerEmptyMessage": "Add the people, events and requests you want to remember in prayer. Swipe a prayer left to remove it.",
+  "prayerTabPraying": "Praying ({count})",
+  "@prayerTabPraying": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerTabAnswered": "Answered ({count})",
+  "@prayerTabAnswered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerAddAction": "Add prayer",
+  "prayerStartPrayingTitle": "Time to pray",
+  "prayerStartPraying": "Start",
+  "prayerCount": "{count, plural, =1{1 prayer} other{{count} prayers}}",
+  "@prayerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerAnsweredOn": "Answered {date}",
+  "@prayerAnsweredOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerAnsweredEmptyTitle": "No answered prayers yet",
+  "prayerAnsweredEmptyMessage": "When a prayer is answered, mark it as answered and it moves here: a record of God's faithfulness.",
+  "prayerNewTitle": "New prayer",
+  "prayerEditTitle": "Prayer",
+  "prayerNotFound": "This prayer was removed.",
+  "prayerTitleLabel": "Prayer",
+  "prayerTitleHint": "Who or what are you praying for?",
+  "prayerDetailsLabel": "Details",
+  "prayerDetailsHint": "Anything you want to remember (optional)",
+  "prayerVerseAdd": "Add a verse",
+  "prayerVerseRemove": "Remove verse",
+  "prayerVerseShow": "Read this passage",
+  "prayerVerseChange": "Change",
+  "prayerBackToPrayer": "Back to prayer",
+  "prayerMarkAnswered": "Mark as answered",
+  "prayerMoveBack": "Move back to praying",
+  "prayerDelete": "Delete prayer",
+  "prayerAnswerEdit": "Edit answer",
+  "prayerAnswerDialogTitle": "How was it answered?",
+  "prayerAnswerDialogHint": "Optional",
+  "prayerDiscardTitle": "Discard your changes?",
+  "prayerDiscardAction": "Discard",
+  "prayerKeepEditing": "Keep editing",
+  "prayerProgress": "{current} of {total}",
+  "@prayerProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerAmen": "Amen",
+  "prayerNext": "Next",
+  "prayerAnsweredAction": "Answered",
+  "prayerSessionNone": "Come back whenever you are ready to pray.",
+  "prayerSessionDone": "{count, plural, =1{You prayed for 1 prayer.} other{You prayed for {count} prayers.}}",
+  "@prayerSessionDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerSessionClose": "Done",
+  "prayerReminderTitle": "Daily reminder",
+  "prayerReminderSubtitle": "A notification each day to pray",
+  "prayerReminderTime": "Time",
+  "prayerReminderDenied": "Notifications are off for Basic Bible. Allow them in your device settings to get the reminder.",
+  "prayerReminderNotificationTitle": "Time to pray",
+  "prayerReminderNotificationBody": "Take a moment with your prayer list.",
+  "prayerSelectionAction": "Pray",
+  "menuVersesOfTheDay": "Verse of the Day",
   "menuHelp": "Help",
   "menuDonate": "Donate",
   "menuGitHubRepository": "GitHub Repository",
