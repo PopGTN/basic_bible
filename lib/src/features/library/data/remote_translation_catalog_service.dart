@@ -278,6 +278,10 @@ class RemoteTranslationCatalogService {
 
   BibleFormat? _parseFormat(String? raw) {
     if (raw == null) return null;
+    // A gzipped prebuilt database. It has its own format name so app
+    // versions that can't unzip it skip the artifact instead of saving gzip
+    // bytes as a database; the installer gunzips it.
+    if (raw == kGzippedSqliteFormat) return BibleFormat.sqlite;
     return BibleFormat.values.where((format) => format.name == raw).firstOrNull;
   }
 
@@ -292,6 +296,9 @@ class RemoteTranslationCatalogService {
     return normalized.replaceAll(RegExp(r'^_+|_+$'), '');
   }
 }
+
+/// Catalog `format` for a gzipped SQLite artifact (`<id>.sqlite.gz`).
+const kGzippedSqliteFormat = 'sqlite_gz';
 
 /// Where catalog `licenseNotesPath` values (repo-relative) are browsable.
 const kLicenseNotesBaseUrl = 'https://github.com/PopGTN/bible-data/blob/main/';
