@@ -15,7 +15,6 @@ class ComingSoonScreen extends StatelessWidget {
       'about' => t.about,
       'donate' => t.menuDonate,
       'help' => t.menuHelp,
-      'language' => t.language,
       _ => _humanize(t),
     };
   }

@@ -94,12 +94,6 @@ class MenuTab extends ConsumerWidget {
         ),
 
         const Divider(),
-        // Language
-        ListTile(
-          leading: const Icon(Icons.language),
-          title: Text(t.language),
-          onTap: () => context.go('/coming-soon/language'),
-        ),
         // Settings
         ListTile(
           leading: const Icon(Icons.settings),
