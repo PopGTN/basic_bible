@@ -6,6 +6,7 @@ import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // The language picker shows a language's own name, then its name in the
 // app's language in brackets: "Deutsch (German)", or "Deutsch (allemand)"
@@ -87,5 +88,51 @@ void main() {
       stored: merged.copyWith(nativeLanguageName: '', languageNames: {}),
     );
     expect(stored.languageLabel('es'), 'English (inglés)');
+  });
+
+  test('a fresh catalog cached by an older build is fetched again', () async {
+    const url = 'https://example.invalid/bibles.json';
+    const oldBody =
+        '{"translations":[{"id":"bsb","name":"BSB","language":"en"}]}';
+    SharedPreferences.setMockInitialValues({
+      'translation_catalog_cache_body': oldBody,
+      'translation_catalog_cache_url': url,
+      'translation_catalog_cache_at': DateTime.now().millisecondsSinceEpoch,
+      // No 'translation_catalog_cache_format': saved before language names.
+    });
+    final prefs = await SharedPreferences.getInstance();
+    var requests = 0;
+    final service = RemoteTranslationCatalogService(
+      client: MockClient((_) async {
+        requests++;
+        return http.Response(
+          '{"translations":[{"id":"bsb","name":"BSB","language":"en",'
+          '"nativeLanguageName":"English"}]}',
+          200,
+        );
+      }),
+      catalogUrlOverride: url,
+      prefs: prefs,
+    );
+    final list = await service.fetchTranslations();
+    expect(requests, 1);
+    expect(list.single.nativeLanguageName, 'English');
+    expect(prefs.getInt('translation_catalog_cache_format'), 2);
+  });
+
+  test('offline, an old cached catalog is still used', () async {
+    const url = 'https://example.invalid/bibles.json';
+    SharedPreferences.setMockInitialValues({
+      'translation_catalog_cache_body':
+          '{"translations":[{"id":"bsb","name":"BSB","language":"en"}]}',
+      'translation_catalog_cache_url': url,
+      'translation_catalog_cache_at': DateTime.now().millisecondsSinceEpoch,
+    });
+    final service = RemoteTranslationCatalogService(
+      client: MockClient((_) async => throw Exception('offline')),
+      catalogUrlOverride: url,
+      prefs: await SharedPreferences.getInstance(),
+    );
+    expect((await service.fetchTranslations()).single.id, 'bsb');
   });
 }

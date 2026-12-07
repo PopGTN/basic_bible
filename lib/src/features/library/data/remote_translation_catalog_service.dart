@@ -75,6 +75,12 @@ class RemoteTranslationCatalogService {
   static const String _cachedBodyPrefKey = 'translation_catalog_cache_body';
   static const String _cachedUrlPrefKey = 'translation_catalog_cache_url';
   static const String _cachedAtPrefKey = 'translation_catalog_cache_at';
+  static const String _cachedFormatPrefKey = 'translation_catalog_cache_format';
+
+  /// Bump when the app starts reading new catalog fields, so a copy saved by
+  /// an older build (which may predate them in the live catalog) is fetched
+  /// again instead of being trusted as fresh. 2: language names.
+  static const int _cacheFormat = 2;
 
   List<({String url, _CatalogParser parser})> get _catalogEndpoints {
     final overrideUrl = catalogUrlOverride?.trim();
@@ -126,6 +132,7 @@ class RemoteTranslationCatalogService {
     // round-trip on a cold start.
     final persisted = _readPersistedCatalog();
     if (persisted != null &&
+        persisted.format == _cacheFormat &&
         persisted.url == endpoints.first.url &&
         DateTime.now().difference(persisted.fetchedAt) <= _cacheTtl) {
       final cached = _tryParseCatalogBody(persisted.body, persisted.url);
@@ -181,7 +188,8 @@ class RemoteTranslationCatalogService {
         .toList(growable: false);
   }
 
-  ({String url, String body, DateTime fetchedAt})? _readPersistedCatalog() {
+  ({String url, String body, DateTime fetchedAt, int format})?
+  _readPersistedCatalog() {
     final prefs = _prefs;
     if (prefs == null) return null;
     final body = prefs.getString(_cachedBodyPrefKey);
@@ -192,6 +200,7 @@ class RemoteTranslationCatalogService {
       url: url,
       body: body,
       fetchedAt: DateTime.fromMillisecondsSinceEpoch(fetchedAtMs),
+      format: prefs.getInt(_cachedFormatPrefKey) ?? 1,
     );
   }
 
@@ -202,6 +211,7 @@ class RemoteTranslationCatalogService {
     prefs.setString(_cachedBodyPrefKey, body);
     prefs.setString(_cachedUrlPrefKey, url);
     prefs.setInt(_cachedAtPrefKey, DateTime.now().millisecondsSinceEpoch);
+    prefs.setInt(_cachedFormatPrefKey, _cacheFormat);
   }
 
   List<BibleTranslation>? _tryParseCatalogBody(String body, String url) {
