@@ -75,6 +75,12 @@ class RemoteTranslationCatalogService {
   static const String _cachedBodyPrefKey = 'translation_catalog_cache_body';
   static const String _cachedUrlPrefKey = 'translation_catalog_cache_url';
   static const String _cachedAtPrefKey = 'translation_catalog_cache_at';
+  static const String _cachedFormatPrefKey = 'translation_catalog_cache_format';
+
+  /// Bump when the app starts reading new catalog fields, so a copy saved by
+  /// an older build (which may predate them in the live catalog) is fetched
+  /// again instead of being trusted as fresh. 2: language names.
+  static const int _cacheFormat = 2;
 
   List<({String url, _CatalogParser parser})> get _catalogEndpoints {
     final overrideUrl = catalogUrlOverride?.trim();
@@ -126,6 +132,7 @@ class RemoteTranslationCatalogService {
     // round-trip on a cold start.
     final persisted = _readPersistedCatalog();
     if (persisted != null &&
+        persisted.format == _cacheFormat &&
         persisted.url == endpoints.first.url &&
         DateTime.now().difference(persisted.fetchedAt) <= _cacheTtl) {
       final cached = _tryParseCatalogBody(persisted.body, persisted.url);
@@ -181,7 +188,8 @@ class RemoteTranslationCatalogService {
         .toList(growable: false);
   }
 
-  ({String url, String body, DateTime fetchedAt})? _readPersistedCatalog() {
+  ({String url, String body, DateTime fetchedAt, int format})?
+  _readPersistedCatalog() {
     final prefs = _prefs;
     if (prefs == null) return null;
     final body = prefs.getString(_cachedBodyPrefKey);
@@ -192,6 +200,7 @@ class RemoteTranslationCatalogService {
       url: url,
       body: body,
       fetchedAt: DateTime.fromMillisecondsSinceEpoch(fetchedAtMs),
+      format: prefs.getInt(_cachedFormatPrefKey) ?? 1,
     );
   }
 
@@ -202,6 +211,7 @@ class RemoteTranslationCatalogService {
     prefs.setString(_cachedBodyPrefKey, body);
     prefs.setString(_cachedUrlPrefKey, url);
     prefs.setInt(_cachedAtPrefKey, DateTime.now().millisecondsSinceEpoch);
+    prefs.setInt(_cachedFormatPrefKey, _cacheFormat);
   }
 
   List<BibleTranslation>? _tryParseCatalogBody(String body, String url) {
@@ -244,6 +254,8 @@ class RemoteTranslationCatalogService {
       name: name,
       language: (json['language'] as String? ?? 'unknown').trim(),
       languageName: (json['languageName'] as String? ?? '').trim(),
+      nativeLanguageName: (json['nativeLanguageName'] as String? ?? '').trim(),
+      languageNames: _stringMap(json['languageNames']),
       description: (json['description'] as String? ?? '').trim(),
       isLocal: false,
       githubUrl: preferredArtifact?.downloadUrl,
@@ -276,8 +288,24 @@ class RemoteTranslationCatalogService {
     );
   }
 
+  /// Lenient: a malformed map is ignored rather than failing the entry.
+  static Map<String, String> _stringMap(Object? raw) {
+    if (raw is! Map) return const {};
+    return {
+      for (final e in raw.entries)
+        if (e.key is String &&
+            e.value is String &&
+            (e.value as String).trim().isNotEmpty)
+          e.key as String: (e.value as String).trim(),
+    };
+  }
+
   BibleFormat? _parseFormat(String? raw) {
     if (raw == null) return null;
+    // A gzipped prebuilt database. It has its own format name so app
+    // versions that can't unzip it skip the artifact instead of saving gzip
+    // bytes as a database; the installer gunzips it.
+    if (raw == kGzippedSqliteFormat) return BibleFormat.sqlite;
     return BibleFormat.values.where((format) => format.name == raw).firstOrNull;
   }
 
@@ -292,6 +320,9 @@ class RemoteTranslationCatalogService {
     return normalized.replaceAll(RegExp(r'^_+|_+$'), '');
   }
 }
+
+/// Catalog `format` for a gzipped SQLite artifact (`<id>.sqlite.gz`).
+const kGzippedSqliteFormat = 'sqlite_gz';
 
 /// Where catalog `licenseNotesPath` values (repo-relative) are browsable.
 const kLicenseNotesBaseUrl = 'https://github.com/PopGTN/bible-data/blob/main/';

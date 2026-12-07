@@ -37,4 +37,17 @@ void main() {
       isTrue,
     );
   });
+
+  test('primary (used for icons and text) never matches the background', () {
+    for (final mode in AppThemeMode.values) {
+      for (final theme in [getThemeData(mode), getDarkThemeData(mode)]) {
+        final scheme = theme.colorScheme;
+        expect(
+          scheme.primary,
+          isNot(scheme.surface),
+          reason: '$mode: primary blends into the background',
+        );
+      }
+    }
+  });
 }

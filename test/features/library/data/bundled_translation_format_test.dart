@@ -37,12 +37,12 @@ void main() {
   });
 
   test('a downloaded translation still takes its saved format', () {
-    final asv = kBuiltInTranslations.firstWhere((t) => t.id == 'asv');
-    final saved = asv.copyWith(
+    final web = kBuiltInTranslations.firstWhere((t) => t.id == 'web');
+    final saved = web.copyWith(
       format: BibleFormat.sqlite,
       sourceType: BibleSourceType.download,
     );
-    final merged = mergeStoredTranslation(base: asv, stored: saved);
+    final merged = mergeStoredTranslation(base: web, stored: saved);
     expect(merged.format, BibleFormat.sqlite);
   });
 }

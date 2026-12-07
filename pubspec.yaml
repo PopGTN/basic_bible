@@ -88,10 +88,12 @@ flutter:
     # Licenses for code Flutter can't discover on its own (see
     # lib/src/services/additional_licenses.dart).
     - "assets/licenses/"
-    # Bundled KJV, gzipped: 8 MB shipped instead of 62 MB raw. The loaders
-    # decompress on first use (see app_bible_repository_loading.dart).
+    # Bundled KJV and ASV, gzipped pre-parsed databases built by
+    # tool/bibles/build_bundled_bibles_test.dart. The loaders decompress on
+    # first use (see app_bible_repository_loading.dart).
     - "assets/bible/eng-kjv2006_usfx.xml.gz"
     - "assets/bible/kjv.sqlite.gz"
+    - "assets/bible/asv.sqlite.gz"
     # Bundled hymnals, built by tool/hymnals/build_hymnal.dart (never edit
     # by hand). Only built .json.gz files live here; raw sources stay in tool/.
     - "assets/hymnals/"

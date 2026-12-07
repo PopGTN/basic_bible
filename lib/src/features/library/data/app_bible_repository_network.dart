@@ -228,7 +228,13 @@ extension AppBibleRepositoryNetwork on AppBibleRepository {
     switch (normalizedFormat) {
       case BibleFormat.sqlite:
         final path = await _sqlitePathFor(translationId);
-        await writeBinaryFile(path, responseBody);
+        // Catalog databases ship gzipped (`sqlite_gz`); 6 MB instead of 60.
+        await writeBinaryFile(
+          path,
+          _looksLikeGzip(responseBody)
+              ? await compute(_gunzipBytes, responseBody)
+              : responseBody,
+        );
         final translationDb = await _dbManager.open(translationId, path);
         final books = await translationDb.getBible();
         if (books.isEmpty) {
@@ -258,6 +264,12 @@ extension AppBibleRepositoryNetwork on AppBibleRepository {
         );
     }
   }
+
+  static bool _looksLikeGzip(List<int> bytes) =>
+      bytes.length > 2 && bytes[0] == 0x1f && bytes[1] == 0x8b;
+
+  static List<int> _gunzipBytes(List<int> bytes) =>
+      GZipDecoder().decodeBytes(bytes);
 
   Future<List<BibleBook>> _parseBibleBytes(
     List<int> bytes, {

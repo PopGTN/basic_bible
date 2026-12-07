@@ -28,8 +28,8 @@ const _asvRights = BibleTranslationRights(
   license: 'Public Domain',
   licenseUrl: _ebiblePublicDomain,
   copyrightNotice:
-      "The OSIS header states: 'We believe that this Bible is found in the "
-      "Public Domain.'",
+      'The American Standard Version of the Holy Bible is in the Public '
+      'Domain. Copy freely.',
   sourceUrl: 'https://ebible.org/Scriptures/',
   notesUrl: '${kLicenseNotesBaseUrl}licenses/bibles/asv.md',
   allowBundling: true,
@@ -47,29 +47,40 @@ const _webRights = BibleTranslationRights(
   allowBundling: true,
 );
 
+/// Offline fallback; the catalog carries these for every language.
+const _englishNames = {
+  'en': 'English',
+  'de': 'Englisch',
+  'es': 'inglés',
+  'fr': 'anglais',
+  'zh': '英语',
+};
+
 /// The canonical list of translations shipped with the app.
 /// Always appears in the available list even with no network and no DB row.
 final List<BibleTranslation> kBuiltInTranslations = [
-  // Both bundled KJV assets ship gzipped (62 MB raw → 8 MB shipped); the
-  // asset loaders decompress transparently for `.gz` paths.
+  // The bundled KJV and ASV ship as gzipped pre-parsed databases; the asset
+  // loaders decompress transparently for `.gz` paths.
   //
-  // IMPORTANT: kjv.sqlite.gz is a pre-parsed snapshot. When
-  // kCurrentParserVersion is bumped, regenerate it (export the re-parsed
-  // kjv.sqlite via Advanced Settings, then `gzip -9`) or shipped KJV will
-  // silently lack the new parser features — the restore path stamps it with
-  // the current version.
+  // IMPORTANT: kjv.sqlite.gz and asv.sqlite.gz are pre-parsed snapshots.
+  // When kCurrentParserVersion is bumped, rebuild them with
+  // tool/bibles/build_bundled_bibles_test.dart, or the shipped translations
+  // will silently lack the new parser features. The restore path stamps them
+  // with the current version.
   BibleTranslation(
     id: 'kjv',
     name: 'King James Version',
     language: 'en',
     languageName: 'English',
+    nativeLanguageName: 'English',
+    languageNames: _englishNames,
     description: 'The classic English Bible translation',
     isLocal: true,
     // Every platform, web included, opens the prebuilt database directly
     // (see seedTranslationDatabase) instead of parsing the XML on device.
     filePath: 'assets/bible/kjv.sqlite.gz',
     githubUrl:
-        'https://raw.githubusercontent.com/PopGTN/bible-data/main/English/kjv/eng-kjv2006_usfx.xml',
+        'https://raw.githubusercontent.com/PopGTN/bible-data/main/bibles/English/kjv/eng-kjv2006_usfx.xml',
     format: BibleFormat.sqlite,
     sourceType: BibleSourceType.asset,
     bundledByDefault: true,
@@ -79,7 +90,7 @@ final List<BibleTranslation> kBuiltInTranslations = [
       BibleTranslationArtifact(
         format: kIsWeb ? BibleFormat.usfx : BibleFormat.sqlite,
         downloadUrl:
-            'https://raw.githubusercontent.com/PopGTN/bible-data/main/English/kjv/eng-kjv2006_usfx.xml',
+            'https://raw.githubusercontent.com/PopGTN/bible-data/main/bibles/English/kjv/eng-kjv2006_usfx.xml',
         fileName: kIsWeb ? 'eng-kjv2006_usfx.xml' : 'kjv.sqlite',
         isPreferred: true,
       ),
@@ -90,20 +101,24 @@ final List<BibleTranslation> kBuiltInTranslations = [
     name: 'American Standard Version',
     language: 'en',
     languageName: 'English',
+    nativeLanguageName: 'English',
+    languageNames: _englishNames,
     description: 'American Standard Version (1901)',
-    isLocal: false,
+    isLocal: true,
+    filePath: 'assets/bible/asv.sqlite.gz',
     githubUrl:
-        'https://raw.githubusercontent.com/PopGTN/bible-data/main/English/asv/asv_osis.xml',
-    format: BibleFormat.osis,
-    sourceType: BibleSourceType.download,
+        'https://raw.githubusercontent.com/PopGTN/bible-data/main/bibles/English/asv/eng-asv_usfx.xml',
+    format: BibleFormat.sqlite,
+    sourceType: BibleSourceType.asset,
+    bundledByDefault: true,
     displayOrder: 20,
     rights: _asvRights,
     artifacts: [
       BibleTranslationArtifact(
-        format: BibleFormat.osis,
+        format: BibleFormat.usfx,
         downloadUrl:
-            'https://raw.githubusercontent.com/PopGTN/bible-data/main/English/asv/asv_osis.xml',
-        fileName: 'asv_osis.xml',
+            'https://raw.githubusercontent.com/PopGTN/bible-data/main/bibles/English/asv/eng-asv_usfx.xml',
+        fileName: 'eng-asv_usfx.xml',
         isPreferred: true,
       ),
     ],
@@ -113,10 +128,12 @@ final List<BibleTranslation> kBuiltInTranslations = [
     name: 'World English Bible',
     language: 'en',
     languageName: 'English',
+    nativeLanguageName: 'English',
+    languageNames: _englishNames,
     description: 'Modern English public domain Bible',
     isLocal: false,
     githubUrl:
-        'https://raw.githubusercontent.com/PopGTN/bible-data/main/English/web/eng-web.usfx.xml',
+        'https://raw.githubusercontent.com/PopGTN/bible-data/main/bibles/English/web/eng-web.usfx.xml',
     format: BibleFormat.usfx,
     sourceType: BibleSourceType.download,
     displayOrder: 30,
@@ -125,7 +142,7 @@ final List<BibleTranslation> kBuiltInTranslations = [
       BibleTranslationArtifact(
         format: BibleFormat.usfx,
         downloadUrl:
-            'https://raw.githubusercontent.com/PopGTN/bible-data/main/English/web/eng-web.usfx.xml',
+            'https://raw.githubusercontent.com/PopGTN/bible-data/main/bibles/English/web/eng-web.usfx.xml',
         fileName: 'eng-web.usfx.xml',
         isPreferred: true,
       ),
@@ -148,6 +165,12 @@ BibleTranslation mergeCatalogTranslation({
     name: remote.name,
     language: remote.language,
     languageName: remote.languageName,
+    nativeLanguageName: remote.nativeLanguageName.isNotEmpty
+        ? remote.nativeLanguageName
+        : builtIn.nativeLanguageName,
+    languageNames: remote.languageNames.isNotEmpty
+        ? remote.languageNames
+        : builtIn.languageNames,
     description: remote.description,
     githubUrl: remote.githubUrl ?? builtIn.githubUrl,
     // A bundled translation's format describes the file shipped with the
@@ -192,6 +215,9 @@ BibleTranslation mergeStoredTranslation({
     languageName: stored.languageName.isNotEmpty
         ? stored.languageName
         : base.languageName,
+    // Not stored in the DB; from the catalog or built-in definition.
+    nativeLanguageName: base.nativeLanguageName,
+    languageNames: base.languageNames,
     description: stored.description,
     isLocal: stored.isLocal,
     filePath: resolvedFilePath,

@@ -1,4 +1,4 @@
-// Guards the gzipped bundled-KJV assets: they must exist, decompress, and
+// Guards the gzipped bundled Bible assets: they must exist, decompress, and
 // contain what the loaders expect (a SQLite database / a USFX document).
 // If someone replaces an asset with a raw (non-gzipped) file or the paths in
 // bible_translation_catalog.dart drift, this fails before a release does.
@@ -18,15 +18,17 @@ void main() {
     );
   }
 
-  test('bundled kjv.sqlite.gz decompresses to a SQLite database', () async {
-    final data = await rootBundle.load('assets/bible/kjv.sqlite.gz');
-    final bytes = gunzipAsset(data);
+  for (final id in ['kjv', 'asv']) {
+    test('bundled $id.sqlite.gz decompresses to a SQLite database', () async {
+      final data = await rootBundle.load('assets/bible/$id.sqlite.gz');
+      final bytes = gunzipAsset(data);
 
-    // Every SQLite file starts with this exact 16-byte header string.
-    final header = String.fromCharCodes(bytes.take(15));
-    expect(header, 'SQLite format 3');
-    expect(bytes.length, greaterThan(10 * 1024 * 1024));
-  });
+      // Every SQLite file starts with this exact 16-byte header string.
+      final header = String.fromCharCodes(bytes.take(15));
+      expect(header, 'SQLite format 3');
+      expect(bytes.length, greaterThan(10 * 1024 * 1024));
+    });
+  }
 
   test(
     'bundled eng-kjv2006_usfx.xml.gz decompresses to a USFX document',

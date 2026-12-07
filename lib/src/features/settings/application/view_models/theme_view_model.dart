@@ -239,8 +239,11 @@ ThemeData _buildMonochromeTheme({required Brightness brightness}) {
   final scheme = (isDark ? const ColorScheme.dark() : const ColorScheme.light())
       .copyWith(
         brightness: brightness,
-        primary: background,
-        onPrimary: foreground,
+        // Primary is the accent drawn as text and icons across the app, so it
+        // must contrast with the background (it used to equal it, which made
+        // every primary-coloured icon and label invisible).
+        primary: foreground,
+        onPrimary: background,
         secondary: secondary,
         onSecondary: background,
         primaryContainer: highSurface,
@@ -271,6 +274,10 @@ ThemeData _buildMonochromeTheme({required Brightness brightness}) {
     canvasColor: background,
     splashColor: Colors.transparent,
     highlightColor: Colors.transparent,
+    // Keep the home app bar plain instead of filling it with primary.
+    extensions: [
+      HomeAppBarColors(background: background, foreground: foreground),
+    ],
     appBarTheme: AppBarTheme(
       backgroundColor: background,
       foregroundColor: foreground,
@@ -361,4 +368,39 @@ ThemeData _buildMonochromeTheme({required Brightness brightness}) {
     ),
     dividerColor: outline,
   );
+}
+
+/// Colours for the home screen's app bar. Themes without this extension use
+/// primary / onPrimary; the monochrome themes use it to keep a plain bar now
+/// that their primary is the foreground colour.
+@immutable
+class HomeAppBarColors extends ThemeExtension<HomeAppBarColors> {
+  const HomeAppBarColors({required this.background, required this.foreground});
+
+  final Color background;
+  final Color foreground;
+
+  /// The colours to use for [theme]'s home app bar.
+  static HomeAppBarColors of(ThemeData theme) =>
+      theme.extension<HomeAppBarColors>() ??
+      HomeAppBarColors(
+        background: theme.colorScheme.primary,
+        foreground: theme.colorScheme.onPrimary,
+      );
+
+  @override
+  HomeAppBarColors copyWith({Color? background, Color? foreground}) =>
+      HomeAppBarColors(
+        background: background ?? this.background,
+        foreground: foreground ?? this.foreground,
+      );
+
+  @override
+  HomeAppBarColors lerp(HomeAppBarColors? other, double t) {
+    if (other == null) return this;
+    return HomeAppBarColors(
+      background: Color.lerp(background, other.background, t)!,
+      foreground: Color.lerp(foreground, other.foreground, t)!,
+    );
+  }
 }
