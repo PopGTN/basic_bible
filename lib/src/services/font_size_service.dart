@@ -27,7 +27,11 @@ class FontSizeService {
   /// Restores the saved size and starts persisting future changes.
   void load(SharedPreferences prefs) {
     _prefs = prefs;
-    final saved = prefs.getDouble(prefsKey);
+    // Not getDouble: on Linux/Windows prefs are stored as JSON, so a
+    // whole-number size like 18.0 is written as 18 and read back as an int,
+    // which makes getDouble throw. Accept any num.
+    final raw = prefs.get(prefsKey);
+    final saved = raw is num ? raw.toDouble() : null;
     // No saved size (first launch, or the settings were reset): default.
     notifier.value = (saved ?? defaultSize).clamp(minSize, maxSize);
   }
