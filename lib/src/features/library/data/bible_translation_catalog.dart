@@ -28,8 +28,8 @@ const _asvRights = BibleTranslationRights(
   license: 'Public Domain',
   licenseUrl: _ebiblePublicDomain,
   copyrightNotice:
-      "The OSIS header states: 'We believe that this Bible is found in the "
-      "Public Domain.'",
+      'The American Standard Version of the Holy Bible is in the Public '
+      'Domain. Copy freely.',
   sourceUrl: 'https://ebible.org/Scriptures/',
   notesUrl: '${kLicenseNotesBaseUrl}licenses/bibles/asv.md',
   allowBundling: true,
@@ -50,14 +50,14 @@ const _webRights = BibleTranslationRights(
 /// The canonical list of translations shipped with the app.
 /// Always appears in the available list even with no network and no DB row.
 final List<BibleTranslation> kBuiltInTranslations = [
-  // Both bundled KJV assets ship gzipped (62 MB raw → 8 MB shipped); the
-  // asset loaders decompress transparently for `.gz` paths.
+  // The bundled KJV and ASV ship as gzipped pre-parsed databases; the asset
+  // loaders decompress transparently for `.gz` paths.
   //
-  // IMPORTANT: kjv.sqlite.gz is a pre-parsed snapshot. When
-  // kCurrentParserVersion is bumped, regenerate it (export the re-parsed
-  // kjv.sqlite via Advanced Settings, then `gzip -9`) or shipped KJV will
-  // silently lack the new parser features — the restore path stamps it with
-  // the current version.
+  // IMPORTANT: kjv.sqlite.gz and asv.sqlite.gz are pre-parsed snapshots.
+  // When kCurrentParserVersion is bumped, rebuild them with
+  // tool/bibles/build_bundled_bibles_test.dart, or the shipped translations
+  // will silently lack the new parser features. The restore path stamps them
+  // with the current version.
   BibleTranslation(
     id: 'kjv',
     name: 'King James Version',
@@ -91,19 +91,21 @@ final List<BibleTranslation> kBuiltInTranslations = [
     language: 'en',
     languageName: 'English',
     description: 'American Standard Version (1901)',
-    isLocal: false,
+    isLocal: true,
+    filePath: 'assets/bible/asv.sqlite.gz',
     githubUrl:
-        'https://raw.githubusercontent.com/PopGTN/bible-data/main/English/asv/asv_osis.xml',
-    format: BibleFormat.osis,
-    sourceType: BibleSourceType.download,
+        'https://raw.githubusercontent.com/PopGTN/bible-data/main/English/asv/eng-asv_usfx.xml',
+    format: BibleFormat.sqlite,
+    sourceType: BibleSourceType.asset,
+    bundledByDefault: true,
     displayOrder: 20,
     rights: _asvRights,
     artifacts: [
       BibleTranslationArtifact(
-        format: BibleFormat.osis,
+        format: BibleFormat.usfx,
         downloadUrl:
-            'https://raw.githubusercontent.com/PopGTN/bible-data/main/English/asv/asv_osis.xml',
-        fileName: 'asv_osis.xml',
+            'https://raw.githubusercontent.com/PopGTN/bible-data/main/English/asv/eng-asv_usfx.xml',
+        fileName: 'eng-asv_usfx.xml',
         isPreferred: true,
       ),
     ],
