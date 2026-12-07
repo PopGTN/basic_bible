@@ -316,3 +316,146 @@ class _ErrorView extends StatelessWidget {
     );
   }
 }
+
+/// The [RichText] of a document paragraph or poetry line, which handles taps
+/// on verse text itself instead of each word carrying the verse's recognizer.
+///
+/// Why: Flutter gives every text span that has a recognizer its own
+/// accessibility node. Sources like the KJV split each verse into a span per
+/// word (Strong's numbers), so a long paragraph (KJV Luke 1: verses 5-80)
+/// became ~1,800 tappable word nodes. When an accessibility service is on
+/// (TalkBack, and also password managers such as Bitwarden), Flutter updates
+/// the nodes of every paragraph crossing the edge of the screen on every
+/// frame and sends them to Android's main thread, which then fell behind
+/// ("Skipped 30 frames"): scrolling such a chapter stuttered. Without
+/// recognizers on the words, each verse's text is one node.
+///
+/// Taps behave exactly as before: the paragraph runs Flutter's own hit test,
+/// and when it lands on one of a verse's text spans, the paragraph hands the
+/// pointer to that verse's recognizer, as the span itself used to. The hand
+/// cursor over verse text on desktop is kept by the spans' `mouseCursor`.
+class _DocumentParagraphText extends RichText {
+  _DocumentParagraphText._({
+    required TextSpan super.text,
+    required Map<InlineSpan, TapGestureRecognizer> verseTaps,
+  }) : _verseTapsBySpanIndex = _indexVerseTaps(text, verseTaps);
+
+  /// [buildText] builds the paragraph's text, recording in `verseTaps` which
+  /// recognizer each verse text span stands for (see
+  /// `_buildVerseContentSpans`'s `tapsHandledByParagraph`).
+  factory _DocumentParagraphText.build(
+    TextSpan Function(Map<InlineSpan, TapGestureRecognizer> verseTaps)
+    buildText,
+  ) {
+    final verseTaps = Map<InlineSpan, TapGestureRecognizer>.identity();
+    return _DocumentParagraphText._(
+      text: buildText(verseTaps),
+      verseTaps: verseTaps,
+    );
+  }
+
+  /// The recognizer for each span of [text], in [InlineSpan.visitChildren]
+  /// order. Kept by position rather than by span: when a rebuild produces an
+  /// equal text, the render object keeps its old span objects.
+  final List<TapGestureRecognizer?> _verseTapsBySpanIndex;
+
+  static List<TapGestureRecognizer?> _indexVerseTaps(
+    InlineSpan text,
+    Map<InlineSpan, TapGestureRecognizer> verseTaps,
+  ) {
+    final bySpanIndex = <TapGestureRecognizer?>[];
+    text.visitChildren((span) {
+      bySpanIndex.add(verseTaps[span]);
+      return true;
+    });
+    return bySpanIndex;
+  }
+
+  @override
+  RenderParagraph createRenderObject(BuildContext context) =>
+      _VerseTapParagraph(
+        text,
+        verseTapsBySpanIndex: _verseTapsBySpanIndex,
+        textAlign: textAlign,
+        textDirection: textDirection ?? Directionality.of(context),
+        softWrap: softWrap,
+        overflow: overflow,
+        textScaler: textScaler,
+        maxLines: maxLines,
+        strutStyle: strutStyle,
+        textWidthBasis: textWidthBasis,
+        textHeightBehavior: textHeightBehavior,
+        locale: locale ?? Localizations.maybeLocaleOf(context),
+        registrar: selectionRegistrar,
+        selectionColor: selectionColor,
+      );
+
+  @override
+  void updateRenderObject(BuildContext context, RenderParagraph renderObject) {
+    super.updateRenderObject(context, renderObject);
+    (renderObject as _VerseTapParagraph).verseTapsBySpanIndex =
+        _verseTapsBySpanIndex;
+  }
+}
+
+class _VerseTapParagraph extends RenderParagraph {
+  _VerseTapParagraph(
+    super.text, {
+    required this.verseTapsBySpanIndex,
+    super.textAlign,
+    required super.textDirection,
+    super.softWrap,
+    super.overflow,
+    super.textScaler,
+    super.maxLines,
+    super.strutStyle,
+    super.textWidthBasis,
+    super.textHeightBehavior,
+    super.locale,
+    super.registrar,
+    super.selectionColor,
+  });
+
+  List<TapGestureRecognizer?> verseTapsBySpanIndex;
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    final hit = super.hitTestChildren(result, position: position);
+    // Flutter adds the text span under the pointer, if any, as the last entry.
+    if (!hit) return false;
+    if (result.path.last.target case final InlineSpan span) {
+      final recognizer = _verseTapFor(span);
+      if (recognizer != null) result.add(HitTestEntry(_VerseTap(recognizer)));
+    }
+    return true;
+  }
+
+  TapGestureRecognizer? _verseTapFor(InlineSpan hitSpan) {
+    var index = 0;
+    TapGestureRecognizer? found;
+    text.visitChildren((span) {
+      if (identical(span, hitSpan)) {
+        if (index < verseTapsBySpanIndex.length) {
+          found = verseTapsBySpanIndex[index];
+        }
+        return false;
+      }
+      index++;
+      return true;
+    });
+    return found;
+  }
+}
+
+/// Starts a verse's tap on pointer down, as [TextSpan.handleEvent] does for a
+/// span with a recognizer.
+class _VerseTap implements HitTestTarget {
+  _VerseTap(this.recognizer);
+
+  final TapGestureRecognizer recognizer;
+
+  @override
+  void handleEvent(PointerEvent event, HitTestEntry entry) {
+    if (event is PointerDownEvent) recognizer.addPointer(event);
+  }
+}

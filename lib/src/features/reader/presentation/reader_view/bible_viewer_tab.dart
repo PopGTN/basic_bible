@@ -34,8 +34,15 @@ import 'package:basic_bible/src/utils/reference_utils.dart';
 import 'package:basic_bible/src/widgets/horizontal_mouse_scroll_list.dart';
 import 'package:flutter/foundation.dart' show ValueListenable, setEquals;
 import 'package:flutter/gestures.dart'
-    show PointerScrollEvent, TapGestureRecognizer;
+    show
+        HitTestEntry,
+        HitTestTarget,
+        PointerDownEvent,
+        PointerEvent,
+        PointerScrollEvent,
+        TapGestureRecognizer;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show BoxHitTestResult, RenderParagraph;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

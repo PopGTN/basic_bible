@@ -234,7 +234,17 @@ extension _BibleTextViewStateAnnotations on _BibleTextViewState {
     Color? backgroundColor,
     bool applySelectionTint = true,
     TapGestureRecognizer? recognizer,
+    Map<InlineSpan, TapGestureRecognizer>? tapsHandledByParagraph,
   }) {
+    // With [tapsHandledByParagraph], the verse's text spans don't carry
+    // [recognizer] themselves: they are recorded in the map and the paragraph
+    // (_DocumentParagraphText) hands their taps to it. See there for why.
+    final onParagraph = recognizer != null && tapsHandledByParagraph != null;
+    TextSpan tappable(TextSpan span) {
+      if (onParagraph) tapsHandledByParagraph[span] = recognizer;
+      return span;
+    }
+
     final spans = _displaySpans(verse);
     final effectiveBackgroundColor = applySelectionTint
         ? _selectionAwareBackground(
@@ -245,12 +255,15 @@ extension _BibleTextViewStateAnnotations on _BibleTextViewState {
         : backgroundColor;
     if (spans.isEmpty) {
       return [
-        TextSpan(
-          text: verse.text,
-          recognizer: recognizer,
-          style: TextStyle(
-            color: bodyColor,
-            backgroundColor: effectiveBackgroundColor,
+        tappable(
+          TextSpan(
+            text: verse.text,
+            recognizer: onParagraph ? null : recognizer,
+            mouseCursor: onParagraph ? SystemMouseCursors.click : null,
+            style: TextStyle(
+              color: bodyColor,
+              backgroundColor: effectiveBackgroundColor,
+            ),
           ),
         ),
       ];
@@ -271,33 +284,36 @@ extension _BibleTextViewStateAnnotations on _BibleTextViewState {
 
     for (final span in spans) {
       inlineSpans.add(
-        TextSpan(
-          text: _spanText(
-            span,
-            bracketTranslatorAdditions: bracketTranslatorAdditions,
-          ),
-          recognizer: recognizer,
-          style: TextStyle(
-            color: _spanColor(
-              span.kind,
-              baseColor,
-              secondaryColor,
-              styleWordMetadata: underlineWordMetadata,
+        tappable(
+          TextSpan(
+            text: _spanText(
+              span,
+              bracketTranslatorAdditions: bracketTranslatorAdditions,
             ),
-            fontStyle: _spanFontStyle(span.kind),
-            fontWeight: _spanFontWeight(
-              span.kind,
-              boldDivineName: boldDivineName,
-              boldWordsOfJesus: boldWordsOfJesus,
-              useSourceBoldStyling: useSourceBoldStyling,
-              styleWordMetadata: underlineWordMetadata,
+            recognizer: onParagraph ? null : recognizer,
+            mouseCursor: onParagraph ? SystemMouseCursors.click : null,
+            style: TextStyle(
+              color: _spanColor(
+                span.kind,
+                baseColor,
+                secondaryColor,
+                styleWordMetadata: underlineWordMetadata,
+              ),
+              fontStyle: _spanFontStyle(span.kind),
+              fontWeight: _spanFontWeight(
+                span.kind,
+                boldDivineName: boldDivineName,
+                boldWordsOfJesus: boldWordsOfJesus,
+                useSourceBoldStyling: useSourceBoldStyling,
+                styleWordMetadata: underlineWordMetadata,
+              ),
+              decoration: _spanDecoration(
+                span.kind,
+                underlineProperNames: underlineProperNames,
+                underlineWordMetadata: underlineWordMetadata,
+              ),
+              backgroundColor: effectiveBackgroundColor,
             ),
-            decoration: _spanDecoration(
-              span.kind,
-              underlineProperNames: underlineProperNames,
-              underlineWordMetadata: underlineWordMetadata,
-            ),
-            backgroundColor: effectiveBackgroundColor,
           ),
         ),
       );

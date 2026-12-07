@@ -69,6 +69,14 @@ must not do it:
   rebuilds its items whenever its height changes (every frame of the bars
   animating), and they must come back unchanged instead of being rebuilt.
   Both guarded by `test/features/reader/verse_selection_rebuild_test.dart`.
+- Document text doesn't put the verse's tap recognizer on its spans: the
+  paragraph or poetry line handles taps itself (`_DocumentParagraphText`).
+  Flutter gives every span with a recognizer its own accessibility node, and
+  KJV verses are a span per word, so KJV Luke 1's long paragraph was ~1,800
+  nodes. With an accessibility service on (TalkBack, or a password manager
+  such as Bitwarden) they were all sent to Android every frame while
+  scrolling, and Luke 1 dropped to about 19 fps. Guarded by
+  `test/features/reader/document_verse_text_semantics_test.dart`.
 
 Details: `docs/READER_STATE_MEMORY.md`, "Rebuild rules".
 

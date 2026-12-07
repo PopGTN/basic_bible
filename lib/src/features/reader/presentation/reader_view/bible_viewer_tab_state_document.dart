@@ -202,8 +202,8 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
     // key is only attached for the one "armed" continuous section (see
     // _verseKeySuppressed in bible_viewer_tab_state_core.dart), matching the
     // verse-list card anchors in bible_viewer_tab_state_rendering.dart.
-    return RichText(
-      text: TextSpan(
+    return _DocumentParagraphText.build(
+      (verseTaps) => TextSpan(
         style: TextStyle(
           fontFamily: _readerFontFamily(context),
           fontSize: widget.fontSize,
@@ -243,6 +243,7 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
               bookId,
               chapterNumber,
               verse,
+              verseTaps: verseTaps,
             ),
             if (_hasSavedAnnotations(
               _annotationsForVerse(bookId, chapterNumber, verse),
@@ -312,8 +313,8 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
               onTap: () => _handleVerseTap(bookId, chapterNumber, verse),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                child: RichText(
-                  text: TextSpan(
+                child: _DocumentParagraphText.build(
+                  (verseTaps) => TextSpan(
                     style: TextStyle(
                       fontFamily: _readerFontFamily(context),
                       fontSize: widget.fontSize,
@@ -338,6 +339,7 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
                         bookId,
                         chapterNumber,
                         verse,
+                        verseTaps: verseTaps,
                       ),
                       if (_hasSavedAnnotations(
                         _annotationsForVerse(bookId, chapterNumber, verse),
@@ -435,8 +437,9 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
     BuildContext context,
     String bookId,
     int chapterNumber,
-    BibleVerse verse,
-  ) {
+    BibleVerse verse, {
+    required Map<InlineSpan, TapGestureRecognizer> verseTaps,
+  }) {
     final state = _docVerseRenderState(context, bookId, chapterNumber, verse);
     return _buildVerseContentSpans(
       context,
@@ -446,6 +449,7 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
       backgroundColor: state.inlineBackground,
       applySelectionTint: false,
       recognizer: _verseTapRecognizer(bookId, chapterNumber, verse),
+      tapsHandledByParagraph: verseTaps,
     );
   }
 
