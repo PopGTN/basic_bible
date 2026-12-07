@@ -511,12 +511,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         ? const SplitPaneTranslationChip(alignToDivider: true)
         : null;
 
+    final barColors = HomeAppBarColors.of(Theme.of(context));
+
     // === Wide screen → static AppBar ===
     if (isWide) {
       return AppBar(
         title: title,
-        backgroundColor: Theme.of(context).colorScheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
+        backgroundColor: barColors.background,
+        foregroundColor: barColors.foreground,
         flexibleSpace: flexibleSpace,
         actions: actions,
       );
@@ -532,8 +534,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         axisAlignment: -1,
         child: AppBar(
           title: title,
-          backgroundColor: Theme.of(context).colorScheme.primary,
-          foregroundColor: Theme.of(context).colorScheme.onPrimary,
+          backgroundColor: barColors.background,
+          foregroundColor: barColors.foreground,
           flexibleSpace: flexibleSpace,
           actions: actions,
         ),
