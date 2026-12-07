@@ -2,6 +2,8 @@
 
 This module owns the main reading screen.
 
+How the reader loads and works, start to finish: `docs/READER_HOW_IT_WORKS.md`.
+
 ## Entry Point
 
 - `bible_viewer_tab.dart`
