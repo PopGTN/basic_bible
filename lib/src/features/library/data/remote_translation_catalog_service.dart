@@ -244,6 +244,8 @@ class RemoteTranslationCatalogService {
       name: name,
       language: (json['language'] as String? ?? 'unknown').trim(),
       languageName: (json['languageName'] as String? ?? '').trim(),
+      nativeLanguageName: (json['nativeLanguageName'] as String? ?? '').trim(),
+      languageNames: _stringMap(json['languageNames']),
       description: (json['description'] as String? ?? '').trim(),
       isLocal: false,
       githubUrl: preferredArtifact?.downloadUrl,
@@ -274,6 +276,18 @@ class RemoteTranslationCatalogService {
       sha256: (json['sha256'] as String?)?.trim(),
       isPreferred: json['isPreferred'] == true,
     );
+  }
+
+  /// Lenient: a malformed map is ignored rather than failing the entry.
+  static Map<String, String> _stringMap(Object? raw) {
+    if (raw is! Map) return const {};
+    return {
+      for (final e in raw.entries)
+        if (e.key is String &&
+            e.value is String &&
+            (e.value as String).trim().isNotEmpty)
+          e.key as String: (e.value as String).trim(),
+    };
   }
 
   BibleFormat? _parseFormat(String? raw) {

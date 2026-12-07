@@ -110,6 +110,13 @@ class BibleTranslation extends Equatable {
   final String name;
   final String language;
   final String languageName;
+
+  /// The language's name in that language ("Deutsch"), from the catalog.
+  final String nativeLanguageName;
+
+  /// The language's name in each app language, keyed by locale code
+  /// (`{"en": "German", "fr": "allemand", ...}`), from the catalog.
+  final Map<String, String> languageNames;
   final String description;
   final bool isLocal;
   final String? filePath;
@@ -128,6 +135,8 @@ class BibleTranslation extends Equatable {
     required this.name,
     required this.language,
     this.languageName = '',
+    this.nativeLanguageName = '',
+    this.languageNames = const {},
     required this.description,
     this.isLocal = false,
     this.filePath,
@@ -145,6 +154,8 @@ class BibleTranslation extends Equatable {
     String? name,
     String? language,
     String? languageName,
+    String? nativeLanguageName,
+    Map<String, String>? languageNames,
     String? description,
     bool? isLocal,
     String? filePath,
@@ -161,6 +172,8 @@ class BibleTranslation extends Equatable {
       name: name ?? this.name,
       language: language ?? this.language,
       languageName: languageName ?? this.languageName,
+      nativeLanguageName: nativeLanguageName ?? this.nativeLanguageName,
+      languageNames: languageNames ?? this.languageNames,
       description: description ?? this.description,
       isLocal: isLocal ?? this.isLocal,
       filePath: filePath ?? this.filePath,
@@ -176,6 +189,28 @@ class BibleTranslation extends Equatable {
 
   String get effectiveLanguageName =>
       languageName.trim().isNotEmpty ? languageName.trim() : language;
+
+  /// The language's name in the app's language, falling back to the
+  /// catalog's English name. The picker sorts by this, so the list reads
+  /// alphabetically in the user's language whatever script the native
+  /// names use.
+  String localizedLanguageName(String localeCode) {
+    final translated = languageNames[localeCode]?.trim() ?? '';
+    return translated.isNotEmpty ? translated : effectiveLanguageName;
+  }
+
+  /// What the language picker shows: the language's own name, then its name
+  /// in the app's language in brackets, e.g. `Deutsch (German)` or, in a
+  /// French app, `Deutsch (allemand)`. Just one name when both are the same
+  /// (`English` in an English app) or the catalog has no native name.
+  String languageLabel(String localeCode) {
+    final local = localizedLanguageName(localeCode);
+    final native = nativeLanguageName.trim();
+    if (native.isEmpty || native.toLowerCase() == local.toLowerCase()) {
+      return local;
+    }
+    return '$native ($local)';
+  }
 
   BibleTranslationAvailability get availability {
     return switch (sourceType) {
@@ -199,6 +234,8 @@ class BibleTranslation extends Equatable {
     name,
     language,
     languageName,
+    nativeLanguageName,
+    languageNames,
     description,
     isLocal,
     filePath,

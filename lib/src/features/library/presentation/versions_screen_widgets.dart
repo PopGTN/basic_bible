@@ -10,11 +10,17 @@ class LanguageFilterRow extends StatelessWidget {
   const LanguageFilterRow({
     super.key,
     required this.languages,
+    this.labels = const {},
     required this.selected,
     required this.onSelected,
   });
 
+  /// Language keys (the catalog's English language names), in display order.
   final List<String> languages;
+
+  /// What to show for each key, e.g. `Deutsch (German)`.
+  /// See [BibleTranslation.languageLabel].
+  final Map<String, String> labels;
   final String? selected;
   final ValueChanged<String?> onSelected;
 
@@ -23,7 +29,9 @@ class LanguageFilterRow extends StatelessWidget {
     final t = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final label = selected ?? t.allLanguagesOption;
+    final label = selected == null
+        ? t.allLanguagesOption
+        : labels[selected] ?? selected!;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
@@ -35,8 +43,10 @@ class LanguageFilterRow extends StatelessWidget {
             : () async {
                 final picked = await showDialog<String?>(
                   context: context,
-                  builder: (context) =>
-                      LanguagePickerDialog(languages: languages),
+                  builder: (context) => LanguagePickerDialog(
+                    languages: languages,
+                    labels: labels,
+                  ),
                 );
                 if (picked == null) return; // dismissed
                 // Empty string sentinel means "All languages".
@@ -52,12 +62,17 @@ class LanguageFilterRow extends StatelessWidget {
             children: [
               Icon(Icons.language, size: 20, color: colors.onSurfaceVariant),
               const SizedBox(width: 12),
+              Text(t.languageFilterLabel, style: textTheme.bodyLarge),
+              const SizedBox(width: 12),
+              // Labels like "ⲙⲉⲧⲣⲉⲙⲛ̀ⲭⲏⲙⲓ (Coptic)" can be long.
               Expanded(
-                child: Text(t.languageFilterLabel, style: textTheme.bodyLarge),
-              ),
-              Text(
-                label,
-                style: textTheme.bodyLarge?.copyWith(color: colors.primary),
+                child: Text(
+                  label,
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.bodyLarge?.copyWith(color: colors.primary),
+                ),
               ),
               const SizedBox(width: 4),
               if (languages.length > 1)
@@ -71,8 +86,13 @@ class LanguageFilterRow extends StatelessWidget {
 }
 
 class LanguagePickerDialog extends StatelessWidget {
-  const LanguagePickerDialog({super.key, required this.languages});
+  const LanguagePickerDialog({
+    super.key,
+    required this.languages,
+    this.labels = const {},
+  });
   final List<String> languages;
+  final Map<String, String> labels;
 
   @override
   Widget build(BuildContext context) {
@@ -87,7 +107,7 @@ class LanguagePickerDialog extends StatelessWidget {
         for (final lang in languages)
           SimpleDialogOption(
             onPressed: () => Navigator.of(context).pop(lang),
-            child: Text(lang),
+            child: Text(labels[lang] ?? lang),
           ),
       ],
     );

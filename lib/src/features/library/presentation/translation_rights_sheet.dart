@@ -64,7 +64,7 @@ class TranslationRightsSheet extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               '${translation.id.toUpperCase()} · '
-              '${translation.effectiveLanguageName}',
+              '${translation.languageLabel(Localizations.localeOf(context).languageCode)}',
               style: textTheme.bodyMedium?.copyWith(
                 color: colors.onSurfaceVariant,
               ),

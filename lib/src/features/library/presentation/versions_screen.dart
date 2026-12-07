@@ -157,7 +157,14 @@ class _VersionsScreenState extends ConsumerState<VersionsScreen>
     String currentTranslationId,
     Map<String, TranslationDownloadStatus> downloads,
   ) {
-    final languages = _uniqueLanguages(translations);
+    final localeCode = Localizations.localeOf(context).languageCode;
+    final languageLabels = _languageLabels(translations, localeCode);
+    final sortNames = {
+      for (final t in translations)
+        t.effectiveLanguageName: _sortKey(t.localizedLanguageName(localeCode)),
+    };
+    final languages = languageLabels.keys.toList()
+      ..sort((a, b) => sortNames[a]!.compareTo(sortNames[b]!));
 
     var filtered = _selectedLanguage == null
         ? translations
@@ -203,6 +210,7 @@ class _VersionsScreenState extends ConsumerState<VersionsScreen>
         if (!_isSearching)
           LanguageFilterRow(
             languages: languages,
+            labels: languageLabels,
             selected: _selectedLanguage,
             onSelected: (lang) => setState(() => _selectedLanguage = lang),
           ),
@@ -287,16 +295,54 @@ class _VersionsScreenState extends ConsumerState<VersionsScreen>
           tr.availability == BibleTranslationAvailability.session) &&
       (tr.rights?.allowDownload ?? true);
 
-  List<String> _uniqueLanguages(List<BibleTranslation> translations) {
-    final seen = <String>{};
-    final result = <String>[];
+  /// Each language (keyed by its catalog name, which filtering uses) and how
+  /// to show it, e.g. `German` → `Deutsch (German)`. A label built from
+  /// catalog names beats the bare key, so one imported translation without
+  /// names can't hide them.
+  Map<String, String> _languageLabels(
+    List<BibleTranslation> translations,
+    String localeCode,
+  ) {
+    final labels = <String, String>{};
     for (final t in translations) {
-      if (seen.add(t.effectiveLanguageName)) {
-        result.add(t.effectiveLanguageName);
+      final key = t.effectiveLanguageName;
+      final label = t.languageLabel(localeCode);
+      final existing = labels[key];
+      if (existing == null || (existing == key && label != key)) {
+        labels[key] = label;
       }
     }
-    result.sort();
-    return result;
+    return labels;
+  }
+
+  /// Lower-cased with common accents folded, so Spanish "árabe" sorts
+  /// under a rather than after z.
+  static String _sortKey(String name) {
+    const folds = {
+      'á': 'a',
+      'à': 'a',
+      'â': 'a',
+      'ä': 'a',
+      'é': 'e',
+      'è': 'e',
+      'ê': 'e',
+      'ë': 'e',
+      'í': 'i',
+      'ì': 'i',
+      'î': 'i',
+      'ï': 'i',
+      'ó': 'o',
+      'ò': 'o',
+      'ô': 'o',
+      'ö': 'o',
+      'ú': 'u',
+      'ù': 'u',
+      'û': 'u',
+      'ü': 'u',
+      'ç': 'c',
+      'ñ': 'n',
+    };
+    return name.toLowerCase().split('').map((c) => folds[c] ?? c).join();
   }
 
   int _translationComparator(BibleTranslation a, BibleTranslation b) {

@@ -47,6 +47,15 @@ const _webRights = BibleTranslationRights(
   allowBundling: true,
 );
 
+/// Offline fallback; the catalog carries these for every language.
+const _englishNames = {
+  'en': 'English',
+  'de': 'Englisch',
+  'es': 'inglés',
+  'fr': 'anglais',
+  'zh': '英语',
+};
+
 /// The canonical list of translations shipped with the app.
 /// Always appears in the available list even with no network and no DB row.
 final List<BibleTranslation> kBuiltInTranslations = [
@@ -63,6 +72,8 @@ final List<BibleTranslation> kBuiltInTranslations = [
     name: 'King James Version',
     language: 'en',
     languageName: 'English',
+    nativeLanguageName: 'English',
+    languageNames: _englishNames,
     description: 'The classic English Bible translation',
     isLocal: true,
     // Every platform, web included, opens the prebuilt database directly
@@ -90,6 +101,8 @@ final List<BibleTranslation> kBuiltInTranslations = [
     name: 'American Standard Version',
     language: 'en',
     languageName: 'English',
+    nativeLanguageName: 'English',
+    languageNames: _englishNames,
     description: 'American Standard Version (1901)',
     isLocal: true,
     filePath: 'assets/bible/asv.sqlite.gz',
@@ -115,6 +128,8 @@ final List<BibleTranslation> kBuiltInTranslations = [
     name: 'World English Bible',
     language: 'en',
     languageName: 'English',
+    nativeLanguageName: 'English',
+    languageNames: _englishNames,
     description: 'Modern English public domain Bible',
     isLocal: false,
     githubUrl:
@@ -150,6 +165,12 @@ BibleTranslation mergeCatalogTranslation({
     name: remote.name,
     language: remote.language,
     languageName: remote.languageName,
+    nativeLanguageName: remote.nativeLanguageName.isNotEmpty
+        ? remote.nativeLanguageName
+        : builtIn.nativeLanguageName,
+    languageNames: remote.languageNames.isNotEmpty
+        ? remote.languageNames
+        : builtIn.languageNames,
     description: remote.description,
     githubUrl: remote.githubUrl ?? builtIn.githubUrl,
     // A bundled translation's format describes the file shipped with the
@@ -194,6 +215,9 @@ BibleTranslation mergeStoredTranslation({
     languageName: stored.languageName.isNotEmpty
         ? stored.languageName
         : base.languageName,
+    // Not stored in the DB; from the catalog or built-in definition.
+    nativeLanguageName: base.nativeLanguageName,
+    languageNames: base.languageNames,
     description: stored.description,
     isLocal: stored.isLocal,
     filePath: resolvedFilePath,
