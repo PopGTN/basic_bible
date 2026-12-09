@@ -80,7 +80,9 @@ ThemeMode mapThemeMode(AppThemeMode mode) {
 ThemeData getThemeData(AppThemeMode mode) {
   switch (mode) {
     case AppThemeMode.system:
-      return themeDataMap[AppThemeMode.light]!;
+      // Mirror of the dark side below: a light device theme gets the clean
+      // White (monochrome) theme, as a dark device theme gets Black.
+      return themeDataMap[AppThemeMode.white]!;
     case AppThemeMode.light:
       return themeDataMap[AppThemeMode.light]!;
     case AppThemeMode.dark:

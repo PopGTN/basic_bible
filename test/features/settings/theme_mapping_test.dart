@@ -27,6 +27,14 @@ void main() {
   test('System follows the device: light theme by day, app dark by night', () {
     expect(mapThemeMode(AppThemeMode.system), ThemeMode.system);
     expect(getThemeData(AppThemeMode.system).brightness, Brightness.light);
+    // System light uses the monochrome White theme, mirroring System dark.
+    expect(
+      identical(
+        getThemeData(AppThemeMode.system),
+        themeDataMap[AppThemeMode.white],
+      ),
+      isTrue,
+    );
     // Deliberate product choice (1d30edc): System dark uses the pure-black
     // reader theme.
     expect(
