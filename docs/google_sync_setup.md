@@ -59,7 +59,14 @@ Create one **OAuth client ID** per platform you ship:
   (`CFBundleURLTypes`), per the google_sign_in package README.
 
 ### Web (the browser app)
-- Uses the same **Web application** client as Android.
+- **Sync is disabled in the browser** (`googleWebSyncEnabled = false` in
+  `google_oauth_config.dart`). The browser can only get Drive access through
+  Google's implicit-style token popup, which the Cloud Console flags under
+  *Project Checkup → App security → Use secure flows*. The secure
+  alternative (authorization code) needs a backend to hold a client secret.
+  The Web client is still needed as Android's `serverClientId`; remove the
+  JavaScript origins from it (below) to clear the warning.
+- If you re-enable it: uses the same **Web application** client as Android.
 - Under **Authorized JavaScript origins** add every address the app is
   served from: `https://bible.joshuamc.ca` and, for local testing,
   `http://localhost:5000` (the port `make run-web` uses).
