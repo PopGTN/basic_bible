@@ -775,7 +775,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get labelsFieldLabel => 'Etiquetas';
 
   @override
-  String get labelsFieldHint => 'Etiquetas separadas por comas';
+  String get labelsFieldHint => 'Añadir una etiqueta';
 
   @override
   String get onlyStandaloneHighlightsRemovable => 'Aquí solo se pueden quitar resaltados independientes. Edita una nota para cambiar su resaltado.';

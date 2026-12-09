@@ -250,7 +250,7 @@
   "noneOption": "Aucun",
   "connectedHighlightDescription": "Cette note conservera un surlignage associé sur son verset principal.",
   "labelsFieldLabel": "Étiquettes",
-  "labelsFieldHint": "Étiquettes séparées par des virgules",
+  "labelsFieldHint": "Ajouter une étiquette",
   "onlyStandaloneHighlightsRemovable": "Seuls les surlignages indépendants peuvent être retirés ici. Modifiez une note pour changer son surlignage.",
   "noteVerseLimit": "Une note peut être liée à {count} versets au maximum. Veuillez sélectionner une plage plus petite.",
   "deleteAnnotationTitle": "Supprimer ?",

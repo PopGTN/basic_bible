@@ -250,7 +250,7 @@
   "noneOption": "无",
   "connectedHighlightDescription": "此笔记会在其主经文上保留关联高亮。",
   "labelsFieldLabel": "标签",
-  "labelsFieldHint": "用逗号分隔标签",
+  "labelsFieldHint": "添加标签",
   "onlyStandaloneHighlightsRemovable": "此处只能移除独立高亮。如需更改笔记的高亮，请编辑该笔记。",
   "noteVerseLimit": "笔记一次最多可关联 {count} 节经文。请选择更小的范围。",
   "deleteAnnotationTitle": "删除？",

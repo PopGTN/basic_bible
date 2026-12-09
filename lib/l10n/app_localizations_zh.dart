@@ -774,7 +774,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get labelsFieldLabel => '标签';
 
   @override
-  String get labelsFieldHint => '用逗号分隔标签';
+  String get labelsFieldHint => '添加标签';
 
   @override
   String get onlyStandaloneHighlightsRemovable => '此处只能移除独立高亮。如需更改笔记的高亮，请编辑该笔记。';

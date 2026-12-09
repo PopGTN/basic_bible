@@ -775,7 +775,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get labelsFieldLabel => 'Labels';
 
   @override
-  String get labelsFieldHint => 'Labels durch Kommas getrennt';
+  String get labelsFieldHint => 'Label hinzufügen';
 
   @override
   String get onlyStandaloneHighlightsRemovable => 'Hier können nur eigenständige Markierungen entfernt werden. Bearbeite eine Notiz, um ihre Markierung zu ändern.';

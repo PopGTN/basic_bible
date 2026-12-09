@@ -1,5 +1,6 @@
 import 'package:basic_bible/src/features/annotations/application/view_models/annotation_preferences_view_models.dart';
 import 'package:basic_bible/src/features/annotations/data/user_annotation_repository.dart';
+import 'package:basic_bible/src/features/annotations/models/tag_catalog.dart';
 import 'package:basic_bible/src/features/annotations/models/user_annotations.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/bible_library_view_models.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/reader_session_view_models.dart';
@@ -21,6 +22,15 @@ final userAnnotationRepositoryProvider = Provider<UserAnnotationRepository>((
 
 final userAnnotationsProvider = StreamProvider<List<UserAnnotation>>((ref) {
   return ref.watch(userAnnotationRepositoryProvider).watchAnnotations();
+});
+
+/// Every tag used on the user's notes, for tag autocomplete and the Notes
+/// screen's Tags filter. Rebuilt once per annotation change, not per
+/// keystroke; empty while notes are still loading.
+final tagCatalogProvider = Provider<TagCatalog>((ref) {
+  final annotations = ref.watch(userAnnotationsProvider).value;
+  if (annotations == null) return TagCatalog.empty;
+  return TagCatalog.fromAnnotations(annotations);
 });
 
 /// The translation id annotation lookups should be restricted to, or `null`

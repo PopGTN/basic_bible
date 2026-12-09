@@ -1484,7 +1484,7 @@ abstract class AppLocalizations {
   /// No description provided for @labelsFieldHint.
   ///
   /// In en, this message translates to:
-  /// **'Comma separated labels'**
+  /// **'Add a label'**
   String get labelsFieldHint;
 
   /// No description provided for @onlyStandaloneHighlightsRemovable.

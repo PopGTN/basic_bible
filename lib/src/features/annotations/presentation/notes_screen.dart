@@ -3,6 +3,7 @@ import 'package:basic_bible/src/utils/localized_labels.dart';
 import 'package:basic_bible/src/features/annotations/application/view_models/annotation_data_view_models.dart';
 import 'package:basic_bible/src/features/annotations/models/annotation_verse_ranges.dart';
 import 'package:basic_bible/src/features/annotations/models/note_filters.dart';
+import 'package:basic_bible/src/features/annotations/models/tag_catalog.dart';
 import 'package:basic_bible/src/features/annotations/models/user_annotations.dart';
 import 'package:basic_bible/src/features/annotations/presentation/linked_verses_section.dart';
 import 'package:basic_bible/src/features/annotations/presentation/annotation_theme.dart';
@@ -37,10 +38,23 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
   NoteDateField _dateField = NoteDateField.modified;
   NoteDateRange _dateRange = NoteDateRange.any;
 
+  /// Whether the notes list is scrolled away from the top; shows a divider
+  /// under the filter bar so cards don't look like they run into it.
+  final _listScrolledUnder = ValueNotifier<bool>(false);
+
   @override
   void dispose() {
     _searchController.dispose();
+    _listScrolledUnder.dispose();
     super.dispose();
+  }
+
+  bool _handleListScroll(ScrollNotification notification) {
+    if (notification.depth == 0 && notification.metrics.axis == Axis.vertical) {
+      _listScrolledUnder.value =
+          notification.metrics.pixels > notification.metrics.minScrollExtent;
+    }
+    return false;
   }
 
   // Matches the search pattern in VersionsScreen (the translation selector):
@@ -216,7 +230,10 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
           }
 
           final books = booksAsync.value ?? const <BibleBook>[];
-          final tagOptions = _collectSortedTags(annotations);
+          final tagOptions = ref.watch(tagCatalogProvider).tags;
+          final selectedTagKeys = {
+            for (final tag in _selectedTags) tag.toLowerCase(),
+          };
           final translationOptions = _collectSortedTranslations(annotations);
           final hasActiveFilters =
               _searchQuery.isNotEmpty ||
@@ -234,7 +251,11 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                   _annotationMatchesQuery(annotation, books, _searchQuery);
               final matchesTags =
                   _selectedTags.isEmpty ||
-                  annotation.labels.any(_selectedTags.contains);
+                  annotation.labels.any(
+                    (label) => selectedTagKeys.contains(
+                      normalizeTag(label).toLowerCase(),
+                    ),
+                  );
               final matchesTranslation =
                   _selectedTranslationIds.isEmpty ||
                   _selectedTranslationIds.contains(
@@ -258,44 +279,49 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
 
           return Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                child: _NotesFilterBar(
-                  translationOptions: translationOptions,
-                  selectedTranslationIds: _selectedTranslationIds,
-                  onTranslationToggled: (id, selected) => setState(() {
-                    if (selected) {
-                      _selectedTranslationIds.add(id);
-                    } else {
-                      _selectedTranslationIds.remove(id);
-                    }
-                  }),
-                  tagOptions: tagOptions,
-                  selectedTags: _selectedTags,
-                  onTagToggled: (tag, selected) => setState(() {
-                    if (selected) {
-                      _selectedTags.add(tag);
-                    } else {
-                      _selectedTags.remove(tag);
-                    }
-                  }),
-                  selectedTypes: _selectedTypes,
-                  onTypeToggled: (type, selected) => setState(() {
-                    if (selected) {
-                      _selectedTypes.add(type);
-                    } else {
-                      _selectedTypes.remove(type);
-                    }
-                  }),
-                  dateFilter: NotesDateFilterDropdown(
-                    field: _dateField,
-                    range: _dateRange,
-                    onFieldChanged: (field) =>
-                        setState(() => _dateField = field),
-                    onRangeChanged: (range) =>
-                        setState(() => _dateRange = range),
-                  ),
-                  onClearAll: hasActiveFilters ? _clearAllFilters : null,
+              _NotesFilterBar(
+                translationOptions: translationOptions,
+                selectedTranslationIds: _selectedTranslationIds,
+                onTranslationToggled: (id, selected) => setState(() {
+                  if (selected) {
+                    _selectedTranslationIds.add(id);
+                  } else {
+                    _selectedTranslationIds.remove(id);
+                  }
+                }),
+                tagOptions: tagOptions,
+                selectedTags: _selectedTags,
+                onTagToggled: (tag, selected) => setState(() {
+                  if (selected) {
+                    _selectedTags.add(tag);
+                  } else {
+                    _selectedTags.remove(tag);
+                  }
+                }),
+                selectedTypes: _selectedTypes,
+                onTypeToggled: (type, selected) => setState(() {
+                  if (selected) {
+                    _selectedTypes.add(type);
+                  } else {
+                    _selectedTypes.remove(type);
+                  }
+                }),
+                dateFilter: NotesDateFilterDropdown(
+                  field: _dateField,
+                  range: _dateRange,
+                  onFieldChanged: (field) => setState(() => _dateField = field),
+                  onRangeChanged: (range) => setState(() => _dateRange = range),
+                ),
+                onClearAll: hasActiveFilters ? _clearAllFilters : null,
+              ),
+              ValueListenableBuilder<bool>(
+                valueListenable: _listScrolledUnder,
+                builder: (context, scrolledUnder, _) => Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: scrolledUnder
+                      ? Theme.of(context).colorScheme.outlineVariant
+                      : Colors.transparent,
                 ),
               ),
               Expanded(
@@ -325,201 +351,207 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                           ),
                         ),
                       )
-                    : ListView.separated(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: filteredAnnotations.length,
-                        separatorBuilder: (_, index) =>
-                            const SizedBox(height: 12),
-                        itemBuilder: (context, index) {
-                          final annotation = filteredAnnotations[index];
-                          Future<void>
-                          openDetails() => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => AnnotationDetailScreen(
-                                annotation: annotation,
-                                books: books,
-                                onPreviewVerses: (verses) =>
-                                    _showLinkedVersePreview(
-                                      context,
-                                      verses: verses,
-                                      books: books,
-                                    ),
-                                onOpenReference: () async {
-                                  await _openReferenceInReader(
-                                    context,
-                                    reference:
-                                        annotation.primaryVerse.reference,
-                                    preferredTranslationId:
-                                        annotation.primaryVerse.translationId,
-                                    preferredTranslationName:
-                                        annotation.primaryVerse.translationName,
-                                  );
-                                },
-                                onEdit: () async {
-                                  Navigator.of(context).pop();
-                                  await Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => NoteEditorScreen(
-                                        primaryVerse: annotation.primaryVerse,
-                                        existingAnnotation: annotation,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                onDelete: () async {
-                                  final id = annotation.id;
-                                  if (id == null) return;
-                                  final confirmed = await showDialog<bool>(
-                                    context: context,
-                                    builder: (ctx) => AlertDialog(
-                                      title: Text(
-                                        AppLocalizations.of(
-                                          context,
-                                        )!.deleteAnnotationTitle,
-                                      ),
-                                      content: Text(
-                                        AppLocalizations.of(
-                                          context,
-                                        )!.deleteNoteDescription,
-                                      ),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () =>
-                                              Navigator.of(ctx).pop(false),
-                                          child: Text(
-                                            AppLocalizations.of(
-                                              context,
-                                            )!.cancelAction,
-                                          ),
-                                        ),
-                                        TextButton(
-                                          onPressed: () =>
-                                              Navigator.of(ctx).pop(true),
-                                          child: Text(
-                                            AppLocalizations.of(
-                                              context,
-                                            )!.deleteAction,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                  if (confirmed != true) return;
-                                  try {
-                                    await ref
-                                        .read(userAnnotationRepositoryProvider)
-                                        .deleteAnnotation(id);
-                                    if (context.mounted) {
-                                      Navigator.of(context).pop();
-                                    }
-                                  } catch (_) {
-                                    if (context.mounted) {
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            AppLocalizations.of(
-                                              context,
-                                            )!.failedToDeleteNote,
-                                          ),
-                                        ),
-                                      );
-                                    }
-                                  }
-                                },
-                              ),
-                            ),
-                          );
-                          return _AnnotationListCard(
-                            annotation: annotation,
-                            books: books,
-                            onViewDetails: openDetails,
-                            onOpenReference: () async {
-                              await _openReferenceInReader(
-                                context,
-                                reference: annotation.primaryVerse.reference,
-                                preferredTranslationId:
-                                    annotation.primaryVerse.translationId,
-                                preferredTranslationName:
-                                    annotation.primaryVerse.translationName,
-                              );
-                            },
-                            onEdit: () async {
-                              await Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => NoteEditorScreen(
-                                    primaryVerse: annotation.primaryVerse,
-                                    existingAnnotation: annotation,
-                                  ),
-                                ),
-                              );
-                            },
-                            onDelete: () async {
-                              final id = annotation.id;
-                              if (id == null) return;
-                              final confirmed = await showDialog<bool>(
-                                context: context,
-                                builder: (ctx) => AlertDialog(
-                                  title: Text(
-                                    AppLocalizations.of(
-                                      context,
-                                    )!.deleteAnnotationTitle,
-                                  ),
-                                  content: Text(
-                                    AppLocalizations.of(
-                                      context,
-                                    )!.deleteNoteDescription,
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () =>
-                                          Navigator.of(ctx).pop(false),
-                                      child: Text(
-                                        AppLocalizations.of(
-                                          context,
-                                        )!.cancelAction,
-                                      ),
-                                    ),
-                                    TextButton(
-                                      onPressed: () =>
-                                          Navigator.of(ctx).pop(true),
-                                      child: Text(
-                                        AppLocalizations.of(
-                                          context,
-                                        )!.deleteAction,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              );
-                              if (confirmed != true) return;
-                              try {
-                                await ref
-                                    .read(userAnnotationRepositoryProvider)
-                                    .deleteAnnotation(id);
-                              } catch (_) {
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        AppLocalizations.of(
-                                          context,
-                                        )!.failedToDeleteNote,
-                                      ),
-                                    ),
-                                  );
-                                }
-                              }
-                            },
-                            onPreviewVerses: (verses) =>
-                                _showLinkedVersePreview(
-                                  context,
-                                  verses: verses,
+                    : NotificationListener<ScrollNotification>(
+                        onNotification: _handleListScroll,
+                        child: ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                          itemCount: filteredAnnotations.length,
+                          separatorBuilder: (_, index) =>
+                              const SizedBox(height: 12),
+                          itemBuilder: (context, index) {
+                            final annotation = filteredAnnotations[index];
+                            Future<void>
+                            openDetails() => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => AnnotationDetailScreen(
+                                  annotation: annotation,
                                   books: books,
+                                  onPreviewVerses: (verses) =>
+                                      _showLinkedVersePreview(
+                                        context,
+                                        verses: verses,
+                                        books: books,
+                                      ),
+                                  onOpenReference: () async {
+                                    await _openReferenceInReader(
+                                      context,
+                                      reference:
+                                          annotation.primaryVerse.reference,
+                                      preferredTranslationId:
+                                          annotation.primaryVerse.translationId,
+                                      preferredTranslationName: annotation
+                                          .primaryVerse
+                                          .translationName,
+                                    );
+                                  },
+                                  onEdit: () async {
+                                    Navigator.of(context).pop();
+                                    await Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) => NoteEditorScreen(
+                                          primaryVerse: annotation.primaryVerse,
+                                          existingAnnotation: annotation,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  onDelete: () async {
+                                    final id = annotation.id;
+                                    if (id == null) return;
+                                    final confirmed = await showDialog<bool>(
+                                      context: context,
+                                      builder: (ctx) => AlertDialog(
+                                        title: Text(
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.deleteAnnotationTitle,
+                                        ),
+                                        content: Text(
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.deleteNoteDescription,
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () =>
+                                                Navigator.of(ctx).pop(false),
+                                            child: Text(
+                                              AppLocalizations.of(
+                                                context,
+                                              )!.cancelAction,
+                                            ),
+                                          ),
+                                          TextButton(
+                                            onPressed: () =>
+                                                Navigator.of(ctx).pop(true),
+                                            child: Text(
+                                              AppLocalizations.of(
+                                                context,
+                                              )!.deleteAction,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                    if (confirmed != true) return;
+                                    try {
+                                      await ref
+                                          .read(
+                                            userAnnotationRepositoryProvider,
+                                          )
+                                          .deleteAnnotation(id);
+                                      if (context.mounted) {
+                                        Navigator.of(context).pop();
+                                      }
+                                    } catch (_) {
+                                      if (context.mounted) {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              AppLocalizations.of(
+                                                context,
+                                              )!.failedToDeleteNote,
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                    }
+                                  },
                                 ),
-                          );
-                        },
+                              ),
+                            );
+                            return _AnnotationListCard(
+                              annotation: annotation,
+                              books: books,
+                              onViewDetails: openDetails,
+                              onOpenReference: () async {
+                                await _openReferenceInReader(
+                                  context,
+                                  reference: annotation.primaryVerse.reference,
+                                  preferredTranslationId:
+                                      annotation.primaryVerse.translationId,
+                                  preferredTranslationName:
+                                      annotation.primaryVerse.translationName,
+                                );
+                              },
+                              onEdit: () async {
+                                await Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => NoteEditorScreen(
+                                      primaryVerse: annotation.primaryVerse,
+                                      existingAnnotation: annotation,
+                                    ),
+                                  ),
+                                );
+                              },
+                              onDelete: () async {
+                                final id = annotation.id;
+                                if (id == null) return;
+                                final confirmed = await showDialog<bool>(
+                                  context: context,
+                                  builder: (ctx) => AlertDialog(
+                                    title: Text(
+                                      AppLocalizations.of(
+                                        context,
+                                      )!.deleteAnnotationTitle,
+                                    ),
+                                    content: Text(
+                                      AppLocalizations.of(
+                                        context,
+                                      )!.deleteNoteDescription,
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () =>
+                                            Navigator.of(ctx).pop(false),
+                                        child: Text(
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.cancelAction,
+                                        ),
+                                      ),
+                                      TextButton(
+                                        onPressed: () =>
+                                            Navigator.of(ctx).pop(true),
+                                        child: Text(
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.deleteAction,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                                if (confirmed != true) return;
+                                try {
+                                  await ref
+                                      .read(userAnnotationRepositoryProvider)
+                                      .deleteAnnotation(id);
+                                } catch (_) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.failedToDeleteNote,
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                }
+                              },
+                              onPreviewVerses: (verses) =>
+                                  _showLinkedVersePreview(
+                                    context,
+                                    verses: verses,
+                                    books: books,
+                                  ),
+                            );
+                          },
+                        ),
                       ),
               ),
             ],
@@ -575,18 +607,6 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
       ],
     );
   }
-}
-
-/// Distinct labels used across all notes, sorted case-insensitively for the
-/// tag filter chips.
-List<String> _collectSortedTags(List<UserAnnotation> annotations) {
-  final tags = <String>{};
-  for (final annotation in annotations) {
-    tags.addAll(annotation.labels);
-  }
-  final sorted = tags.toList()
-    ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
-  return sorted;
 }
 
 /// Distinct translations used as a primary verse across all notes, sorted by
@@ -684,25 +704,40 @@ class _NotesFilterBar extends StatelessWidget {
         ),
     ];
 
-    return SizedBox(
-      height: 44,
+    // Sized by its content (not a fixed height) so the buttons are never
+    // clipped at larger text sizes. The row scrolls edge to edge, with the
+    // page margin inside the scroll view: at rest it lines up with the cards,
+    // and scrolled buttons slide off the screen edge instead of being cut
+    // off 16px short of it.
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
           Expanded(
-            child: HorizontalMouseScrollList(
-              children: [
-                for (final dropdown in dropdowns)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: dropdown,
-                  ),
-              ],
+            child: HorizontalMouseScrollView(
+              child: Padding(
+                padding: EdgeInsetsDirectional.only(
+                  start: 16,
+                  end: onClearAll == null ? 16 : 8,
+                ),
+                child: Row(
+                  children: [
+                    for (final (index, dropdown) in dropdowns.indexed) ...[
+                      if (index > 0) const SizedBox(width: 8),
+                      dropdown,
+                    ],
+                  ],
+                ),
+              ),
             ),
           ),
           if (onClearAll != null)
-            TextButton(
-              onPressed: onClearAll,
-              child: Text(AppLocalizations.of(context)!.clearFiltersAction),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 8),
+              child: TextButton(
+                onPressed: onClearAll,
+                child: Text(AppLocalizations.of(context)!.clearFiltersAction),
+              ),
             ),
         ],
       ),
@@ -933,14 +968,15 @@ class _AnnotationListCard extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 14),
-            Row(
+            // Wraps rather than overflowing at large text sizes.
+            Wrap(
+              spacing: 8,
               children: [
                 TextButton.icon(
                   onPressed: onOpenReference,
                   icon: const Icon(Icons.menu_book_outlined),
                   label: Text(AppLocalizations.of(context)!.openInReaderAction),
                 ),
-                const SizedBox(width: 8),
                 TextButton.icon(
                   onPressed: onEdit,
                   icon: const Icon(Icons.edit_outlined),
