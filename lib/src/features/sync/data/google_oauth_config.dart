@@ -41,14 +41,3 @@ const String googleIosClientId = String.fromEnvironment(
 /// see files this app created — never the user's real Drive contents.
 const String driveAppDataScope =
     'https://www.googleapis.com/auth/drive.appdata';
-
-/// Whether the browser app may use Google Drive sync.
-///
-/// Off on purpose. A browser-only app has no server to hold a client secret,
-/// so the only way it can get Drive access is Google Identity Services'
-/// token popup, which is OAuth's *implicit* flow. Google's Cloud Console
-/// "Project Checkup → Use secure flows" flags that as vulnerable to
-/// impersonation. The secure alternative (authorization code, exchanged on a
-/// backend) needs a server we don't run. Android, iOS and desktop use secure
-/// flows and are unaffected. Flip to true only if you accept that warning.
-const bool googleWebSyncEnabled = false;

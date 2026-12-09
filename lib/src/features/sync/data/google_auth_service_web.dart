@@ -27,7 +27,7 @@ class WebGoogleAuthService implements api.GoogleAuthService {
     : _client = client ?? http.Client() {
     // Load Google's script now, so a sign-in tap opens the popup at once:
     // browsers drop the click's permission to open popups after a few seconds.
-    if (isSupported && isConfigured) unawaited(_ensureInitialized());
+    if (isConfigured) unawaited(_ensureInitialized());
   }
 
   static const _scopes = [driveAppDataScope];
@@ -44,9 +44,8 @@ class WebGoogleAuthService implements api.GoogleAuthService {
   GoogleSignInAuthorizationClient get _authorization =>
       GoogleSignIn.instance.authorizationClient;
 
-  /// See [googleWebSyncEnabled] for why the browser's token flow is off.
   @override
-  bool get isSupported => googleWebSyncEnabled;
+  bool get isSupported => true;
 
   @override
   bool get isConfigured => googleWebClientId.isNotEmpty;
