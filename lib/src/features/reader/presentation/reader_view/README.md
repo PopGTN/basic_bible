@@ -80,6 +80,12 @@ must not do it:
   scrolling, and Luke 1 dropped to about 19 fps. Guarded by
   `test/features/reader/document_verse_text_semantics_test.dart`.
 
+- Anything the verse builders read with `ref.watch` (notes and highlights:
+  `annotationsByChapterProvider`) must also be watched in
+  `_BibleTextViewState.build`. Verse builders run lazily, outside the build,
+  and Riverpod drops watches a build didn't repeat, so otherwise a rebuilt
+  view stops hearing about changes (a note saved in the other split pane).
+
 Details: `docs/READER_STATE_MEMORY.md`, "Rebuild rules".
 
 ## Editing Rule

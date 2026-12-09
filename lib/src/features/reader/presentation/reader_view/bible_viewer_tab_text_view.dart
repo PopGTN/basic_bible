@@ -281,6 +281,14 @@ class _BibleTextViewState extends ConsumerState<_BibleTextView> {
     // RichText, which ignores the inherited theme/default text style, so the
     // family has to be passed into each span explicitly (_readerFontFamily).
     ref.watch(readerFontFamilyProvider);
+    // Notes and highlights must be watched here, not only in the verse
+    // builders (_annotationsForVerse). Those run lazily, outside this build,
+    // and Riverpod drops any watch a build did not repeat: after one rebuild
+    // of this view the watch was gone, and continuous chapters kept by
+    // _ReuseUntilChanged never restored it. A note saved in the other split
+    // pane then never reached this one until something else rebuilt it.
+    ref.watch(annotationsByChapterProvider);
+    ref.watch(annotationTranslationFilterProvider);
     // Selection reaches the verses through _SelectedVersesScope, not
     // through this view's build: a tap rebuilds only the verses it changes.
     return _SelectedVersesScope(
