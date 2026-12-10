@@ -80,8 +80,7 @@ ThemeMode mapThemeMode(AppThemeMode mode) {
 ThemeData getThemeData(AppThemeMode mode) {
   switch (mode) {
     case AppThemeMode.system:
-      // Mirror of the dark side below: a light device theme gets the clean
-      // White (monochrome) theme, as a dark device theme gets Black.
+      // A light device theme gets the clean White (monochrome) theme.
       return themeDataMap[AppThemeMode.white]!;
     case AppThemeMode.light:
       return themeDataMap[AppThemeMode.light]!;
@@ -103,9 +102,9 @@ ThemeData getThemeData(AppThemeMode mode) {
 ThemeData getDarkThemeData(AppThemeMode mode) {
   switch (mode) {
     case AppThemeMode.system:
-      // System dark mode should feel like the reader-first prototype: true
-      // black surfaces instead of Flutter's default dark grey theme.
-      return themeDataMap[AppThemeMode.black]!;
+      // A dark device theme gets the standard Dark theme; pure Black stays
+      // available as its own option.
+      return themeDataMap[AppThemeMode.dark]!;
     case AppThemeMode.dark:
       return themeDataMap[AppThemeMode.dark]!;
     case AppThemeMode.softDark:
