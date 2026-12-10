@@ -250,7 +250,7 @@
   "noneOption": "Ninguno",
   "connectedHighlightDescription": "Esta nota mantendrá un resaltado vinculado en su versículo principal.",
   "labelsFieldLabel": "Etiquetas",
-  "labelsFieldHint": "Etiquetas separadas por comas",
+  "labelsFieldHint": "Añadir una etiqueta",
   "onlyStandaloneHighlightsRemovable": "Aquí solo se pueden quitar resaltados independientes. Edita una nota para cambiar su resaltado.",
   "noteVerseLimit": "Las notas pueden vincularse a un máximo de {count} versículos a la vez. Selecciona un rango menor.",
   "deleteAnnotationTitle": "¿Eliminar?",

@@ -775,7 +775,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get labelsFieldLabel => 'Étiquettes';
 
   @override
-  String get labelsFieldHint => 'Étiquettes séparées par des virgules';
+  String get labelsFieldHint => 'Ajouter une étiquette';
 
   @override
   String get onlyStandaloneHighlightsRemovable => 'Seuls les surlignages indépendants peuvent être retirés ici. Modifiez une note pour changer son surlignage.';

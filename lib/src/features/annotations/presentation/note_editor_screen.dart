@@ -5,6 +5,7 @@ import 'package:basic_bible/src/features/annotations/application/view_models/ann
 import 'package:basic_bible/src/features/annotations/models/user_annotations.dart';
 import 'package:basic_bible/src/features/annotations/presentation/annotation_theme.dart';
 import 'package:basic_bible/src/features/annotations/presentation/linked_verses_section.dart';
+import 'package:basic_bible/src/features/annotations/presentation/tag_input_field.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/bible_library_view_models.dart';
 import 'package:basic_bible/src/features/reader/presentation/reference_picker/reference_picker_screen.dart';
 import 'package:basic_bible/src/models/bible_models.dart';
@@ -33,7 +34,6 @@ class NoteEditorScreen extends ConsumerStatefulWidget {
 class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   late AnnotationEditorDraft _draft;
   late final TextEditingController _noteController;
-  late final TextEditingController _labelsController;
   bool _isSaving = false;
 
   @override
@@ -49,13 +49,11 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
             linkedVerses: widget.initialLinkedVerses,
           );
     _noteController = TextEditingController(text: _draft.noteText);
-    _labelsController = TextEditingController(text: _draft.labels.join(', '));
   }
 
   @override
   void dispose() {
     _noteController.dispose();
-    _labelsController.dispose();
     super.dispose();
   }
 
@@ -175,6 +173,10 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   Future<void> _save(BuildContext context) async {
     if (_isSaving) return;
     FocusScope.of(context).unfocus();
+    // Leaving a field can still change the draft (the tag field adds a tag
+    // that was typed but not confirmed), so apply the focus change now
+    // rather than in the next microtask, before the draft is read below.
+    FocusManager.instance.applyFocusChangesIfNeeded();
     setState(() => _isSaving = true);
 
     final annotation = draftToAnnotation(_draft);
@@ -353,20 +355,12 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
             ),
           ],
           const SizedBox(height: 20),
-          TextField(
-            controller: _labelsController,
-            decoration: InputDecoration(
-              labelText: AppLocalizations.of(context)!.labelsFieldLabel,
-              hintText: AppLocalizations.of(context)!.labelsFieldHint,
-            ),
-            onChanged: (value) {
-              final labels = value
-                  .split(',')
-                  .map((item) => item.trim())
-                  .where((item) => item.isNotEmpty)
-                  .toList();
-              _setLabels(labels);
-            },
+          TagInputField(
+            tags: _draft.labels,
+            catalog: ref.watch(tagCatalogProvider),
+            labelText: AppLocalizations.of(context)!.labelsFieldLabel,
+            hintText: AppLocalizations.of(context)!.labelsFieldHint,
+            onChanged: _setLabels,
           ),
         ],
       ),

@@ -449,7 +449,7 @@
   "noneOption": "None",
   "connectedHighlightDescription": "This note will keep a connected verse highlight on its primary verse.",
   "labelsFieldLabel": "Labels",
-  "labelsFieldHint": "Comma separated labels",
+  "labelsFieldHint": "Add a label",
   "onlyStandaloneHighlightsRemovable": "Only standalone highlights can be removed here. Edit a note to change its highlight.",
   "noteVerseLimit": "Notes can be linked to up to {count} verses at once. Please select a smaller range.",
   "@noteVerseLimit": {

@@ -775,7 +775,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelsFieldLabel => 'Labels';
 
   @override
-  String get labelsFieldHint => 'Comma separated labels';
+  String get labelsFieldHint => 'Add a label';
 
   @override
   String get onlyStandaloneHighlightsRemovable => 'Only standalone highlights can be removed here. Edit a note to change its highlight.';

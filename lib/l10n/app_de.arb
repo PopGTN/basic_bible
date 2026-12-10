@@ -250,7 +250,7 @@
   "noneOption": "Keine",
   "connectedHighlightDescription": "Diese Notiz behält eine verknüpfte Markierung auf ihrem Hauptvers.",
   "labelsFieldLabel": "Labels",
-  "labelsFieldHint": "Labels durch Kommas getrennt",
+  "labelsFieldHint": "Label hinzufügen",
   "onlyStandaloneHighlightsRemovable": "Hier können nur eigenständige Markierungen entfernt werden. Bearbeite eine Notiz, um ihre Markierung zu ändern.",
   "noteVerseLimit": "Notizen können mit bis zu {count} Versen gleichzeitig verknüpft werden. Bitte wähle einen kleineren Bereich.",
   "deleteAnnotationTitle": "Löschen?",
