@@ -181,6 +181,13 @@ class _TagInputFieldState extends State<TagInputField> {
                       hintText: hasTags || _focusNode.hasFocus
                           ? widget.hintText
                           : null,
+                    ).copyWith(
+                      // `collapsed` only clears `border`; the app theme's
+                      // enabled/focused borders and fill would otherwise
+                      // draw a second pill inside the outer decorator.
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      filled: false,
                     ),
                     onChanged: _handleTextChanged,
                     onSubmitted: (_) => _commitPendingText(),
