@@ -16,6 +16,7 @@ class AnnotationDetailScreen extends StatelessWidget {
     required this.onOpenReference,
     required this.onEdit,
     required this.onDelete,
+    this.onAddToMemory,
   });
 
   final UserAnnotation annotation;
@@ -24,6 +25,9 @@ class AnnotationDetailScreen extends StatelessWidget {
   final Future<void> Function() onOpenReference;
   final Future<void> Function() onEdit;
   final Future<void> Function() onDelete;
+
+  /// Offers the note's verses to the memory game; no button when null.
+  final Future<void> Function()? onAddToMemory;
 
   @override
   Widget build(BuildContext context) {
@@ -160,7 +164,10 @@ class AnnotationDetailScreen extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: 16),
-                Row(
+                // Wraps on narrow screens and large text.
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
                     TextButton.icon(
                       onPressed: () async => onOpenReference(),
@@ -169,12 +176,19 @@ class AnnotationDetailScreen extends StatelessWidget {
                         AppLocalizations.of(context)!.openInReaderAction,
                       ),
                     ),
-                    const SizedBox(width: 8),
                     TextButton.icon(
                       onPressed: () async => onEdit(),
                       icon: const Icon(Icons.edit_outlined),
                       label: Text(AppLocalizations.of(context)!.editAction),
                     ),
+                    if (onAddToMemory case final addToMemory?)
+                      TextButton.icon(
+                        onPressed: () async => addToMemory(),
+                        icon: const Icon(Icons.psychology_outlined),
+                        label: Text(
+                          AppLocalizations.of(context)!.memorizeAction,
+                        ),
+                      ),
                   ],
                 ),
               ],

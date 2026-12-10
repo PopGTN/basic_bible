@@ -94,6 +94,7 @@ class SyncChoicesScreen extends ConsumerWidget {
   static IconData _icon(SyncDataType type) => switch (type) {
     SyncDataType.notes => Icons.edit_note,
     SyncDataType.prayerList => Icons.favorite_border,
+    SyncDataType.memoryVerses => Icons.psychology_outlined,
     SyncDataType.settings => Icons.settings_outlined,
     SyncDataType.readingPosition => Icons.bookmark_border,
     SyncDataType.hymnFavorites => Icons.star_border,
@@ -105,6 +106,7 @@ class SyncChoicesScreen extends ConsumerWidget {
       switch (type) {
         SyncDataType.notes => t.syncTypeNotesSubtitle,
         SyncDataType.prayerList => t.syncTypePrayerListSubtitle,
+        SyncDataType.memoryVerses => t.syncTypeMemoryVersesSubtitle,
         SyncDataType.settings => t.syncTypeSettingsSubtitle,
         SyncDataType.readingPosition => t.syncTypeReadingPositionSubtitle,
         SyncDataType.hymnFavorites => t.syncTypeHymnFavoritesSubtitle,
@@ -118,6 +120,7 @@ String syncDataTypeTitle(AppLocalizations t, SyncDataType type) =>
     switch (type) {
       SyncDataType.notes => t.syncTypeNotes,
       SyncDataType.prayerList => t.syncTypePrayerList,
+      SyncDataType.memoryVerses => t.syncTypeMemoryVerses,
       SyncDataType.settings => t.syncTypeSettings,
       SyncDataType.readingPosition => t.syncTypeReadingPosition,
       SyncDataType.hymnFavorites => t.syncTypeHymnFavorites,

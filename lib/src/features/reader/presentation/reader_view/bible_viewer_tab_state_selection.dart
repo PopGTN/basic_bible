@@ -289,6 +289,55 @@ extension _BibleViewerTabStateSelection on _BibleViewerTabState {
     }
   }
 
+  /// Offers the selected verses to the memory game, in the reader's
+  /// translation (one book and a handful of verses at most).
+  Future<void> _handleMemorizePressed() async {
+    if (_selectionActionInFlight) return;
+    final selectedReferences = [...ref.read(selectedVersesProvider)];
+    if (selectedReferences.isEmpty) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final t = AppLocalizations.of(context)!;
+    _setSelectionActionInFlight(true);
+
+    try {
+      final translation = await resolveCurrentTranslation(ref);
+      if (!mounted) return;
+      if (translation == null) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(t.translationNotAvailable)),
+        );
+        return;
+      }
+      final (draft, problem) = memoryDraftFromSelection(
+        selectedReferences,
+        translationId: translation.id,
+        translationName: translation.name,
+      );
+      if (draft == null) {
+        if (problem != null) {
+          messenger.showSnackBar(
+            SnackBar(content: Text(memoryDraftProblemMessage(t, problem))),
+          );
+        }
+        return;
+      }
+      final result = await openAddMemoryVerse(context, draft);
+      if (result != null && mounted) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          _clearSelectionUi();
+        });
+      }
+    } finally {
+      // Deferred like the note action, so the tray stays busy through the
+      // route-push animation.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _setSelectionActionInFlight(false);
+      });
+    }
+  }
+
   Future<void> _handleSelectionCopy(
     List<BibleBook> books, {
     required String copiedMessage,

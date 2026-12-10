@@ -12,6 +12,7 @@ import 'package:basic_bible/src/features/annotations/presentation/linked_verses_
 import 'package:basic_bible/src/features/annotations/presentation/annotation_theme.dart';
 import 'package:basic_bible/src/features/annotations/presentation/note_editor_screen.dart';
 import 'package:basic_bible/src/features/library/data/app_bible_repository.dart';
+import 'package:basic_bible/src/features/memory/presentation/memory_entry_points.dart';
 import 'package:basic_bible/src/features/reader/application/continuous_reader_controller.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/bible_library_view_models.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/current_chapter_view_model.dart';
@@ -516,6 +517,7 @@ class _BibleViewerTabState extends ConsumerState<BibleViewerTab> {
               copiedMessage: AppLocalizations.of(context)!.shareTextCopied,
             ),
             onPrayPressed: () => _handlePrayPressed(selectedVerses),
+            onMemorizePressed: _handleMemorizePressed,
           ),
         ),
       ),
