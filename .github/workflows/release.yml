@@ -9,6 +9,11 @@
 # "Run workflow" on the Actions tab builds any branch without releasing
 # (files are attached to the run as artifacts), to try a branch first.
 #
+# Pre-releases: every push to Development builds all four platforms and
+# publishes a pre-release "v<version>-dev.<build>" (e.g. v0.1.2-dev.57). Only
+# the 5 newest dev pre-releases are kept. Bump `version:` on Development when
+# work towards the next release starts, so its builds carry that version.
+#
 # Test builds: a push to a claude/** or dev/** branch builds Android only
 # and posts it as a pre-release "Test build: <branch>" (tag test-<branch>),
 # replaced on every push and removed when the branch is deleted. It is
@@ -26,7 +31,7 @@ name: Release
 
 on:
   push:
-    branches: [Stable, "claude/**", "dev/**"]
+    branches: [Stable, Development, "claude/**", "dev/**"]
   delete:
   workflow_dispatch:
 
@@ -54,10 +59,11 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.plan.outputs.version }}
-      # release: Stable with a new version → all platforms, published release
-      # test:    claude/** or dev/** → Android only, pre-release
-      # manual:  "Run workflow" → all platforms, artifacts only
-      # skip:    Stable whose version is already released
+      # release:    Stable with a new version → all platforms, published release
+      # prerelease: Development → all platforms, pre-release v<version>-dev.<build>
+      # test:       claude/** or dev/** → Android only, pre-release
+      # manual:     "Run workflow" → all platforms, artifacts only
+      # skip:       Stable whose version is already released
       mode: ${{ steps.plan.outputs.mode }}
     steps:
       - uses: actions/checkout@v4
@@ -73,6 +79,8 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             mode=manual
+          elif [[ "$GITHUB_REF_NAME" == Development ]]; then
+            mode=prerelease
           elif [[ "$GITHUB_REF_NAME" != Stable ]]; then
             mode=test
           elif gh release view "v$version" > /dev/null 2>&1; then
@@ -147,7 +155,7 @@ jobs:
 
   linux:
     needs: plan
-    if: contains(fromJSON('["release", "manual"]'), needs.plan.outputs.mode)
+    if: contains(fromJSON('["release", "prerelease", "manual"]'), needs.plan.outputs.mode)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -190,7 +198,7 @@ jobs:
 
   windows:
     needs: plan
-    if: contains(fromJSON('["release", "manual"]'), needs.plan.outputs.mode)
+    if: contains(fromJSON('["release", "prerelease", "manual"]'), needs.plan.outputs.mode)
     runs-on: windows-latest
     timeout-minutes: 45
     defaults:
@@ -239,7 +247,7 @@ jobs:
 
   macos:
     needs: plan
-    if: contains(fromJSON('["release", "manual"]'), needs.plan.outputs.mode)
+    if: contains(fromJSON('["release", "prerelease", "manual"]'), needs.plan.outputs.mode)
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
@@ -274,7 +282,7 @@ jobs:
 
   release:
     needs: [plan, android, linux, windows, macos]
-    if: needs.plan.outputs.mode == 'release'
+    if: contains(fromJSON('["release", "prerelease"]'), needs.plan.outputs.mode)
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -288,8 +296,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ needs.plan.outputs.version }}
+          MODE: ${{ needs.plan.outputs.mode }}
         run: |
-          cat > notes.md <<'EOF'
+          if [[ "$MODE" == prerelease ]]; then
+            tag="v$VERSION-dev.$GITHUB_RUN_NUMBER"
+            title="Basic Bible $VERSION (dev build $GITHUB_RUN_NUMBER)"
+            flags=(--prerelease)
+            printf '%s\n\n' "Development pre-release, built from \`Development\` at ${GITHUB_SHA::7}. It can have unfinished features and bugs. Installs over the app and keeps your notes." > notes.md
+            # A re-run of the same build replaces its pre-release.
+            gh release delete "$tag" --cleanup-tag --yes 2>/dev/null || true
+          else
+            tag="v$VERSION"
+            title="Basic Bible $VERSION"
+            flags=()
+            : > notes.md
+          fi
+          cat >> notes.md <<'EOF'
           ## Downloads
 
           - **Android:** `…-android.apk` (open it on your phone and allow installing from your browser). The `.aab` is for app stores.
@@ -298,10 +320,23 @@ jobs:
           - **macOS:** unzip `…-macos.zip` and move `basic_bible.app` to Applications. The app isn't notarized by Apple, so the first time right-click it → Open → Open (or System Settings → Privacy & Security → Open Anyway).
 
           EOF
-          # Creates tag v$VERSION on the commit that was built.
-          gh release create "v$VERSION" dist/* \
-            --target "$GITHUB_SHA" --title "Basic Bible $VERSION" \
+          # Creates the tag on the commit that was built.
+          gh release create "$tag" dist/* "${flags[@]}" \
+            --target "$GITHUB_SHA" --title "$title" \
             --notes-file notes.md --generate-notes
+      - name: Keep the 5 newest dev pre-releases
+        if: needs.plan.outputs.mode == 'prerelease'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh api "repos/$GH_REPO/releases?per_page=100" --jq '
+            [.[] | select(.prerelease and (.tag_name | test("-dev\\.[0-9]+$")))]
+            | sort_by(.created_at) | reverse | .[5:] | .[].tag_name' |
+          while read -r tag; do
+            echo "Removing old pre-release $tag"
+            gh release delete "$tag" --cleanup-tag --yes
+          done
 
   # One pre-release per test branch, replaced on each push.
   test-release:
