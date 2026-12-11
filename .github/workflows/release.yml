@@ -94,7 +94,9 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          # Same JDK as local builds: AGP 9's lint crashed on 17 analysing
+          # file_selector_android (NoSuchMethodError in JavaDocParser).
+          java-version: "21"
       - id: prep
         uses: ./.github/actions/prepare-build
         with:
