@@ -187,9 +187,19 @@ extension _BibleTextViewStateCore on _BibleTextViewState {
 
   bool _isFocusedVerse(String bookId, int chapterNumber, BibleVerse verse) =>
       _hasActiveVerseFocus &&
-      widget.reference.bookId == bookId &&
-      widget.reference.chapter == chapterNumber &&
-      widget.reference.verse == verse.number;
+      _isInVerseFocus(bookId, chapterNumber, verse.number);
+
+  /// Whether the verse is one the navigation asked to emphasise: every verse
+  /// of [_verseFocus] (a passage or shared selection), else the target verse.
+  bool _isInVerseFocus(String bookId, int chapterNumber, int verseNumber) {
+    final focus = _verseFocus;
+    if (focus != null) {
+      return focus.contains(bookId, chapterNumber, verseNumber);
+    }
+    return widget.reference.bookId == bookId &&
+        widget.reference.chapter == chapterNumber &&
+        widget.reference.verse == verseNumber;
+  }
 
   BibleReference _verseReference(
     String bookId,
@@ -599,7 +609,10 @@ extension _BibleTextViewStateCore on _BibleTextViewState {
                             .setTranslation(preview.translationId);
                         await ref
                             .read(currentReferenceProvider.notifier)
-                            .setReference(preview.reference);
+                            .setReference(
+                              preview.reference,
+                              focus: preview.focus,
+                            );
                         if (previewSheetContext.mounted) {
                           Navigator.of(previewSheetContext).pop();
                         }
@@ -627,7 +640,10 @@ extension _BibleTextViewStateCore on _BibleTextViewState {
                 if (!sheetContext.mounted) return;
                 await ref
                     .read(currentReferenceProvider.notifier)
-                    .setReference(annotation.primaryVerse.reference);
+                    .setReference(
+                      annotation.primaryVerse.reference,
+                      focus: annotation.primaryPassageFocus,
+                    );
                 if (sheetContext.mounted) Navigator.of(sheetContext).pop();
               },
               onViewDetails: (annotation) async {
@@ -673,7 +689,10 @@ extension _BibleTextViewStateCore on _BibleTextViewState {
                                         .setTranslation(preview.translationId);
                                     await ref
                                         .read(currentReferenceProvider.notifier)
-                                        .setReference(preview.reference);
+                                        .setReference(
+                                          preview.reference,
+                                          focus: preview.focus,
+                                        );
                                     if (previewSheetContext.mounted) {
                                       Navigator.of(previewSheetContext).pop();
                                     }
@@ -687,7 +706,10 @@ extension _BibleTextViewStateCore on _BibleTextViewState {
                         onOpenReference: () async {
                           await ref
                               .read(currentReferenceProvider.notifier)
-                              .setReference(annotation.primaryVerse.reference);
+                              .setReference(
+                                annotation.primaryVerse.reference,
+                                focus: annotation.primaryPassageFocus,
+                              );
                           if (context.mounted) Navigator.of(context).pop();
                           if (sheetContext.mounted) {
                             Navigator.of(sheetContext).pop();
@@ -808,24 +830,28 @@ extension _BibleTextViewStateCore on _BibleTextViewState {
     _setSelectedVerseFocusVisible(false);
   }
 
-  Rect? _focusedVerseHitRect() {
-    if (!_hasActiveVerseFocus) return null;
-    final verseNumber = widget.reference.verse;
-    if (verseNumber == null) return null;
+  /// On-screen boxes of the emphasised verses that are laid out and have a
+  /// size. Empty when none are (e.g. paragraph mode's zero-size anchors).
+  List<Rect> _focusedVerseHitRects() {
+    if (!_hasActiveVerseFocus) return const [];
+    final rects = <Rect>[];
+    for (final entry in _verseKeys.entries) {
+      // Keys are "<book>:<chapter>:<verse>" (see _verseKey).
+      final parts = entry.key.split(':');
+      if (parts.length != 3) continue;
+      final chapter = int.tryParse(parts[1]);
+      final verse = int.tryParse(parts[2]);
+      if (chapter == null || verse == null) continue;
+      if (!_isInVerseFocus(parts[0], chapter, verse)) continue;
 
-    final targetContext = _verseKey(
-      widget.reference.bookId,
-      widget.reference.chapter,
-      verseNumber,
-    ).currentContext;
-    final renderBox = targetContext?.findRenderObject() as RenderBox?;
-    if (renderBox == null || !renderBox.attached) return null;
-
-    final size = renderBox.size;
-    if (size.isEmpty) return null;
-
-    final topLeft = renderBox.localToGlobal(Offset.zero);
-    return topLeft & size;
+      final renderBox =
+          entry.value.currentContext?.findRenderObject() as RenderBox?;
+      if (renderBox == null || !renderBox.attached) continue;
+      final size = renderBox.size;
+      if (size.isEmpty) continue;
+      rects.add(renderBox.localToGlobal(Offset.zero) & size);
+    }
+    return rects;
   }
 
   Color? _verseTextColor(

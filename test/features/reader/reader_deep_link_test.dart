@@ -49,6 +49,10 @@ void main() {
         '/bible/John/zero',
         '/bible/John/0',
         '/bible/John/3/x',
+        '/bible/John/3/5-2',
+        '/bible/John/3/0-4',
+        '/bible/John/3/4,',
+        '/bible/John/3/2:3-1:9',
       ]) {
         expect(_parse(route), isNull, reason: route);
       }
@@ -64,6 +68,87 @@ void main() {
         'basicbible://bible/PSA/23/1?translation=web',
       );
       expect(ReaderDeepLink.tryParse(link.toUri()), link);
+    });
+  });
+
+  group('verse groups', () {
+    BibleReferenceRange range(int chapter, int verse, {int? end, int? endCh}) =>
+        BibleReferenceRange(
+          start: BibleReference(bookId: 'MRK', chapter: chapter, verse: verse),
+          endChapter: endCh,
+          endVerse: end,
+        );
+
+    test('a passage opens at its first verse and focuses all of it', () {
+      final link = _parse(
+        'https://bible.joshuamc.ca/bible/MRK/13/11-12?t=kjv',
+      )!;
+      expect(
+        link.reference,
+        const BibleReference(bookId: 'MRK', chapter: 13, verse: 11),
+      );
+      expect(link.translationId, 'kjv');
+      expect(link.focus, VerseFocus([range(13, 11, end: 12)]));
+    });
+
+    test('separate verses, later chapters and cross-chapter passages', () {
+      expect(
+        _parse('/bible/MRK/13/7-9,3,5')!.focus,
+        VerseFocus([range(13, 3), range(13, 5), range(13, 7, end: 9)]),
+      );
+      expect(
+        _parse('/bible/GEN/1/31-2:3')!.focus?.ranges.single,
+        const BibleReferenceRange(
+          start: BibleReference(bookId: 'GEN', chapter: 1, verse: 31),
+          endChapter: 2,
+          endVerse: 3,
+        ),
+      );
+      expect(
+        _parse('/bible/MRK.13.37,14:1-2')!.focus,
+        VerseFocus([range(13, 37), range(14, 1, end: 2)]),
+      );
+    });
+
+    test('a single verse carries no separate focus', () {
+      expect(_parse('/bible/MRK/13/11')!.focus, isNull);
+      expect(_parse('/bible/MRK/13/11-11')!.focus, isNull);
+    });
+
+    test('forVerses groups a selection in reading order', () {
+      final link = ReaderDeepLink.forVerses(const [
+        BibleReference(bookId: 'MRK', chapter: 13, verse: 12),
+        BibleReference(bookId: 'MRK', chapter: 13, verse: 11),
+        BibleReference(bookId: 'MRK', chapter: 13, verse: 14),
+        BibleReference(bookId: 'MRK', chapter: 14, verse: 1),
+      ], translationId: 'kjv')!;
+      expect(
+        link.reference,
+        const BibleReference(bookId: 'MRK', chapter: 13, verse: 11),
+      );
+      expect(
+        link.toWebUri().toString(),
+        'https://bible.joshuamc.ca/bible/MRK/13/11-12,14,14:1?t=kjv',
+      );
+      expect(
+        link.toUri().toString(),
+        'basicbible://bible/MRK/13/11-12,14,14:1?translation=kjv',
+      );
+      expect(ReaderDeepLink.tryParse(link.toWebUri()), link);
+      expect(ReaderDeepLink.tryParse(link.toUri()), link);
+    });
+
+    test('forVerses keeps one book and handles a single verse', () {
+      final link = ReaderDeepLink.forVerses(const [
+        BibleReference(bookId: 'JHN', chapter: 3, verse: 16),
+        BibleReference(bookId: 'ROM', chapter: 5, verse: 8),
+      ])!;
+      expect(link.focus, isNull);
+      expect(
+        link.toWebUri(origin: 'https://example.org/app').toString(),
+        'https://example.org/app/bible/JHN/3/16',
+      );
+      expect(ReaderDeepLink.forVerses(const []), isNull);
     });
   });
 
@@ -122,6 +207,21 @@ void main() {
         isTrue,
       );
       expect(container.read(homeTabIndexProvider), 1);
+    });
+
+    test('a passage link focuses every verse it names', () async {
+      await container
+          .read(readerLinkOpenerProvider)
+          .open(_parse('/bible/MRK/13/11-12')!);
+
+      const mark1311 = BibleReference(bookId: 'MRK', chapter: 13, verse: 11);
+      expect(container.read(currentReferenceProvider), mark1311);
+      final focus = container
+          .read(currentReferenceProvider.notifier)
+          .takeVerseFocus(mark1311);
+      expect(focus?.contains('MRK', 13, 11), isTrue);
+      expect(focus?.contains('MRK', 13, 12), isTrue);
+      expect(focus?.contains('MRK', 13, 13), isFalse);
     });
 
     test('a translation that is not installed keeps the current one', () async {

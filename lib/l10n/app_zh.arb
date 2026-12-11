@@ -223,7 +223,7 @@
   "backToNoteAction": "返回笔记",
   "readerErrorMessage": "错误：{error}",
   "failedToLoadBible": "无法加载圣经：{error}",
-  "shareTextCopied": "已复制分享文本。以后可添加系统分享功能，不会更改你的笔记数据。",
+  "shareTextCopied": "已复制，并附上这些经文的链接。",
   "highlightAction": "高亮",
   "noteAction": "笔记",
   "copyAction": "复制",

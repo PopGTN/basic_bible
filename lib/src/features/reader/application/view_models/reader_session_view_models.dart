@@ -104,26 +104,50 @@ class ReferenceNotifier extends StateNotifier<BibleReference> {
   /// References restored from preferences therefore never carry a request.
   BibleReference? _pendingVerseFocus;
 
-  /// Returns true exactly once for [reference] after it was set with
-  /// `focusVerse: true`; false otherwise (e.g. returning to the tab).
-  bool takeVerseFocusRequest(BibleReference reference) {
+  /// The verses to emphasise for [_pendingVerseFocus].
+  VerseFocus? _pendingFocus;
+
+  /// Returns the verses to emphasise exactly once for [reference] after it
+  /// was set with `focusVerse: true`; null otherwise (e.g. returning to the
+  /// tab).
+  VerseFocus? takeVerseFocus(BibleReference reference) {
     if (_pendingVerseFocus == null || _pendingVerseFocus != reference) {
-      return false;
+      return null;
     }
+    final focus = _pendingFocus;
     _pendingVerseFocus = null;
-    return true;
+    _pendingFocus = null;
+    return focus;
   }
 
+  /// Whether a focus request was pending for [reference] (and consumes it).
+  bool takeVerseFocusRequest(BibleReference reference) =>
+      takeVerseFocus(reference) != null;
+
   /// Moves the reader to [reference]. When it names a verse, the reader will
-  /// emphasise that verse once; pass `focusVerse: false` for bookkeeping
-  /// updates that only re-anchor the position (layout/translation switches).
+  /// emphasise that verse once, or every verse of [focus] when given (a
+  /// passage or shared selection that starts at [reference]); pass
+  /// `focusVerse: false` for bookkeeping updates that only re-anchor the
+  /// position (layout/translation switches).
   Future<void> setReference(
     BibleReference reference, {
     bool focusVerse = true,
+    VerseFocus? focus,
   }) async {
-    _pendingVerseFocus = focusVerse && reference.verse != null
-        ? reference
-        : null;
+    final verse = reference.verse;
+    if (focusVerse && verse != null) {
+      _pendingVerseFocus = reference;
+      // A focus that doesn't include the target verse would dim the very
+      // verse the reader scrolls to; fall back to that verse alone.
+      _pendingFocus =
+          focus != null &&
+              focus.contains(reference.bookId, reference.chapter, verse)
+          ? focus
+          : VerseFocus.single(reference);
+    } else {
+      _pendingVerseFocus = null;
+      _pendingFocus = null;
+    }
     // Update in-memory state first so Riverpod listeners (and the reader's
     // didUpdateWidget) see the new reference immediately — in the same
     // event-loop turn as this call. SharedPreferences writes are persistence

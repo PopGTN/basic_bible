@@ -11,7 +11,8 @@ final readerLinkOpenerProvider = Provider<ReaderLinkOpener>(
 );
 
 /// Applies a [ReaderDeepLink] (#40): optional translation, then the
-/// reference (verse emphasised when given), then the Bible tab.
+/// reference (verse, or every verse the link names, emphasised), then the
+/// Bible tab.
 class ReaderLinkOpener {
   ReaderLinkOpener(this._ref);
 
@@ -39,7 +40,7 @@ class ReaderLinkOpener {
     }
     await _ref
         .read(currentReferenceProvider.notifier)
-        .setReference(link.reference);
+        .setReference(link.reference, focus: link.focus);
     _ref.read(homeTabIndexProvider.notifier).state = HomeTabs.bible;
   }
 }

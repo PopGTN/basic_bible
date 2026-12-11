@@ -223,7 +223,7 @@
   "backToNoteAction": "Zurück zur Notiz",
   "readerErrorMessage": "Fehler: {error}",
   "failedToLoadBible": "Bibel konnte nicht geladen werden: {error}",
-  "shareTextCopied": "Text zum Teilen kopiert. Natives Teilen kann später hinzugefügt werden, ohne deine Notizen zu ändern.",
+  "shareTextCopied": "Kopiert, mit einem Link zu diesen Versen.",
   "highlightAction": "Markieren",
   "noteAction": "Notiz",
   "copyAction": "Kopieren",

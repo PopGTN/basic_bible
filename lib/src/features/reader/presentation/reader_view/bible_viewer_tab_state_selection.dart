@@ -289,9 +289,13 @@ extension _BibleViewerTabStateSelection on _BibleViewerTabState {
     }
   }
 
+  /// Copies the selected verses. With [withLink] (the Share button) a link
+  /// to them on the website follows the text: it opens the same verses,
+  /// emphasised, in the browser or in the app for people who have it.
   Future<void> _handleSelectionCopy(
     List<BibleBook> books, {
     required String copiedMessage,
+    bool withLink = false,
   }) async {
     if (_selectionActionInFlight) return;
     final selectedReferences = [...ref.read(selectedVersesProvider)];
@@ -300,7 +304,14 @@ extension _BibleViewerTabStateSelection on _BibleViewerTabState {
     _setSelectionActionInFlight(true);
 
     try {
-      final text = await _selectedVersesText(selectedReferences, books);
+      var text = await _selectedVersesText(selectedReferences, books);
+      if (withLink) {
+        final link = ReaderDeepLink.forVerses(
+          selectedReferences,
+          translationId: ref.read(currentTranslationProvider),
+        );
+        if (link != null) text = '$text\n\n${link.toWebUri()}';
+      }
       await Clipboard.setData(ClipboardData(text: text));
       if (mounted) {
         messenger.showSnackBar(SnackBar(content: Text(copiedMessage)));

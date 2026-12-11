@@ -223,7 +223,7 @@
   "backToNoteAction": "Volver a la nota",
   "readerErrorMessage": "Error: {error}",
   "failedToLoadBible": "No se pudo cargar la Biblia: {error}",
-  "shareTextCopied": "Texto para compartir copiado. El uso compartido nativo puede añadirse más adelante sin cambiar tus notas.",
+  "shareTextCopied": "Copiado, con un enlace a estos versículos.",
   "highlightAction": "Resaltar",
   "noteAction": "Nota",
   "copyAction": "Copiar",

@@ -91,6 +91,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
   Future<void> _openReferenceInReader(
     BuildContext context, {
     required BibleReference reference,
+    VerseFocus? focus,
     required String preferredTranslationId,
     required String preferredTranslationName,
     String? fallbackTranslationId,
@@ -143,7 +144,9 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
         );
       }
 
-      await ref.read(currentReferenceProvider.notifier).setReference(reference);
+      await ref
+          .read(currentReferenceProvider.notifier)
+          .setReference(reference, focus: focus);
       ref.read(homeTabIndexProvider.notifier).state = HomeTabs.bible;
       if (context.mounted) context.go('/home');
     } catch (_) {
@@ -197,6 +200,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
             await _openReferenceInReader(
               context,
               reference: preview.reference,
+              focus: preview.focus,
               preferredTranslationId: preview.translationId,
               preferredTranslationName: preview.translationName,
               fallbackTranslationId: currentTranslationId,
@@ -377,6 +381,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                                       context,
                                       reference:
                                           annotation.primaryVerse.reference,
+                                      focus: annotation.primaryPassageFocus,
                                       preferredTranslationId:
                                           annotation.primaryVerse.translationId,
                                       preferredTranslationName: annotation
@@ -470,6 +475,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                                 await _openReferenceInReader(
                                   context,
                                   reference: annotation.primaryVerse.reference,
+                                  focus: annotation.primaryPassageFocus,
                                   preferredTranslationId:
                                       annotation.primaryVerse.translationId,
                                   preferredTranslationName:

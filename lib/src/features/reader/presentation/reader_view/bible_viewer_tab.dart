@@ -17,6 +17,7 @@ import 'package:basic_bible/src/features/reader/application/view_models/bible_li
 import 'package:basic_bible/src/features/reader/application/view_models/current_chapter_view_model.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/reader_preferences_view_models.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/reader_session_view_models.dart';
+import 'package:basic_bible/src/features/reader/models/reader_deep_link.dart';
 import 'package:basic_bible/src/features/reader/presentation/reader_scope.dart';
 import 'package:basic_bible/src/features/reader/presentation/reference_picker/chapter_bar.dart';
 import 'package:basic_bible/src/features/reader/presentation/reference_picker/reference_preview_sheet.dart';
@@ -514,6 +515,7 @@ class _BibleViewerTabState extends ConsumerState<BibleViewerTab> {
             onSharePressed: () => _handleSelectionCopy(
               books,
               copiedMessage: AppLocalizations.of(context)!.shareTextCopied,
+              withLink: true,
             ),
             onPrayPressed: () => _handlePrayPressed(selectedVerses),
           ),

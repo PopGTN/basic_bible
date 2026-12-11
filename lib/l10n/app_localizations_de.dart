@@ -694,7 +694,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get shareTextCopied => 'Text zum Teilen kopiert. Natives Teilen kann später hinzugefügt werden, ohne deine Notizen zu ändern.';
+  String get shareTextCopied => 'Kopiert, mit einem Link zu diesen Versen.';
 
   @override
   String get highlightAction => 'Markieren';
