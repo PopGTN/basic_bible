@@ -53,6 +53,10 @@ void main() {
         '/bible/John/3/0-4',
         '/bible/John/3/4,',
         '/bible/John/3/2:3-1:9',
+        // Too many digits for int: used to throw instead of returning null.
+        '/bible/John/3/99999999999999999999',
+        '/bible/John/3/1-99999999999999999999',
+        '/bible/John/3/99999999999999999999:1',
       ]) {
         expect(_parse(route), isNull, reason: route);
       }
@@ -203,8 +207,8 @@ void main() {
       expect(
         container
             .read(currentReferenceProvider.notifier)
-            .takeVerseFocusRequest(john316),
-        isTrue,
+            .takeVerseFocus(john316),
+        isNotNull,
       );
       expect(container.read(homeTabIndexProvider), 1);
     });

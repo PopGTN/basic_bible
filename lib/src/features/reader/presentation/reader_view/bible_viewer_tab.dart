@@ -51,6 +51,7 @@ import 'package:basic_bible/src/features/prayer/models/prayer_item.dart';
 import 'package:basic_bible/src/features/prayer/presentation/prayer_editor_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shimmer/shimmer.dart';
 
 // File map for this reader module:
@@ -512,11 +513,7 @@ class _BibleViewerTabState extends ConsumerState<BibleViewerTab> {
               books,
               copiedMessage: AppLocalizations.of(context)!.verseCopiedMessage,
             ),
-            onSharePressed: () => _handleSelectionCopy(
-              books,
-              copiedMessage: AppLocalizations.of(context)!.shareTextCopied,
-              withLink: true,
-            ),
+            onSharePressed: () => _handleSelectionShare(books),
             onPrayPressed: () => _handlePrayPressed(selectedVerses),
           ),
         ),

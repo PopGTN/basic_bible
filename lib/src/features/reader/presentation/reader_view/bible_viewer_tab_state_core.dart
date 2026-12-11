@@ -163,10 +163,12 @@ extension _BibleTextViewStateCore on _BibleTextViewState {
     _verseTapRecognizers.clear();
   }
 
-  GlobalKey _verseKey(String bookId, int chapterNumber, int verseNumber) {
-    final key = '$bookId:$chapterNumber:$verseNumber';
-    return _verseKeys.putIfAbsent(key, GlobalKey.new);
-  }
+  GlobalKey _verseKey(String bookId, int chapterNumber, int verseNumber) =>
+      _verseKeys.putIfAbsent((
+        bookId: bookId,
+        chapter: chapterNumber,
+        verse: verseNumber,
+      ), GlobalKey.new);
 
   TapGestureRecognizer _verseTapRecognizer(
     String bookId,
@@ -189,17 +191,10 @@ extension _BibleTextViewStateCore on _BibleTextViewState {
       _hasActiveVerseFocus &&
       _isInVerseFocus(bookId, chapterNumber, verse.number);
 
-  /// Whether the verse is one the navigation asked to emphasise: every verse
-  /// of [_verseFocus] (a passage or shared selection), else the target verse.
-  bool _isInVerseFocus(String bookId, int chapterNumber, int verseNumber) {
-    final focus = _verseFocus;
-    if (focus != null) {
-      return focus.contains(bookId, chapterNumber, verseNumber);
-    }
-    return widget.reference.bookId == bookId &&
-        widget.reference.chapter == chapterNumber &&
-        widget.reference.verse == verseNumber;
-  }
+  /// Whether the verse is one the navigation asked to emphasise (the target
+  /// verse, or every verse of the passage / shared selection it starts).
+  bool _isInVerseFocus(String bookId, int chapterNumber, int verseNumber) =>
+      _verseFocus?.contains(bookId, chapterNumber, verseNumber) ?? false;
 
   BibleReference _verseReference(
     String bookId,
@@ -827,6 +822,7 @@ extension _BibleTextViewStateCore on _BibleTextViewState {
     // Once the user interacts, stop steering the scroll back to the verse
     // (e.g. when a late chapter hydration would otherwise retry it).
     _verseFocusRequested = false;
+    _verseFocus = null;
     _setSelectedVerseFocusVisible(false);
   }
 
@@ -835,17 +831,10 @@ extension _BibleTextViewStateCore on _BibleTextViewState {
   List<Rect> _focusedVerseHitRects() {
     if (!_hasActiveVerseFocus) return const [];
     final rects = <Rect>[];
-    for (final entry in _verseKeys.entries) {
-      // Keys are "<book>:<chapter>:<verse>" (see _verseKey).
-      final parts = entry.key.split(':');
-      if (parts.length != 3) continue;
-      final chapter = int.tryParse(parts[1]);
-      final verse = int.tryParse(parts[2]);
-      if (chapter == null || verse == null) continue;
-      if (!_isInVerseFocus(parts[0], chapter, verse)) continue;
+    for (final MapEntry(key: id, value: key) in _verseKeys.entries) {
+      if (!_isInVerseFocus(id.bookId, id.chapter, id.verse)) continue;
 
-      final renderBox =
-          entry.value.currentContext?.findRenderObject() as RenderBox?;
+      final renderBox = key.currentContext?.findRenderObject() as RenderBox?;
       if (renderBox == null || !renderBox.attached) continue;
       final size = renderBox.size;
       if (size.isEmpty) continue;

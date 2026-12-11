@@ -35,7 +35,7 @@ class ReaderDeepLink extends Equatable {
 
   /// A link to a group of verses (any order), e.g. a reader selection being
   /// shared. Opens at the earliest verse and emphasises all of them. Only
-  /// verses in the earliest verse's book are included; null when [verses]
+  /// verses in the first given verse's book are included; null when [verses]
   /// names no verse.
   static ReaderDeepLink? forVerses(
     Iterable<BibleReference> verses, {
@@ -138,7 +138,12 @@ class ReaderDeepLink extends Equatable {
 }
 
 /// One verse-spec item: `v`, `v-w`, `v-c:w`, optionally prefixed `c:`.
-final _verseSpecItem = RegExp(r'^(?:(\d+):)?(\d+)(?:-(?:(\d+):)?(\d+))?$');
+/// Numbers are capped at three digits (no book has more than 150 chapters or
+/// a chapter more than 176 verses), so `int.parse` below can never overflow
+/// and throw on a mangled link.
+final _verseSpecItem = RegExp(
+  r'^(?:(\d{1,3}):)?(\d{1,3})(?:-(?:(\d{1,3}):)?(\d{1,3}))?$',
+);
 
 /// Upper bound on items in one link, so a hostile link can't build a huge
 /// focus.
@@ -153,11 +158,15 @@ VerseFocus? _parseVerseSpec(String bookId, int chapter, String spec) {
   for (final item in items) {
     final match = _verseSpecItem.firstMatch(item);
     if (match == null) return null;
-    final startChapter = int.tryParse(match.group(1) ?? '') ?? chapter;
-    final startVerse = int.parse(match.group(2)!);
-    final hasEnd = match.group(4) != null;
-    final endChapter = int.tryParse(match.group(3) ?? '') ?? startChapter;
-    final endVerse = hasEnd ? int.parse(match.group(4)!) : startVerse;
+    int? number(int group) {
+      final digits = match.group(group);
+      return digits == null ? null : int.parse(digits);
+    }
+
+    final startChapter = number(1) ?? chapter;
+    final startVerse = number(2)!;
+    final endChapter = number(3) ?? startChapter;
+    final endVerse = number(4) ?? startVerse;
     if (startChapter < 1 || startVerse < 1 || endVerse < 1) return null;
     if (endChapter < startChapter ||
         (endChapter == startChapter && endVerse < startVerse)) {
@@ -177,12 +186,11 @@ VerseFocus? _parseVerseSpec(String bookId, int chapter, String spec) {
       ),
     );
   }
-  ranges.sort((a, b) {
-    final byChapter = a.start.chapter.compareTo(b.start.chapter);
-    return byChapter != 0
-        ? byChapter
-        : a.start.verse!.compareTo(b.start.verse!);
-  });
+  ranges.sort(
+    (a, b) => a.start.chapter != b.start.chapter
+        ? a.start.chapter.compareTo(b.start.chapter)
+        : a.start.verse!.compareTo(b.start.verse!),
+  );
   return VerseFocus(ranges);
 }
 

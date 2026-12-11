@@ -24,22 +24,22 @@ void main() {
       'bible_verse': 16,
     });
     expect(notifier.state, _john316);
-    expect(notifier.takeVerseFocusRequest(_john316), isFalse);
+    expect(notifier.takeVerseFocus(_john316), isNull);
   });
 
   test('navigating to a verse is emphasised exactly once', () async {
     final notifier = await _notifier();
     await notifier.setReference(_john316);
 
-    expect(notifier.takeVerseFocusRequest(_john316), isTrue);
+    expect(notifier.takeVerseFocus(_john316), isNotNull);
     // Rebuilding the reader later (tab return) finds nothing pending.
-    expect(notifier.takeVerseFocusRequest(_john316), isFalse);
+    expect(notifier.takeVerseFocus(_john316), isNull);
   });
 
   test('re-anchoring updates do not request focus', () async {
     final notifier = await _notifier();
     await notifier.setReference(_john316, focusVerse: false);
-    expect(notifier.takeVerseFocusRequest(_john316), isFalse);
+    expect(notifier.takeVerseFocus(_john316), isNull);
   });
 
   test('a passage is focused as a whole, once', () async {
@@ -77,6 +77,6 @@ void main() {
       const BibleReference(bookId: 'JHN', chapter: 4),
     );
 
-    expect(notifier.takeVerseFocusRequest(_john316), isFalse);
+    expect(notifier.takeVerseFocus(_john316), isNull);
   });
 }

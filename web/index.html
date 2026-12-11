@@ -69,7 +69,8 @@
   -->
   <style>
     #app-link-banner {
-      position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 2147483647;
+      position: fixed; left: 12px; right: 12px; z-index: 2147483647;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
       display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
       padding: 12px 14px; border-radius: 16px;
       font: 15px/1.35 system-ui, -apple-system, Roboto, sans-serif;

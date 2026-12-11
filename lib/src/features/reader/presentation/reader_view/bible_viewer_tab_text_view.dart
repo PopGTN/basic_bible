@@ -72,7 +72,8 @@ class _BibleTextViewState extends ConsumerState<_BibleTextView> {
   // Previously it was passed from the parent, causing a brief double-attach
   // when the widget key changed and old/new instances overlapped during disposal.
   final ScrollController _scrollController = ScrollController();
-  final Map<String, GlobalKey> _verseKeys = <String, GlobalKey>{};
+  final Map<({String bookId, int chapter, int verse}), GlobalKey> _verseKeys =
+      {};
   final Map<String, TapGestureRecognizer> _verseTapRecognizers =
       <String, TapGestureRecognizer>{};
   final ItemScrollController _continuousItemScrollController =

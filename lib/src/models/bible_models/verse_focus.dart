@@ -18,8 +18,8 @@ class VerseFocus extends Equatable {
     : ranges = [BibleReferenceRange.single(reference)];
 
   /// Groups [verses] (any order, duplicates allowed) into passages in
-  /// reading order. Verses outside the book of the earliest one are left
-  /// out: a focus, like a link, covers one book. Returns null when no verse
+  /// reading order. Only verses in the book of the first verse given are
+  /// kept: a focus, like a link, covers one book. Returns null when no verse
   /// is given.
   ///
   /// Runs only merge within a chapter (`1:31` and `2:1` stay two passages):
