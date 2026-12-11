@@ -1,7 +1,7 @@
 name: basic_bible
 description: "A cross-platform Flutter Bible reader with rich formatting, annotations, and multi-translation support."
 publish_to: 'none'
-version: 0.1.0
+version: 0.1.1
 
 environment:
   sdk: '>=3.9.0 <4.0.0'
