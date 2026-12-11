@@ -2534,4 +2534,40 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get memoryUndo => 'Annuler';
+
+  @override
+  String get memoryDifficultyLabel => 'Difficulté';
+
+  @override
+  String get memoryDifficultyNormal => 'Normal';
+
+  @override
+  String get memoryDifficultyHard => 'Difficile';
+
+  @override
+  String get memoryDifficultyExtreme => 'Extrême';
+
+  @override
+  String get memoryDifficultyNormalHint => 'S\'adapte à votre connaissance de chaque verset.';
+
+  @override
+  String get memoryDifficultyHardHint => 'Chaque mot glissé à sa place, mots entiers à taper, plus de trous. XP ×1,5.';
+
+  @override
+  String get memoryDifficultyExtremeHint => 'Comme Difficile, avec des mots pièges, sans indice de longueur et 3 cœurs au lieu de 5. XP ×2.';
+
+  @override
+  String get memoryPlaceTitle => 'Mettez chaque mot à sa place';
+
+  @override
+  String get memoryPlaceHint => 'Faites glisser un mot à sa place, ou touchez un trou puis un mot.';
+
+  @override
+  String get memoryTypeWordsTitle => 'Tapez chaque mot';
+
+  @override
+  String get memoryTypeWordFieldLabel => 'Le mot suivant';
+
+  @override
+  String get memoryBlankSelected => 'Trou, sélectionné';
 }

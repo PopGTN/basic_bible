@@ -2534,4 +2534,40 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get memoryUndo => 'Deshacer';
+
+  @override
+  String get memoryDifficultyLabel => 'Dificultad';
+
+  @override
+  String get memoryDifficultyNormal => 'Normal';
+
+  @override
+  String get memoryDifficultyHard => 'Difícil';
+
+  @override
+  String get memoryDifficultyExtreme => 'Extremo';
+
+  @override
+  String get memoryDifficultyNormalHint => 'Se adapta a lo bien que conoces cada versículo.';
+
+  @override
+  String get memoryDifficultyHardHint => 'Arrastra cada palabra a su sitio, escribe palabras completas y más huecos. 1,5× XP.';
+
+  @override
+  String get memoryDifficultyExtremeHint => 'Como Difícil, más palabras trampa, sin pistas de longitud y 3 corazones en vez de 5. 2× XP.';
+
+  @override
+  String get memoryPlaceTitle => 'Pon cada palabra en su sitio';
+
+  @override
+  String get memoryPlaceHint => 'Arrastra una palabra a su sitio, o toca un hueco y luego una palabra.';
+
+  @override
+  String get memoryTypeWordsTitle => 'Escribe cada palabra';
+
+  @override
+  String get memoryTypeWordFieldLabel => 'La siguiente palabra';
+
+  @override
+  String get memoryBlankSelected => 'Hueco, seleccionado';
 }

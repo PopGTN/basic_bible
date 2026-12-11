@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 
 /// The tiles to tap: words for the blanks, or the shuffled words and
 /// phrases of "word order". A used tile keeps its place, faded, so the
-/// others never jump around under the player's finger.
+/// others never jump around under the player's finger. With [draggable],
+/// tiles can also be dragged onto a spot (a `DragTarget<int>` that
+/// receives the tile's index); tapping still works.
 class MemoryWordBank extends StatelessWidget {
   const MemoryWordBank({
     super.key,
@@ -14,6 +16,7 @@ class MemoryWordBank extends StatelessWidget {
     required this.wrongCount,
     required this.enabled,
     required this.onTap,
+    this.draggable = false,
   });
 
   final List<MemoryTile> tiles;
@@ -22,6 +25,7 @@ class MemoryWordBank extends StatelessWidget {
   final int wrongCount;
   final bool enabled;
   final ValueChanged<int> onTap;
+  final bool draggable;
 
   @override
   Widget build(BuildContext context) {
@@ -33,15 +37,44 @@ class MemoryWordBank extends StatelessWidget {
         for (var i = 0; i < tiles.length; i++)
           MemoryShake(
             trigger: i == wrongTile ? wrongCount : 0,
-            child: _Tile(
-              key: ValueKey('memory-tile-$i'),
-              label: tiles[i].label,
-              used: usedTiles.contains(i),
-              wrong: i == wrongTile,
-              onTap: enabled ? () => onTap(i) : null,
+            child: _maybeDraggable(
+              i,
+              _Tile(
+                key: ValueKey('memory-tile-$i'),
+                label: tiles[i].label,
+                used: usedTiles.contains(i),
+                wrong: i == wrongTile,
+                onTap: enabled ? () => onTap(i) : null,
+              ),
             ),
           ),
       ],
+    );
+  }
+}
+
+extension on MemoryWordBank {
+  Widget _maybeDraggable(int i, Widget tile) {
+    if (!draggable || !enabled || usedTiles.contains(i)) return tile;
+    return Draggable<int>(
+      data: i,
+      maxSimultaneousDrags: 1,
+      // Under the finger, lifted a little.
+      feedback: Material(
+        type: MaterialType.transparency,
+        child: Transform.scale(
+          scale: 1.08,
+          child: _Tile(
+            label: tiles[i].label,
+            used: false,
+            wrong: false,
+            // Looks like the live tile, not a disabled one.
+            onTap: () {},
+          ),
+        ),
+      ),
+      childWhenDragging: _Tile(label: tiles[i].label, used: true, wrong: false),
+      child: tile,
     );
   }
 }
@@ -52,7 +85,7 @@ class _Tile extends StatelessWidget {
     required this.label,
     required this.used,
     required this.wrong,
-    required this.onTap,
+    this.onTap,
   });
 
   final String label;

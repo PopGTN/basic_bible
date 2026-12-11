@@ -4483,6 +4483,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo'**
   String get memoryUndo;
+
+  /// No description provided for @memoryDifficultyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Difficulty'**
+  String get memoryDifficultyLabel;
+
+  /// No description provided for @memoryDifficultyNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get memoryDifficultyNormal;
+
+  /// No description provided for @memoryDifficultyHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard'**
+  String get memoryDifficultyHard;
+
+  /// No description provided for @memoryDifficultyExtreme.
+  ///
+  /// In en, this message translates to:
+  /// **'Extreme'**
+  String get memoryDifficultyExtreme;
+
+  /// No description provided for @memoryDifficultyNormalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adapts to how well you know each verse.'**
+  String get memoryDifficultyNormalHint;
+
+  /// No description provided for @memoryDifficultyHardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag every word into its spot, type whole words, more blanks. 1.5× XP.'**
+  String get memoryDifficultyHardHint;
+
+  /// No description provided for @memoryDifficultyExtremeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard, plus decoy words, no word-length hints and 3 hearts instead of 5. 2× XP.'**
+  String get memoryDifficultyExtremeHint;
+
+  /// No description provided for @memoryPlaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Put each word in its place'**
+  String get memoryPlaceTitle;
+
+  /// No description provided for @memoryPlaceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a word into its spot, or tap a spot and then a word.'**
+  String get memoryPlaceHint;
+
+  /// No description provided for @memoryTypeWordsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Type each word'**
+  String get memoryTypeWordsTitle;
+
+  /// No description provided for @memoryTypeWordFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'The next word'**
+  String get memoryTypeWordFieldLabel;
+
+  /// No description provided for @memoryBlankSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Blank, selected'**
+  String get memoryBlankSelected;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

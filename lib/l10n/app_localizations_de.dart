@@ -2534,4 +2534,40 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get memoryUndo => 'Rückgängig';
+
+  @override
+  String get memoryDifficultyLabel => 'Schwierigkeit';
+
+  @override
+  String get memoryDifficultyNormal => 'Normal';
+
+  @override
+  String get memoryDifficultyHard => 'Schwer';
+
+  @override
+  String get memoryDifficultyExtreme => 'Extrem';
+
+  @override
+  String get memoryDifficultyNormalHint => 'Passt sich daran an, wie gut Sie jeden Vers kennen.';
+
+  @override
+  String get memoryDifficultyHardHint => 'Jedes Wort an seinen Platz ziehen, ganze Wörter tippen, mehr Lücken. 1,5× XP.';
+
+  @override
+  String get memoryDifficultyExtremeHint => 'Wie Schwer, dazu Lockwörter, keine Hinweise auf die Wortlänge und 3 statt 5 Herzen. 2× XP.';
+
+  @override
+  String get memoryPlaceTitle => 'Setzen Sie jedes Wort an seinen Platz';
+
+  @override
+  String get memoryPlaceHint => 'Ziehen Sie ein Wort an seinen Platz oder tippen Sie erst auf eine Lücke und dann auf ein Wort.';
+
+  @override
+  String get memoryTypeWordsTitle => 'Tippen Sie jedes Wort';
+
+  @override
+  String get memoryTypeWordFieldLabel => 'Das nächste Wort';
+
+  @override
+  String get memoryBlankSelected => 'Lücke, ausgewählt';
 }

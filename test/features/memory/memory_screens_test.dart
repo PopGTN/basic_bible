@@ -9,8 +9,10 @@ import 'package:basic_bible/src/features/memory/application/view_models/memory_v
 import 'package:basic_bible/src/features/memory/data/memory_stores.dart';
 import 'package:basic_bible/src/features/memory/models/memory_activity.dart';
 import 'package:basic_bible/src/features/memory/models/memory_days.dart';
+import 'package:basic_bible/src/features/memory/models/memory_difficulty.dart';
 import 'package:basic_bible/src/features/memory/models/memory_exercises.dart';
 import 'package:basic_bible/src/features/memory/models/memory_verse.dart';
+import 'package:basic_bible/src/features/memory/presentation/exercises/memory_passage_text.dart';
 import 'package:basic_bible/src/features/memory/presentation/memory_home_screen.dart';
 import 'package:basic_bible/src/features/memory/presentation/memory_session_screen.dart';
 import 'package:basic_bible/src/features/memory/presentation/memory_verse_detail_screen.dart';
@@ -57,8 +59,9 @@ Future<void> _pumpApp(
   WidgetTester tester, {
   List<MemoryVerse> verses = const [],
   String location = MemoryHomeScreen.routePath,
+  Map<String, Object> settings = const {},
 }) async {
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues(settings);
   final prefs = await SharedPreferences.getInstance();
   await MemoryVerseStore(prefs).putAll(verses);
   final router = GoRouter(
@@ -149,6 +152,33 @@ Future<MemorySessionState> _playPerfectly(WidgetTester tester) async {
   fail('the game did not finish');
 }
 
+/// Drags bank tile [tile] onto [target], the way a finger does.
+Future<void> _dragTile(WidgetTester tester, int tile, Finder target) async {
+  final from = tester.getCenter(find.byKey(ValueKey('memory-tile-$tile')));
+  final gesture = await tester.startGesture(from);
+  await gesture.moveBy(const Offset(0, -24)); // past the drag slop
+  await tester.pump();
+  await gesture.moveTo(tester.getCenter(target));
+  await tester.pump();
+  await gesture.up();
+  await tester.pumpAndSettle();
+}
+
+int _tileFor(MemorySessionState state, String key) {
+  final exercise = state.current!;
+  return [
+    for (var i = 0; i < exercise.tiles.length; i++)
+      if (exercise.tiles[i].key == key && !state.usedTiles.contains(i)) i,
+  ].first;
+}
+
+/// Room for the Play card and several passage cards at once.
+void _tallScreen(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 1400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
 void _smallPhoneLargeText(WidgetTester tester) {
   tester.view.physicalSize = const Size(320, 568);
   tester.view.devicePixelRatio = 1;
@@ -169,6 +199,7 @@ void main() {
   testWidgets('a tag narrows the list, and Play takes the tag along', (
     tester,
   ) async {
+    _tallScreen(tester);
     await _pumpApp(
       tester,
       verses: [
@@ -392,6 +423,152 @@ void main() {
         verses: [_verse('a')],
         location: MemoryVerseDetailScreen.routePathFor('a'),
       );
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('harder difficulties', () {
+    testWidgets('Hard: drag words into any spot, or tap a spot then a word', (
+      tester,
+    ) async {
+      _tallScreen(tester);
+      await _pumpApp(
+        tester,
+        verses: [_verse('a', text: 'Jesus wept and prayed')],
+        location: MemorySessionConfig(
+          mode: MemoryGameMode.wordOrder,
+          difficulty: MemoryDifficulty.hard,
+        ).toLocation(),
+      );
+      await tester.tap(find.text('Continue')); // past the read-through
+      await tester.pumpAndSettle();
+      expect(find.text('Put each word in its place'), findsOneWidget);
+      expect(find.byType(MemoryBlank), findsNWidgets(4));
+
+      final config = _sessionConfig(tester);
+      final container = _container(tester);
+      MemorySessionState read() =>
+          container.read(memorySessionProvider(config));
+
+      // The last word first, by dragging.
+      await _dragTile(
+        tester,
+        _tileFor(read(), 'prayed'),
+        find.byType(MemoryBlank).at(3),
+      );
+      expect(read().filled, {3});
+      expect(find.byType(MemoryBlank), findsNWidgets(3));
+
+      // A word dropped in the wrong spot costs a heart.
+      await _dragTile(
+        tester,
+        _tileFor(read(), 'wept'),
+        find.byType(MemoryBlank).at(0),
+      );
+      expect(read().hearts, memoryStartingHearts - 1);
+      expect(read().wrongSlot, 0);
+      expect(find.text('4'), findsOneWidget); // the hearts badge
+
+      // Tap the third spot, then its word.
+      await tester.tap(find.byType(MemoryBlank).at(2));
+      await tester.pump();
+      await tester.tap(
+        find.byKey(ValueKey('memory-tile-${_tileFor(read(), 'and')}')),
+      );
+      await tester.pumpAndSettle();
+      expect(read().filled, {2, 3});
+
+      // With no spot chosen, a tapped word goes to the first empty one.
+      await tester.tap(
+        find.byKey(ValueKey('memory-tile-${_tileFor(read(), 'jesus')}')),
+      );
+      await tester.pumpAndSettle();
+      expect(read().filled, {0, 2, 3});
+    });
+
+    testWidgets('Hard: type whole words, shown in the blank as typed', (
+      tester,
+    ) async {
+      await _pumpApp(
+        tester,
+        verses: [_verse('a', text: 'Jesus wept.')],
+        location: MemorySessionConfig(
+          mode: MemoryGameMode.typeIt,
+          difficulty: MemoryDifficulty.hard,
+        ).toLocation(),
+      );
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      expect(find.text('Type each word'), findsOneWidget);
+      expect(find.text('The next word'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'j');
+      await tester.pump();
+      expect(find.text('J'), findsOneWidget); // in the blank, as written
+      await tester.enterText(find.byType(TextField), 'esus');
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), 'wept');
+      await tester.pumpAndSettle();
+      expect(find.text('Perfect!'), findsOneWidget);
+    });
+
+    testWidgets('the Play card picks the difficulty; Extreme has 3 hearts', (
+      tester,
+    ) async {
+      _tallScreen(tester);
+      await _pumpApp(tester, verses: [_verse('a')]);
+      expect(
+        find.text('Adapts to how well you know each verse.'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Extreme'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('3 hearts instead of 5'), findsOneWidget);
+      final prefs = _container(tester).read(sharedPreferencesProvider);
+      expect(prefs.getString('memory_difficulty'), 'extreme');
+
+      await tester.tap(find.text('Play'));
+      await tester.pumpAndSettle();
+      final state = _container(
+        tester,
+      ).read(memorySessionProvider(_sessionConfig(tester)));
+      expect(state.hearts, 3);
+      expect(state.exercises.every((e) => e.difficulty.hideWordLength), isTrue);
+    });
+
+    testWidgets('an Extreme game fits a small phone with very large text', (
+      tester,
+    ) async {
+      _smallPhoneLargeText(tester);
+      await _pumpApp(
+        tester,
+        verses: [_verse('a')],
+        settings: {'memory_hearts': false},
+        location: MemorySessionConfig(
+          mode: MemoryGameMode.wordOrder,
+          difficulty: MemoryDifficulty.extreme,
+        ).toLocation(),
+      );
+      final finished = await _playPerfectly(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.byIcon(Icons.whatshot_rounded), findsOneWidget); // summary
+      expect(finished.mistakes, 0);
+    });
+
+    testWidgets('whole-word typing fits a small phone with very large text', (
+      tester,
+    ) async {
+      _smallPhoneLargeText(tester);
+      await _pumpApp(
+        tester,
+        verses: [_verse('a')],
+        location: MemorySessionConfig(
+          mode: MemoryGameMode.typeIt,
+          difficulty: MemoryDifficulty.extreme,
+        ).toLocation(),
+      );
+      await _playPerfectly(tester);
       expect(tester.takeException(), isNull);
     });
   });

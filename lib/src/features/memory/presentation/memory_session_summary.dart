@@ -1,9 +1,12 @@
 import 'package:basic_bible/l10n/app_localizations.dart';
 import 'package:basic_bible/src/features/memory/application/memory_session.dart';
 import 'package:basic_bible/src/features/memory/application/view_models/memory_view_models.dart';
+import 'package:basic_bible/src/features/memory/models/memory_difficulty.dart';
 import 'package:basic_bible/src/features/memory/models/memory_exercises.dart';
 import 'package:basic_bible/src/features/memory/models/memory_text.dart';
 import 'package:basic_bible/src/features/memory/presentation/exercises/memory_passage_text.dart';
+import 'package:basic_bible/src/features/memory/presentation/memory_widgets.dart';
+import 'package:basic_bible/src/utils/localized_labels.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -30,6 +33,8 @@ class MemorySessionSummary extends ConsumerWidget {
     final percent = answers == 0
         ? 100
         : (100 * state.correct / answers).round();
+    final difficulty =
+        state.exercises.firstOrNull?.difficulty ?? MemoryDifficulty.normal;
     return _EndLayout(
       icon: Icons.emoji_events,
       iconColor: theme.colorScheme.tertiary,
@@ -40,6 +45,12 @@ class MemorySessionSummary extends ConsumerWidget {
           spacing: 12,
           runSpacing: 12,
           children: [
+            // Earned the hard way: worth showing.
+            if (difficulty != MemoryDifficulty.normal)
+              _StatChip(
+                icon: memoryDifficultyIcon(difficulty),
+                label: difficulty.localizedLabel(t),
+              ),
             _StatChip(icon: Icons.bolt, label: t.memoryXpEarned(state.xp)),
             _StatChip(
               icon: Icons.track_changes,

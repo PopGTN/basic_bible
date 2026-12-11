@@ -750,5 +750,17 @@
   "memoryCorrect": "Correcto",
   "memoryNotQuite": "No exactamente",
   "memoryNothingToPlay": "Aún no hay versículos para jugar aquí.",
-  "memoryUndo": "Deshacer"
+  "memoryUndo": "Deshacer",
+  "memoryDifficultyLabel": "Dificultad",
+  "memoryDifficultyNormal": "Normal",
+  "memoryDifficultyHard": "Difícil",
+  "memoryDifficultyExtreme": "Extremo",
+  "memoryDifficultyNormalHint": "Se adapta a lo bien que conoces cada versículo.",
+  "memoryDifficultyHardHint": "Arrastra cada palabra a su sitio, escribe palabras completas y más huecos. 1,5× XP.",
+  "memoryDifficultyExtremeHint": "Como Difícil, más palabras trampa, sin pistas de longitud y 3 corazones en vez de 5. 2× XP.",
+  "memoryPlaceTitle": "Pon cada palabra en su sitio",
+  "memoryPlaceHint": "Arrastra una palabra a su sitio, o toca un hueco y luego una palabra.",
+  "memoryTypeWordsTitle": "Escribe cada palabra",
+  "memoryTypeWordFieldLabel": "La siguiente palabra",
+  "memoryBlankSelected": "Hueco, seleccionado"
 }

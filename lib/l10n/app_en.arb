@@ -1486,5 +1486,17 @@
   "memoryCorrect": "Correct",
   "memoryNotQuite": "Not quite",
   "memoryNothingToPlay": "There are no verses to play here yet.",
-  "memoryUndo": "Undo"
+  "memoryUndo": "Undo",
+  "memoryDifficultyLabel": "Difficulty",
+  "memoryDifficultyNormal": "Normal",
+  "memoryDifficultyHard": "Hard",
+  "memoryDifficultyExtreme": "Extreme",
+  "memoryDifficultyNormalHint": "Adapts to how well you know each verse.",
+  "memoryDifficultyHardHint": "Drag every word into its spot, type whole words, more blanks. 1.5× XP.",
+  "memoryDifficultyExtremeHint": "Hard, plus decoy words, no word-length hints and 3 hearts instead of 5. 2× XP.",
+  "memoryPlaceTitle": "Put each word in its place",
+  "memoryPlaceHint": "Drag a word into its spot, or tap a spot and then a word.",
+  "memoryTypeWordsTitle": "Type each word",
+  "memoryTypeWordFieldLabel": "The next word",
+  "memoryBlankSelected": "Blank, selected"
 }

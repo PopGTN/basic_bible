@@ -750,5 +750,17 @@
   "memoryCorrect": "Richtig",
   "memoryNotQuite": "Nicht ganz",
   "memoryNothingToPlay": "Hier gibt es noch keine Verse zum Spielen.",
-  "memoryUndo": "Rückgängig"
+  "memoryUndo": "Rückgängig",
+  "memoryDifficultyLabel": "Schwierigkeit",
+  "memoryDifficultyNormal": "Normal",
+  "memoryDifficultyHard": "Schwer",
+  "memoryDifficultyExtreme": "Extrem",
+  "memoryDifficultyNormalHint": "Passt sich daran an, wie gut Sie jeden Vers kennen.",
+  "memoryDifficultyHardHint": "Jedes Wort an seinen Platz ziehen, ganze Wörter tippen, mehr Lücken. 1,5× XP.",
+  "memoryDifficultyExtremeHint": "Wie Schwer, dazu Lockwörter, keine Hinweise auf die Wortlänge und 3 statt 5 Herzen. 2× XP.",
+  "memoryPlaceTitle": "Setzen Sie jedes Wort an seinen Platz",
+  "memoryPlaceHint": "Ziehen Sie ein Wort an seinen Platz oder tippen Sie erst auf eine Lücke und dann auf ein Wort.",
+  "memoryTypeWordsTitle": "Tippen Sie jedes Wort",
+  "memoryTypeWordFieldLabel": "Das nächste Wort",
+  "memoryBlankSelected": "Lücke, ausgewählt"
 }

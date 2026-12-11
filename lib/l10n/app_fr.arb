@@ -750,5 +750,17 @@
   "memoryCorrect": "Correct",
   "memoryNotQuite": "Pas tout à fait",
   "memoryNothingToPlay": "Il n'y a pas encore de verset à jouer ici.",
-  "memoryUndo": "Annuler"
+  "memoryUndo": "Annuler",
+  "memoryDifficultyLabel": "Difficulté",
+  "memoryDifficultyNormal": "Normal",
+  "memoryDifficultyHard": "Difficile",
+  "memoryDifficultyExtreme": "Extrême",
+  "memoryDifficultyNormalHint": "S'adapte à votre connaissance de chaque verset.",
+  "memoryDifficultyHardHint": "Chaque mot glissé à sa place, mots entiers à taper, plus de trous. XP ×1,5.",
+  "memoryDifficultyExtremeHint": "Comme Difficile, avec des mots pièges, sans indice de longueur et 3 cœurs au lieu de 5. XP ×2.",
+  "memoryPlaceTitle": "Mettez chaque mot à sa place",
+  "memoryPlaceHint": "Faites glisser un mot à sa place, ou touchez un trou puis un mot.",
+  "memoryTypeWordsTitle": "Tapez chaque mot",
+  "memoryTypeWordFieldLabel": "Le mot suivant",
+  "memoryBlankSelected": "Trou, sélectionné"
 }

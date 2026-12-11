@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:basic_bible/src/features/memory/models/memory_difficulty.dart';
 import 'package:basic_bible/src/features/memory/models/memory_text.dart';
 import 'package:basic_bible/src/features/memory/models/memory_verse.dart';
 
@@ -20,10 +21,12 @@ enum MemoryExerciseKind {
   /// Tap words from a word bank into the blanks, in order.
   fillBlanks,
 
-  /// Tap the shuffled words or phrases in the right order.
+  /// Tap the shuffled words or phrases in the right order; on harder
+  /// difficulties, drag every word into its own spot.
   wordOrder,
 
-  /// Type the first letter of each word.
+  /// Type the first letter of each word; on harder difficulties, every
+  /// letter.
   typeIt,
 }
 
@@ -50,10 +53,12 @@ class MemoryExercise {
     this.blanks = const [],
     this.pieces = const [],
     this.tiles = const [],
+    this.difficulty = MemoryDifficulty.normal,
   });
 
   final MemoryExerciseKind kind;
   final MemoryVerse verse;
+  final MemoryDifficulty difficulty;
 
   /// The words of this piece (the whole passage for [MemoryExerciseKind.learn]).
   final List<MemoryToken> tokens;
@@ -70,8 +75,17 @@ class MemoryExercise {
   /// The bank, in the order shown.
   final List<MemoryTile> tiles;
 
-  /// The keys of the right answers, in order; the player is always asked
-  /// for the next one.
+  /// Word order with a spot for every word, filled in any order (by
+  /// dragging, or by tapping a spot and then a word).
+  bool get placeInSlots =>
+      kind == MemoryExerciseKind.wordOrder && difficulty.placeEveryWord;
+
+  /// "Type it" asking for every letter of each word.
+  bool get wholeWords =>
+      kind == MemoryExerciseKind.typeIt && difficulty.typeWholeWords;
+
+  /// The keys of the right answers, in order. The player is asked for the
+  /// next one, except in [placeInSlots], where any spot can be filled.
   List<String> get answerKeys => switch (kind) {
     MemoryExerciseKind.fillBlanks => [
       for (final index in blanks) tokens[index].core,
@@ -80,7 +94,7 @@ class MemoryExercise {
       for (final (start, end) in pieces) _phraseKey(tokens.sublist(start, end)),
     ],
     MemoryExerciseKind.typeIt => [
-      for (final token in tokens) token.firstLetter,
+      for (final token in tokens) wholeWords ? token.core : token.firstLetter,
     ],
     MemoryExerciseKind.learn => const [],
   };
@@ -146,6 +160,7 @@ List<MemoryExercise> buildMemoryExercises({
   required MemoryGameMode mode,
   required Random random,
   Iterable<String> otherWords = const [],
+  MemoryDifficulty difficulty = MemoryDifficulty.normal,
 }) {
   final tokens = tokenizeMemoryLines([
     for (final line in verse.lines) line.text,
@@ -161,6 +176,7 @@ List<MemoryExercise> buildMemoryExercises({
         tokens: tokens,
         chunkIndex: 0,
         chunkCount: chunks.length,
+        difficulty: difficulty,
       ),
     for (var i = 0; i < chunks.length; i++)
       _exerciseFor(
@@ -175,6 +191,7 @@ List<MemoryExercise> buildMemoryExercises({
         chunkIndex: i,
         chunkCount: chunks.length,
         level: level,
+        difficulty: difficulty,
         random: random,
         otherWords: [
           ...otherWords,
@@ -192,18 +209,20 @@ MemoryExercise _exerciseFor({
   required int chunkIndex,
   required int chunkCount,
   required int level,
+  required MemoryDifficulty difficulty,
   required Random random,
   required List<String> otherWords,
 }) {
   switch (kind) {
     case MemoryExerciseKind.fillBlanks:
-      final blanks = _pickBlanks(tokens, level, random);
+      final blanks = _pickBlanks(tokens, level, difficulty, random);
       return MemoryExercise(
         kind: kind,
         verse: verse,
         tokens: tokens,
         chunkIndex: chunkIndex,
         chunkCount: chunkCount,
+        difficulty: difficulty,
         blanks: blanks,
         tiles: [
           for (final index in blanks)
@@ -211,29 +230,42 @@ MemoryExercise _exerciseFor({
           ..._distractors(
             tokens,
             otherWords,
-            count: level < 2 ? 2 : 3,
+            count: difficulty.fillDecoys(level),
             random: random,
           ),
         ]..shuffle(random),
       );
     case MemoryExerciseKind.wordOrder:
-      final pieces = _pieces(tokens.length, level);
+      final pieces = _pieces(tokens.length, level, difficulty);
       final shuffled = [...pieces];
       _shuffleAwayFromOrder(shuffled, random);
+      final tiles = [
+        for (final (start, end) in shuffled)
+          MemoryTile(
+            label: tokens.sublist(start, end).map((t) => t.word).join(' '),
+            key: _phraseKey(tokens.sublist(start, end)),
+          ),
+      ];
+      if (difficulty.placeDecoys > 0) {
+        // Mixed in at random places, so the bank's order gives nothing away.
+        for (final decoy in _distractors(
+          tokens,
+          otherWords,
+          count: difficulty.placeDecoys,
+          random: random,
+        )) {
+          tiles.insert(random.nextInt(tiles.length + 1), decoy);
+        }
+      }
       return MemoryExercise(
         kind: kind,
         verse: verse,
         tokens: tokens,
         chunkIndex: chunkIndex,
         chunkCount: chunkCount,
+        difficulty: difficulty,
         pieces: pieces,
-        tiles: [
-          for (final (start, end) in shuffled)
-            MemoryTile(
-              label: tokens.sublist(start, end).map((t) => t.word).join(' '),
-              key: _phraseKey(tokens.sublist(start, end)),
-            ),
-        ],
+        tiles: tiles,
       );
     case MemoryExerciseKind.typeIt || MemoryExerciseKind.learn:
       return MemoryExercise(
@@ -242,14 +274,24 @@ MemoryExercise _exerciseFor({
         tokens: tokens,
         chunkIndex: chunkIndex,
         chunkCount: chunkCount,
+        difficulty: difficulty,
       );
   }
 }
 
-/// More blanks at higher levels. While a passage is still young the longer
-/// words are hidden first: "the" and "of" teach nothing.
-List<int> _pickBlanks(List<MemoryToken> tokens, int level, Random random) {
-  final ratio = memoryBlankRatios[level.clamp(0, memoryBlankRatios.length - 1)];
+/// More blanks at higher levels (and harder difficulties). While a passage
+/// is still young the longer words are hidden first: "the" and "of" teach
+/// nothing.
+List<int> _pickBlanks(
+  List<MemoryToken> tokens,
+  int level,
+  MemoryDifficulty difficulty,
+  Random random,
+) {
+  final ratio = max(
+    memoryBlankRatios[level.clamp(0, memoryBlankRatios.length - 1)],
+    difficulty.minBlankRatio,
+  );
   final count = max(1, (tokens.length * ratio).round());
   final indexes = [for (var i = 0; i < tokens.length; i++) i];
   if (level < 3) {
@@ -272,7 +314,12 @@ List<MemoryTile> _distractors(
 }) {
   final taken = {for (final token in tokens) token.core};
   final pool = <String, String>{};
-  for (final word in otherWords) {
+  for (final raw in otherWords) {
+    // Without its punctuation ("shepherd;" -> "shepherd"), like the real
+    // tiles, or a decoy would give itself away.
+    final cleaned = tokenizeMemoryLines([raw]);
+    if (cleaned.isEmpty) continue;
+    final word = cleaned.first.word;
     final core = foldMemoryWord(word);
     if (core.isEmpty || taken.contains(core)) continue;
     pool.putIfAbsent(core, () => word);
@@ -286,9 +333,10 @@ List<MemoryTile> _distractors(
 }
 
 /// Splits a piece of [length] words into phrases: three words at a time
-/// while a passage is new, single words once it is well known.
-List<(int, int)> _pieces(int length, int level) {
-  final size = length <= 4
+/// while a passage is new, single words once it is well known (or always,
+/// when every word is placed on its own).
+List<(int, int)> _pieces(int length, int level, MemoryDifficulty difficulty) {
+  final size = length <= 4 || difficulty.placeEveryWord
       ? 1
       : switch (level) {
           <= 2 => 3,

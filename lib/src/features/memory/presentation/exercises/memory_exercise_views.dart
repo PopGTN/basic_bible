@@ -5,6 +5,7 @@ import 'package:basic_bible/src/features/memory/models/memory_text.dart';
 import 'package:basic_bible/src/features/memory/presentation/exercises/memory_passage_text.dart';
 import 'package:basic_bible/src/features/memory/presentation/exercises/memory_type_it_view.dart';
 import 'package:basic_bible/src/features/memory/presentation/exercises/memory_word_bank.dart';
+import 'package:basic_bible/src/features/memory/presentation/memory_widgets.dart';
 import 'package:flutter/material.dart';
 
 /// The exercise in progress: its heading, then the exercise itself.
@@ -14,6 +15,7 @@ class MemoryExerciseView extends StatelessWidget {
     required this.state,
     required this.reference,
     required this.onTapTile,
+    required this.onPlaceTile,
     required this.onLetter,
   });
 
@@ -22,6 +24,9 @@ class MemoryExerciseView extends StatelessWidget {
   /// "John 3:16", in the app's book-name style.
   final String reference;
   final ValueChanged<int> onTapTile;
+
+  /// A tile put into a given spot (placing every word).
+  final void Function(int tile, int slot) onPlaceTile;
   final ValueChanged<String> onLetter;
 
   @override
@@ -40,6 +45,13 @@ class MemoryExerciseView extends StatelessWidget {
             playing: playing,
             onTapTile: onTapTile,
           ),
+          MemoryExerciseKind.wordOrder when exercise.placeInSlots =>
+            _PlaceWords(
+              state: state,
+              playing: playing,
+              onTapTile: onTapTile,
+              onPlaceTile: onPlaceTile,
+            ),
           MemoryExerciseKind.wordOrder => _WordOrder(
             state: state,
             playing: playing,
@@ -48,6 +60,7 @@ class MemoryExerciseView extends StatelessWidget {
           MemoryExerciseKind.typeIt => MemoryTypeItView(
             exercise: exercise,
             answered: state.answered,
+            typed: state.typed,
             playing: playing,
             wrongCount: state.wrongCount,
             onLetter: onLetter,
@@ -71,7 +84,11 @@ class _Heading extends StatelessWidget {
     final title = switch (exercise.kind) {
       MemoryExerciseKind.learn => t.memoryLearnTitle,
       MemoryExerciseKind.fillBlanks => t.memoryFillTitle,
+      MemoryExerciseKind.wordOrder when exercise.placeInSlots =>
+        t.memoryPlaceTitle,
       MemoryExerciseKind.wordOrder => t.memoryOrderTitle,
+      MemoryExerciseKind.typeIt when exercise.wholeWords =>
+        t.memoryTypeWordsTitle,
       MemoryExerciseKind.typeIt => t.memoryTypeTitle,
     };
     final part =
@@ -159,6 +176,7 @@ class _FillBlanks extends StatelessWidget {
         MemoryPassageText(
           tokens: exercise.tokens,
           hidden: (i) => exercise.isHidden(i, answered),
+          hideWordLength: exercise.difficulty.hideWordLength,
           current: playing && answered < blanks.length
               ? blanks[answered]
               : null,
@@ -225,6 +243,150 @@ class _WordOrder extends StatelessWidget {
           onTap: onTapTile,
         ),
       ],
+    );
+  }
+}
+
+/// Word order with a spot for every word: drag a word onto any spot, or
+/// tap a spot and then a word. A word tapped with no spot chosen goes to
+/// the first empty one, so it also plays without dragging (screen readers,
+/// switch access).
+class _PlaceWords extends StatefulWidget {
+  const _PlaceWords({
+    required this.state,
+    required this.playing,
+    required this.onTapTile,
+    required this.onPlaceTile,
+  });
+
+  final MemorySessionState state;
+  final bool playing;
+  final ValueChanged<int> onTapTile;
+  final void Function(int tile, int slot) onPlaceTile;
+
+  @override
+  State<_PlaceWords> createState() => _PlaceWordsState();
+}
+
+class _PlaceWordsState extends State<_PlaceWords> {
+  /// The spot chosen by tapping it, until it is filled.
+  int? _chosen;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final state = widget.state;
+    final exercise = state.current!;
+    final filled = state.filled;
+    // One word per piece: the spot for each word.
+    final slotOf = {
+      for (var i = 0; i < exercise.pieces.length; i++) exercise.pieces[i].$1: i,
+    };
+    final chosen = _chosen != null && !filled.contains(_chosen)
+        ? _chosen
+        : null;
+    final next = state.nextAnswer < exercise.answerCount
+        ? state.nextAnswer
+        : null;
+    final focus = widget.playing ? chosen ?? next : null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MemoryPassageText(
+          tokens: exercise.tokens,
+          hidden: (i) => !filled.contains(slotOf[i]),
+          answered: (i) => filled.contains(slotOf[i]),
+          blankBuilder: (i) {
+            final slot = slotOf[i]!;
+            return _Spot(
+              word: exercise.tokens[i].word,
+              isFocus: slot == focus,
+              isChosen: slot == chosen,
+              isWrong: slot == state.wrongSlot,
+              wrongCount: state.wrongCount,
+              hideLength: exercise.difficulty.hideWordLength,
+              enabled: widget.playing,
+              onChoose: () =>
+                  setState(() => _chosen = _chosen == slot ? null : slot),
+              onDrop: (tile) => widget.onPlaceTile(tile, slot),
+            );
+          },
+        ),
+        const SizedBox(height: 12),
+        Text(
+          t.memoryPlaceHint,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 24),
+        MemoryWordBank(
+          tiles: exercise.tiles,
+          usedTiles: state.usedTiles,
+          wrongTile: state.wrongTile,
+          wrongCount: state.wrongCount,
+          enabled: widget.playing,
+          draggable: true,
+          onTap: (tile) => chosen == null
+              ? widget.onTapTile(tile)
+              : widget.onPlaceTile(tile, chosen),
+        ),
+      ],
+    );
+  }
+}
+
+/// An empty spot: takes a dragged word, or is chosen by a tap.
+class _Spot extends StatelessWidget {
+  const _Spot({
+    required this.word,
+    required this.isFocus,
+    required this.isChosen,
+    required this.isWrong,
+    required this.wrongCount,
+    required this.hideLength,
+    required this.enabled,
+    required this.onChoose,
+    required this.onDrop,
+  });
+
+  final String word;
+  final bool isFocus;
+  final bool isChosen;
+  final bool isWrong;
+  final int wrongCount;
+  final bool hideLength;
+  final bool enabled;
+  final VoidCallback onChoose;
+  final ValueChanged<int> onDrop;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    return DragTarget<int>(
+      onWillAcceptWithDetails: (_) => enabled,
+      onAcceptWithDetails: (details) => onDrop(details.data),
+      builder: (context, candidates, _) => MemoryShake(
+        trigger: isWrong ? wrongCount : 0,
+        child: Semantics(
+          button: true,
+          selected: isChosen,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: enabled ? onChoose : null,
+            child: MemoryBlank(
+              word: word,
+              isCurrent: isFocus,
+              isTarget: candidates.isNotEmpty,
+              isWrong: isWrong,
+              hideLength: hideLength,
+              semanticLabel: isChosen ? t.memoryBlankSelected : t.memoryBlank,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

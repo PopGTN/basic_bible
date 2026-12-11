@@ -152,6 +152,10 @@ final List<SyncedSetting> syncedSettings = [
 
   // Memory game. (Its tag filter stays on the device.)
   SyncedSetting.provider(MemoryPrefsKeys.mode, memoryGameModeProvider),
+  SyncedSetting.provider(
+    MemoryPrefsKeys.difficulty,
+    memoryDifficultyProvider,
+  ),
   SyncedSetting.provider(MemoryPrefsKeys.dailyGoal, memoryDailyGoalProvider),
   SyncedSetting.provider(MemoryPrefsKeys.hearts, memoryHeartsEnabledProvider),
 ];

@@ -5,14 +5,16 @@ import 'package:basic_bible/src/features/memory/application/memory_session.dart'
 import 'package:basic_bible/src/features/memory/application/view_models/memory_preferences_view_models.dart';
 import 'package:basic_bible/src/features/memory/application/view_models/memory_view_models.dart';
 import 'package:basic_bible/src/features/memory/models/memory_days.dart';
+import 'package:basic_bible/src/features/memory/models/memory_difficulty.dart';
 import 'package:basic_bible/src/features/memory/models/memory_exercises.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// What to play: passages with any of [tags] (none = all), or only
-/// [verseId]; in [mode], or the mode from the settings when null.
+/// [verseId]; in [mode] and at [difficulty], or the settings' when null.
 ///
-/// Carried in the game's URL (`/home/memory/play?tag=Psalms&mode=typeIt`),
+/// Carried in the game's URL
+/// (`/home/memory/play?tag=Psalms&mode=typeIt&difficulty=hard`),
 /// so reloading the page on the web restarts the same kind of game.
 @immutable
 class MemorySessionConfig {
@@ -20,6 +22,7 @@ class MemorySessionConfig {
     Iterable<String> tags = const [],
     this.verseId,
     this.mode,
+    this.difficulty,
   }) : tags = List.unmodifiable(
          tags.toSet().toList()..sort((a, b) => a.compareTo(b)),
        );
@@ -29,6 +32,7 @@ class MemorySessionConfig {
   final List<String> tags;
   final String? verseId;
   final MemoryGameMode? mode;
+  final MemoryDifficulty? difficulty;
 
   String toLocation() => Uri(
     path: routePath,
@@ -36,6 +40,7 @@ class MemorySessionConfig {
       if (tags.isNotEmpty) 'tag': tags,
       if (verseId != null) 'verse': verseId,
       if (mode != null) 'mode': mode!.name,
+      if (difficulty != null) 'difficulty': difficulty!.name,
     },
   ).toString();
 
@@ -45,6 +50,8 @@ class MemorySessionConfig {
       tags: uri.queryParametersAll['tag'] ?? const [],
       verseId: verse == null || verse.isEmpty ? null : verse,
       mode: MemoryGameMode.values.asNameMap()[uri.queryParameters['mode']],
+      difficulty: MemoryDifficulty.values
+          .asNameMap()[uri.queryParameters['difficulty']],
     );
   }
 
@@ -53,10 +60,12 @@ class MemorySessionConfig {
       other is MemorySessionConfig &&
       listEquals(other.tags, tags) &&
       other.verseId == verseId &&
-      other.mode == mode;
+      other.mode == mode &&
+      other.difficulty == difficulty;
 
   @override
-  int get hashCode => Object.hash(Object.hashAll(tags), verseId, mode);
+  int get hashCode =>
+      Object.hash(Object.hashAll(tags), verseId, mode, difficulty);
 }
 
 /// Where the shuffles come from; tests replace it with a seeded one.
@@ -82,6 +91,8 @@ class MemorySessionNotifier extends Notifier<MemorySessionState> {
   @override
   MemorySessionState build() {
     _today = memoryDayOf(DateTime.now());
+    final MemoryDifficulty difficulty =
+        config.difficulty ?? ref.read(memoryDifficultyProvider);
     final exercises = planMemorySession(
       verses: ref.read(memoryVersesProvider),
       progress: ref.read(memoryProgressProvider),
@@ -90,14 +101,18 @@ class MemorySessionNotifier extends Notifier<MemorySessionState> {
       random: ref.read(memoryRandomProvider),
       tags: config.tags,
       onlyVerseId: config.verseId,
+      difficulty: difficulty,
     );
     return MemorySessionState.start(
       exercises,
       heartsEnabled: ref.read(memoryHeartsEnabledProvider),
+      difficulty: difficulty,
     );
   }
 
   void tapTile(int tile) => _apply(state.tapTile(tile));
+
+  void placeTile(int tile, int slot) => _apply(state.placeTile(tile, slot));
 
   void typeLetter(String letter) => _apply(state.typeLetter(letter));
 

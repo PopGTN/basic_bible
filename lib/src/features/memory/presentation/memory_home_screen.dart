@@ -3,6 +3,7 @@ import 'package:basic_bible/src/features/annotations/application/view_models/ann
 import 'package:basic_bible/src/features/memory/application/view_models/memory_preferences_view_models.dart';
 import 'package:basic_bible/src/features/memory/application/view_models/memory_session_view_model.dart';
 import 'package:basic_bible/src/features/memory/application/view_models/memory_view_models.dart';
+import 'package:basic_bible/src/features/memory/models/memory_difficulty.dart';
 import 'package:basic_bible/src/features/memory/models/memory_exercises.dart';
 import 'package:basic_bible/src/features/memory/models/memory_scheduler.dart';
 import 'package:basic_bible/src/features/memory/models/memory_verse.dart';
@@ -288,7 +289,7 @@ class _TagFilter extends ConsumerWidget {
   }
 }
 
-/// What a game would hold now, the mode, and Play.
+/// What a game would hold now, the mode and difficulty, and Play.
 class _PlayCard extends ConsumerWidget {
   const _PlayCard({required this.verses, required this.filter});
 
@@ -303,6 +304,7 @@ class _PlayCard extends ConsumerWidget {
     final progress = ref.watch(memoryProgressProvider);
     final today = ref.watch(memoryTodayProvider);
     final mode = ref.watch(memoryGameModeProvider);
+    final difficulty = ref.watch(memoryDifficultyProvider);
     var due = 0, fresh = 0;
     for (final verse in verses) {
       final p = progress[verse.id];
@@ -338,13 +340,39 @@ class _PlayCard extends ConsumerWidget {
               runSpacing: 4,
               children: [
                 for (final option in MemoryGameMode.values)
-                  ChoiceChip(
-                    label: Text(option.localizedLabel(t)),
+                  _PlayChoice(
+                    label: option.localizedLabel(t),
                     selected: option == mode,
-                    onSelected: (_) =>
+                    onSelected: () =>
                         ref.read(memoryGameModeProvider.notifier).set(option),
                   ),
               ],
+            ),
+            const SizedBox(height: 16),
+            Text(
+              t.memoryDifficultyLabel,
+              style: theme.textTheme.labelLarge?.copyWith(color: onCard),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final option in MemoryDifficulty.values)
+                  _PlayChoice(
+                    icon: memoryDifficultyIcon(option),
+                    label: option.localizedLabel(t),
+                    selected: option == difficulty,
+                    onSelected: () =>
+                        ref.read(memoryDifficultyProvider.notifier).set(option),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            // What the choice changes, so it is never a guess.
+            Text(
+              difficulty.localizedHint(t),
+              style: theme.textTheme.bodySmall?.copyWith(color: onCard),
             ),
             const SizedBox(height: 12),
             FilledButton.icon(
@@ -359,6 +387,38 @@ class _PlayCard extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A choice on the Play card. The chosen one is filled with the strong
+/// colour, so it stands out on the tinted card.
+class _PlayChoice extends StatelessWidget {
+  const _PlayChoice({
+    required this.label,
+    required this.selected,
+    required this.onSelected,
+    this.icon,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onSelected;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final foreground = selected ? colors.onPrimary : colors.onSurface;
+    return ChoiceChip(
+      avatar: icon == null ? null : Icon(icon, size: 18, color: foreground),
+      showCheckmark: icon == null,
+      checkmarkColor: colors.onPrimary,
+      label: Text(label),
+      labelStyle: TextStyle(color: foreground),
+      selected: selected,
+      selectedColor: colors.primary,
+      onSelected: (_) => onSelected(),
     );
   }
 }

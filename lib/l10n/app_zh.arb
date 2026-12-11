@@ -750,5 +750,17 @@
   "memoryCorrect": "正确",
   "memoryNotQuite": "不太对",
   "memoryNothingToPlay": "这里还没有可以练习的经文。",
-  "memoryUndo": "撤销"
+  "memoryUndo": "撤销",
+  "memoryDifficultyLabel": "难度",
+  "memoryDifficultyNormal": "普通",
+  "memoryDifficultyHard": "困难",
+  "memoryDifficultyExtreme": "极限",
+  "memoryDifficultyNormalHint": "根据你对每节经文的熟悉程度调整。",
+  "memoryDifficultyHardHint": "每个词都要拖到正确位置，输入完整的词，空白更多。1.5 倍 XP。",
+  "memoryDifficultyExtremeHint": "在困难的基础上加入干扰词，不提示词长，红心从 5 颗减为 3 颗。2 倍 XP。",
+  "memoryPlaceTitle": "把每个词放到正确位置",
+  "memoryPlaceHint": "把词拖到它的位置，或先点空白再点词。",
+  "memoryTypeWordsTitle": "输入每个词",
+  "memoryTypeWordFieldLabel": "下一个词",
+  "memoryBlankSelected": "空白，已选中"
 }

@@ -1,5 +1,6 @@
 import 'package:basic_bible/l10n/app_localizations.dart';
 import 'package:basic_bible/src/features/annotations/models/note_filters.dart';
+import 'package:basic_bible/src/features/memory/models/memory_difficulty.dart';
 import 'package:basic_bible/src/features/memory/models/memory_exercises.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/bible_books_notifier.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/bible_search_view_models.dart';
@@ -56,5 +57,20 @@ extension MemoryGameModeL10n on MemoryGameMode {
     MemoryGameMode.fillBlanks => t.memoryModeFillBlanks,
     MemoryGameMode.wordOrder => t.memoryModeWordOrder,
     MemoryGameMode.typeIt => t.memoryModeTypeIt,
+  };
+}
+
+extension MemoryDifficultyL10n on MemoryDifficulty {
+  String localizedLabel(AppLocalizations t) => switch (this) {
+    MemoryDifficulty.normal => t.memoryDifficultyNormal,
+    MemoryDifficulty.hard => t.memoryDifficultyHard,
+    MemoryDifficulty.extreme => t.memoryDifficultyExtreme,
+  };
+
+  /// What changes at this difficulty, in one line.
+  String localizedHint(AppLocalizations t) => switch (this) {
+    MemoryDifficulty.normal => t.memoryDifficultyNormalHint,
+    MemoryDifficulty.hard => t.memoryDifficultyHardHint,
+    MemoryDifficulty.extreme => t.memoryDifficultyExtremeHint,
   };
 }

@@ -1,14 +1,16 @@
+import 'package:basic_bible/src/features/memory/models/memory_difficulty.dart';
 import 'package:basic_bible/src/features/memory/models/memory_exercises.dart';
 import 'package:basic_bible/src/services/shared_preferences_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-// The memory game's settings. Mode, daily goal and hearts follow the user to
+// The memory game's settings. Mode, difficulty, daily goal and hearts follow the user to
 // their other devices (they are in `syncedSettings`); the tag filter stays on
 // the device, like the Notes screen's filters.
 
 /// SharedPreferences keys. The synced ones are listed in `syncedSettings`.
 abstract final class MemoryPrefsKeys {
   static const mode = 'memory_game_mode';
+  static const difficulty = 'memory_difficulty';
   static const dailyGoal = 'memory_daily_goal';
   static const hearts = 'memory_hearts';
   static const tagFilter = 'memory_tag_filter';
@@ -37,6 +39,28 @@ class MemoryGameModeNotifier extends Notifier<MemoryGameMode> {
     await ref
         .read(sharedPreferencesProvider)
         .setString(MemoryPrefsKeys.mode, mode.name);
+  }
+}
+
+final memoryDifficultyProvider =
+    NotifierProvider<MemoryDifficultyNotifier, MemoryDifficulty>(
+      MemoryDifficultyNotifier.new,
+    );
+
+class MemoryDifficultyNotifier extends Notifier<MemoryDifficulty> {
+  @override
+  MemoryDifficulty build() {
+    final name = ref
+        .read(sharedPreferencesProvider)
+        .getString(MemoryPrefsKeys.difficulty);
+    return MemoryDifficulty.values.asNameMap()[name] ?? MemoryDifficulty.normal;
+  }
+
+  Future<void> set(MemoryDifficulty difficulty) async {
+    state = difficulty;
+    await ref
+        .read(sharedPreferencesProvider)
+        .setString(MemoryPrefsKeys.difficulty, difficulty.name);
   }
 }
 

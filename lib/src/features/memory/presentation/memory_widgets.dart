@@ -1,5 +1,6 @@
 import 'package:basic_bible/l10n/app_localizations.dart';
 import 'package:basic_bible/src/features/memory/models/memory_days.dart';
+import 'package:basic_bible/src/features/memory/models/memory_difficulty.dart';
 import 'package:basic_bible/src/features/memory/models/memory_progress.dart';
 import 'package:basic_bible/src/features/memory/models/memory_scheduler.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +18,14 @@ String memoryStatusLabel(
   final due = parseMemoryDay(progress.dueDay)!;
   return t.memoryStatusDueIn(memoryDaysBetween(today, due));
 }
+
+/// The icon for a difficulty: adapting, a workout, fire.
+IconData memoryDifficultyIcon(MemoryDifficulty difficulty) =>
+    switch (difficulty) {
+      MemoryDifficulty.normal => Icons.trending_up_rounded,
+      MemoryDifficulty.hard => Icons.fitness_center_rounded,
+      MemoryDifficulty.extreme => Icons.whatshot_rounded,
+    };
 
 /// One dot per mastery level, filled up to the passage's level.
 class MemoryMasteryDots extends StatelessWidget {

@@ -259,6 +259,22 @@ String foldMemoryWord(String word) {
   return buffer.toString();
 }
 
+/// The start of [word] as written that covers the first [foldedLength]
+/// characters of its folded form: what to show of a word while it is
+/// being typed ("Whoso" for "whoso" typed of "Whosoever").
+String memoryWordPrefix(String word, int foldedLength) {
+  if (foldedLength <= 0) return '';
+  final buffer = StringBuffer();
+  var folded = 0;
+  for (final rune in word.runes) {
+    if (folded >= foldedLength) break;
+    final char = String.fromCharCode(rune);
+    buffer.write(char);
+    folded += foldMemoryWord(char).length;
+  }
+  return buffer.toString();
+}
+
 /// Splits a passage into pieces of at most [maxWords] words, one exercise
 /// each. Pieces end at a verse end or after punctuation where possible, so
 /// they read as phrases, and a short last piece joins the one before.

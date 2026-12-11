@@ -16,8 +16,10 @@ Duolingo-style practice for memorizing Bible passages. Menu → Memory Game
   (with suggestions from memory and note tags) and saves.
 - **Home** (`MemoryHomeScreen`): streak, today's XP against the goal, how
   many passages are memorized; tag chips (`All`, or any of the chosen tags);
-  a Play card with the mode; the passages (swipe to delete, with Undo).
-- **A round** (`MemorySessionScreen`, `/home/memory/play?tag=…&verse=…&mode=…`)
+  a Play card with the mode and the difficulty; the passages (swipe to
+  delete, with Undo).
+- **A round** (`MemorySessionScreen`,
+  `/home/memory/play?tag=…&verse=…&mode=…&difficulty=…`)
   is about 12 exercises with at most 2 new passages, due ones first:
   1. *Read it through*, the first time a passage is played;
   2. *Fill in the blanks* from a word bank with a few wrong choices;
@@ -28,11 +30,47 @@ Duolingo-style practice for memorizing Bible passages. Menu → Memory Game
 
   `Mixed` picks the exercise from the passage's level. Long passages are
   played in chunks of about 16 words.
-- **Hearts**: 5 per round, a mistake costs one; at 0 the round ends and the
-  passage is shown again. Can be turned off (settings sheet).
+- **Hearts**: 5 per round (3 on Extreme), a mistake costs one; at 0 the
+  round ends and the passage is shown again. Can be turned off (settings
+  sheet).
 - **XP and goal**: fill in 5, word order 5, type it 8, +2 for a perfect
-  exercise, +5 for finishing a round. Daily goal 10/20/30/50 XP; a streak
-  counts days with any practice and survives until midnight of the next day.
+  exercise, all times the difficulty's multiplier; +5 for finishing a round.
+  Daily goal 10/20/30/50 XP; a streak counts days with any practice and
+  survives until midnight of the next day.
+
+## Difficulty (`models/memory_difficulty.dart`)
+
+The mode picks *which* exercise; the difficulty picks *how hard* it is. It
+is chosen on the Play card and synced.
+
+| | Normal | Hard | Extreme |
+| --- | --- | --- | --- |
+| Word order | phrases that shrink as the passage is learnt | every word into its own spot | the same, plus 3 decoy words |
+| Type it | first letter of each word | whole words | whole words |
+| Fill in the blanks | blanks grow with the level | at least 55 % blanks, 4 decoys | at least 85 % blanks, 5 decoys |
+| Blanks | sized to the word | sized to the word | all the same width (no length hint) |
+| Hearts | 5 | 5 | 3 |
+| XP | ×1 | ×1.5 | ×2 |
+
+Design notes:
+
+- **Normal adapts, Hard and Extreme don't.** Normal still eases a new
+  passage in (phrases, few blanks); the harder tiers are for passages the
+  player already knows, so they skip the training wheels from the start.
+  Spaced repetition is the same on every tier.
+- **Place every word** (`exercise.placeInSlots`): drag a tile onto a spot,
+  or tap a spot and then a tile; a tap with no spot chosen fills the next
+  empty one. Spots can be filled in any order. A wrong tile costs a heart
+  and the spot shakes; a right one locks in.
+- **Whole words** (`exercise.wholeWords`): letters are checked as they are
+  typed, ignoring case, accents and punctuation; each right letter counts
+  towards accuracy, a wrong one is a mistake, and two misses on a word show
+  it. The current blank shows what has been typed so far.
+- Decoys are words from the player's other passages (and from the other
+  chunks of a long passage), cleaned of punctuation like the real tiles so
+  they don't give themselves away.
+- A Normal round deals exactly what it did before difficulty existed for
+  the same `Random`, so the older tests still replay.
 
 ## Spaced repetition (`models/memory_scheduler.dart`)
 
@@ -52,7 +90,7 @@ it over and over can't rush it to "memorized" (level 5).
 
 | Layer | Files |
 | --- | --- |
-| `models/` | `memory_verse.dart` (passage, labels), `memory_progress.dart`, `memory_activity.dart` (XP per day per device, streak), `memory_text.dart` (tokenizer, chunks), `memory_exercises.dart`, `memory_scheduler.dart`, `memory_days.dart` |
+| `models/` | `memory_verse.dart` (passage, labels), `memory_progress.dart`, `memory_activity.dart` (XP per day per device, streak), `memory_text.dart` (tokenizer, chunks), `memory_exercises.dart`, `memory_difficulty.dart`, `memory_scheduler.dart`, `memory_days.dart` |
 | `application/` | `memory_session.dart` (pure, immutable round engine: hearts, XP, moves return events) |
 | `data/` | `memory_stores.dart` (`PrefsLwwStore`s), `memory_passage_loader.dart`, `memory_sync.dart` |
 | `application/view_models/` | `memory_view_models.dart`, `memory_preferences_view_models.dart`, `memory_session_view_model.dart` |
@@ -79,7 +117,7 @@ kept (`unknownFields`), stamps come from `TrustedClock`, and a file with a
 newer `memorySyncSchema` is left alone. Removing a passage also removes its
 progress (and Undo restores both).
 
-Synced settings: mode, daily goal, hearts (`syncedSettings`). The tag
+Synced settings: mode, difficulty, daily goal, hearts (`syncedSettings`). The tag
 filter stays on the device.
 
 ## Adding an exercise type

@@ -69,6 +69,7 @@ flutter run --profile -d linux --dart-define-from-file=dart_defines.json
 - Memorize verses with the `Memory Game` (Menu), in short Duolingo-style rounds:
   - save a passage (up to 10 verses of one book) from the reader's `Memorize` button, a note's details page, or the game's `Add verse`
   - fill in the blanks from a word bank, put the words in order, or type the first letter of each word; `Mixed` picks the exercise by how well you know the passage
+  - pick a difficulty: Normal adapts to you; Hard has you drag every word into its spot and type whole words; Extreme adds decoy words, hides word lengths and gives 3 hearts (more XP the harder you go)
   - tag passages and play only the tags you pick, or all of them
   - spaced repetition: passages you know come back less often; a daily XP goal and streak; optional hearts
   - synced through Google Drive with the rest of your data

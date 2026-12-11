@@ -1,18 +1,22 @@
 import 'dart:math';
 
 import 'package:basic_bible/src/features/memory/models/memory_days.dart';
+import 'package:basic_bible/src/features/memory/models/memory_difficulty.dart';
 import 'package:basic_bible/src/features/memory/models/memory_exercises.dart';
 import 'package:basic_bible/src/features/memory/models/memory_progress.dart';
 import 'package:basic_bible/src/features/memory/models/memory_scheduler.dart';
 import 'package:basic_bible/src/features/memory/models/memory_text.dart';
 import 'package:basic_bible/src/features/memory/models/memory_verse.dart';
 
-/// Hearts at the start of a game. A wrong answer costs one; at zero the
-/// game ends. They are per game only: never stored, never synced, and they
-/// never stop the player from starting another game.
+/// Hearts at the start of a game on Normal (see
+/// [MemoryDifficulty.startingHearts]). A wrong answer costs one; at zero
+/// the game ends. They are per game only: never stored, never synced, and
+/// they never stop the player from starting another game.
 const int memoryStartingHearts = 5;
 
-/// XP for finishing one exercise, and the bonuses.
+/// XP for finishing one exercise on Normal, and the bonuses. Harder
+/// difficulties multiply the exercise XP and the perfect bonus
+/// ([memoryExerciseXpFor]).
 const Map<MemoryExerciseKind, int> memoryExerciseXp = {
   MemoryExerciseKind.learn: 0,
   MemoryExerciseKind.fillBlanks: 5,
@@ -25,6 +29,12 @@ const int memorySessionBonusXp = 5;
 /// About how many exercises one game holds (a few minutes of play).
 const int memorySessionExerciseTarget = 12;
 
+/// XP for finishing [exercise], with the perfect bonus when [perfect].
+int memoryExerciseXpFor(MemoryExercise exercise, {required bool perfect}) =>
+    exercise.difficulty.scaleXp(
+      memoryExerciseXp[exercise.kind]! + (perfect ? memoryPerfectBonusXp : 0),
+    );
+
 /// Plans one game: the passages [pickMemorySessionVerses] chooses (or only
 /// [onlyVerseId]), each with its exercises, until about
 /// [memorySessionExerciseTarget] exercises.
@@ -36,6 +46,7 @@ List<MemoryExercise> planMemorySession({
   required Random random,
   Iterable<String> tags = const [],
   String? onlyVerseId,
+  MemoryDifficulty difficulty = MemoryDifficulty.normal,
 }) {
   final live = [
     for (final verse in verses)
@@ -60,6 +71,7 @@ List<MemoryExercise> planMemorySession({
         verse: verse,
         level: progress[verse.id]?.level ?? 0,
         mode: mode,
+        difficulty: difficulty,
         random: random,
         otherWords: [
           for (final other in live)
@@ -114,10 +126,13 @@ class MemorySessionState {
     required this.hearts,
     this.index = 0,
     this.answered = 0,
+    this.filled = const {},
     this.usedTiles = const {},
     this.wrongTile,
+    this.wrongSlot,
     this.wrongCount = 0,
     this.typeMisses = 0,
+    this.typed = '',
     this.exerciseMistakes = 0,
     this.xp = 0,
     this.exercisesDone = 0,
@@ -129,9 +144,10 @@ class MemorySessionState {
   factory MemorySessionState.start(
     List<MemoryExercise> exercises, {
     required bool heartsEnabled,
+    MemoryDifficulty difficulty = MemoryDifficulty.normal,
   }) => MemorySessionState(
     exercises: exercises,
-    hearts: heartsEnabled ? memoryStartingHearts : null,
+    hearts: heartsEnabled ? difficulty.startingHearts : null,
     status: exercises.isEmpty
         ? MemorySessionStatus.finished
         : MemorySessionStatus.playing,
@@ -142,15 +158,27 @@ class MemorySessionState {
 
   /// Right answers so far in the current exercise.
   final int answered;
+
+  /// Which answers (indexes into [MemoryExercise.answerKeys]) are given.
+  /// The first [answered] in order, except when placing words into their
+  /// spots, which can be filled in any order.
+  final Set<int> filled;
   final Set<int> usedTiles;
 
   /// The tile of the last wrong answer, and a counter that changes with
   /// every wrong answer, so the screen can shake the same tile twice.
   final int? wrongTile;
+
+  /// The spot the last wrong word was put into.
+  final int? wrongSlot;
   final int wrongCount;
 
   /// Wrong letters on the current word in "Type it".
   final int typeMisses;
+
+  /// "Type it" with whole words: the current word's letters typed so far,
+  /// folded ([foldMemoryWord]).
+  final String typed;
   final int exerciseMistakes;
 
   /// Hearts left; null when hearts are turned off.
@@ -165,6 +193,15 @@ class MemorySessionState {
 
   MemoryExercise? get current =>
       index < exercises.length ? exercises[index] : null;
+
+  /// The answer asked for next: the first one not given yet.
+  int get nextAnswer {
+    final count = current?.answerCount ?? 0;
+    for (var i = 0; i < count; i++) {
+      if (!filled.contains(i)) return i;
+    }
+    return count;
+  }
 
   /// 0..1 through the game, for the progress bar.
   double get progress {
@@ -181,11 +218,15 @@ class MemorySessionState {
   MemorySessionState _copy({
     int? index,
     int? answered,
+    Set<int>? filled,
     Set<int>? usedTiles,
     int? wrongTile,
     bool clearWrongTile = false,
+    int? wrongSlot,
+    bool clearWrongSlot = false,
     int? wrongCount,
     int? typeMisses,
+    String? typed,
     int? exerciseMistakes,
     int? hearts,
     int? xp,
@@ -197,10 +238,13 @@ class MemorySessionState {
     exercises: exercises,
     index: index ?? this.index,
     answered: answered ?? this.answered,
+    filled: filled ?? this.filled,
     usedTiles: usedTiles ?? this.usedTiles,
     wrongTile: clearWrongTile ? null : wrongTile ?? this.wrongTile,
+    wrongSlot: clearWrongSlot ? null : wrongSlot ?? this.wrongSlot,
     wrongCount: wrongCount ?? this.wrongCount,
     typeMisses: typeMisses ?? this.typeMisses,
+    typed: typed ?? this.typed,
     exerciseMistakes: exerciseMistakes ?? this.exerciseMistakes,
     hearts: hearts ?? this.hearts,
     xp: xp ?? this.xp,
@@ -210,24 +254,36 @@ class MemorySessionState {
     status: status ?? this.status,
   );
 
-  /// The player tapped bank tile [tile].
-  MemorySessionMove tapTile(int tile) {
+  /// The player tapped bank tile [tile]: it goes to the next answer.
+  MemorySessionMove tapTile(int tile) => placeTile(tile, nextAnswer);
+
+  /// The player put bank tile [tile] into spot [slot] (an index into
+  /// [MemoryExercise.answerKeys]). Only exercises that place every word
+  /// take a spot out of order; elsewhere it must be [nextAnswer].
+  MemorySessionMove placeTile(int tile, int slot) {
     final exercise = current;
     if (status != MemorySessionStatus.playing ||
         exercise == null ||
+        exercise.kind == MemoryExerciseKind.typeIt ||
         tile < 0 ||
         tile >= exercise.tiles.length ||
-        usedTiles.contains(tile)) {
+        usedTiles.contains(tile) ||
+        slot < 0 ||
+        slot >= exercise.answerCount ||
+        filled.contains(slot) ||
+        (!exercise.placeInSlots && slot != nextAnswer)) {
       return MemorySessionMove(this);
     }
-    if (exercise.tiles[tile].key == exercise.answerKeys[answered]) {
-      return _right(usedTiles: {...usedTiles, tile});
+    if (exercise.tiles[tile].key == exercise.answerKeys[slot]) {
+      return _right(slot: slot, usedTiles: {...usedTiles, tile});
     }
-    return _wrong(tile: tile);
+    return _wrong(tile: tile, slot: exercise.placeInSlots ? slot : null);
   }
 
-  /// The player typed [letter] in "Type it". Two wrong letters on one word
-  /// show the word (it still counts as a mistake each time).
+  /// The player typed [letter] in "Type it": the first letter of the next
+  /// word, or with whole words the next letter of it. Two wrong letters on
+  /// one word show the word (each still counts as a mistake). Punctuation
+  /// and apostrophes are skipped, as they are in the answers.
   MemorySessionMove typeLetter(String letter) {
     final exercise = current;
     if (status != MemorySessionStatus.playing ||
@@ -235,16 +291,33 @@ class MemorySessionState {
         exercise.kind != MemoryExerciseKind.typeIt) {
       return MemorySessionMove(this);
     }
-    final typed = foldMemoryWord(letter);
-    if (typed.isEmpty) return MemorySessionMove(this);
-    if (typed[0] == exercise.answerKeys[answered]) return _right();
+    final folded = foldMemoryWord(letter);
+    if (folded.isEmpty) return MemorySessionMove(this);
+    final slot = nextAnswer;
+    final target = exercise.answerKeys[slot];
+    if (!exercise.wholeWords) {
+      return folded[0] == target ? _right(slot: slot) : _typedWrong(slot);
+    }
+    final soFar = typed + folded;
+    if (soFar == target) return _right(slot: slot);
+    if (target.startsWith(soFar)) {
+      // A right letter: counted, so accuracy is per letter and one typo in
+      // a long word is not a whole wrong word.
+      return MemorySessionMove(
+        _copy(typed: soFar, tally: _tallied(correct: 1), clearWrongTile: true),
+      );
+    }
+    return _typedWrong(slot);
+  }
+
+  MemorySessionMove _typedWrong(int slot) {
     final move = _wrong(tile: null);
     if (move.state.status != MemorySessionStatus.playing ||
         move.state.typeMisses < 2) {
       return move;
     }
     // Revealed: move on without another penalty.
-    final revealed = move.state._advance();
+    final revealed = move.state._advance(slot);
     return MemorySessionMove(revealed.state, [
       ...move.events,
       ...revealed.events,
@@ -268,30 +341,43 @@ class MemorySessionState {
     return _nextExercise();
   }
 
-  MemorySessionMove _right({Set<int>? usedTiles}) {
+  /// [tally] with the current passage's counts raised.
+  Map<String, MemoryTally> _tallied({int correct = 0, int mistakes = 0}) {
     final verseId = current!.verse.id;
     final before = tally[verseId] ?? (correct: 0, mistakes: 0);
-    final next = _copy(
-      usedTiles: usedTiles,
-      tally: {
-        ...tally,
-        verseId: (correct: before.correct + 1, mistakes: before.mistakes),
-      },
-      clearWrongTile: true,
-    );
-    return next._advance();
+    return {
+      ...tally,
+      verseId: (
+        correct: before.correct + correct,
+        mistakes: before.mistakes + mistakes,
+      ),
+    };
   }
 
-  /// One answer further; finishes the exercise after the last one.
-  MemorySessionMove _advance() {
+  MemorySessionMove _right({required int slot, Set<int>? usedTiles}) {
+    final next = _copy(
+      usedTiles: usedTiles,
+      tally: _tallied(correct: 1),
+      clearWrongTile: true,
+      clearWrongSlot: true,
+    );
+    return next._advance(slot);
+  }
+
+  /// Answer [slot] given; finishes the exercise after the last one.
+  MemorySessionMove _advance(int slot) {
     final exercise = current!;
     final answered = this.answered + 1;
+    final filled = {...this.filled, slot};
     if (answered < exercise.answerCount) {
-      return MemorySessionMove(_copy(answered: answered, typeMisses: 0));
+      return MemorySessionMove(
+        _copy(answered: answered, filled: filled, typeMisses: 0, typed: ''),
+      );
     }
-    final earned =
-        memoryExerciseXp[exercise.kind]! +
-        (exerciseMistakes == 0 ? memoryPerfectBonusXp : 0);
+    final earned = memoryExerciseXpFor(
+      exercise,
+      perfect: exerciseMistakes == 0,
+    );
     final events = <MemorySessionEvent>[MemoryXpEarned(earned)];
     var leveledUp = this.leveledUp;
     if (_isLastOfVerse(index)) {
@@ -308,7 +394,9 @@ class MemorySessionState {
     return MemorySessionMove(
       _copy(
         answered: answered,
+        filled: filled,
         typeMisses: 0,
+        typed: '',
         xp: xp + earned,
         exercisesDone: exercisesDone + 1,
         leveledUp: leveledUp,
@@ -318,21 +406,19 @@ class MemorySessionState {
     );
   }
 
-  MemorySessionMove _wrong({required int? tile}) {
+  MemorySessionMove _wrong({required int? tile, int? slot}) {
     final verseId = current!.verse.id;
-    final before = tally[verseId] ?? (correct: 0, mistakes: 0);
     final hearts = this.hearts == null ? null : this.hearts! - 1;
     final next = _copy(
       wrongTile: tile,
       clearWrongTile: tile == null,
+      wrongSlot: slot,
+      clearWrongSlot: slot == null,
       wrongCount: wrongCount + 1,
       typeMisses: typeMisses + 1,
       exerciseMistakes: exerciseMistakes + 1,
       hearts: hearts,
-      tally: {
-        ...tally,
-        verseId: (correct: before.correct, mistakes: before.mistakes + 1),
-      },
+      tally: _tallied(mistakes: 1),
     );
     if (hearts != null && hearts <= 0) {
       return MemorySessionMove(

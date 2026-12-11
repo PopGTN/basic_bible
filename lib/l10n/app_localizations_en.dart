@@ -2534,4 +2534,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memoryUndo => 'Undo';
+
+  @override
+  String get memoryDifficultyLabel => 'Difficulty';
+
+  @override
+  String get memoryDifficultyNormal => 'Normal';
+
+  @override
+  String get memoryDifficultyHard => 'Hard';
+
+  @override
+  String get memoryDifficultyExtreme => 'Extreme';
+
+  @override
+  String get memoryDifficultyNormalHint => 'Adapts to how well you know each verse.';
+
+  @override
+  String get memoryDifficultyHardHint => 'Drag every word into its spot, type whole words, more blanks. 1.5× XP.';
+
+  @override
+  String get memoryDifficultyExtremeHint => 'Hard, plus decoy words, no word-length hints and 3 hearts instead of 5. 2× XP.';
+
+  @override
+  String get memoryPlaceTitle => 'Put each word in its place';
+
+  @override
+  String get memoryPlaceHint => 'Drag a word into its spot, or tap a spot and then a word.';
+
+  @override
+  String get memoryTypeWordsTitle => 'Type each word';
+
+  @override
+  String get memoryTypeWordFieldLabel => 'The next word';
+
+  @override
+  String get memoryBlankSelected => 'Blank, selected';
 }

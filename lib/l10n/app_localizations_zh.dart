@@ -2518,4 +2518,40 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get memoryUndo => '撤销';
+
+  @override
+  String get memoryDifficultyLabel => '难度';
+
+  @override
+  String get memoryDifficultyNormal => '普通';
+
+  @override
+  String get memoryDifficultyHard => '困难';
+
+  @override
+  String get memoryDifficultyExtreme => '极限';
+
+  @override
+  String get memoryDifficultyNormalHint => '根据你对每节经文的熟悉程度调整。';
+
+  @override
+  String get memoryDifficultyHardHint => '每个词都要拖到正确位置，输入完整的词，空白更多。1.5 倍 XP。';
+
+  @override
+  String get memoryDifficultyExtremeHint => '在困难的基础上加入干扰词，不提示词长，红心从 5 颗减为 3 颗。2 倍 XP。';
+
+  @override
+  String get memoryPlaceTitle => '把每个词放到正确位置';
+
+  @override
+  String get memoryPlaceHint => '把词拖到它的位置，或先点空白再点词。';
+
+  @override
+  String get memoryTypeWordsTitle => '输入每个词';
+
+  @override
+  String get memoryTypeWordFieldLabel => '下一个词';
+
+  @override
+  String get memoryBlankSelected => '空白，已选中';
 }

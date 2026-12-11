@@ -90,6 +90,7 @@ class MemorySessionScreen extends ConsumerWidget {
               state: state,
               reference: memoryVerseLabel(state.current!.verse, books: books),
               onTapTile: game.tapTile,
+              onPlaceTile: game.placeTile,
               onLetter: game.typeLetter,
               onContinue: state.current!.kind == MemoryExerciseKind.learn
                   ? game.finishLearning
@@ -157,6 +158,7 @@ class _Playing extends StatelessWidget {
     required this.state,
     required this.reference,
     required this.onTapTile,
+    required this.onPlaceTile,
     required this.onLetter,
     required this.onContinue,
   });
@@ -164,6 +166,7 @@ class _Playing extends StatelessWidget {
   final MemorySessionState state;
   final String reference;
   final ValueChanged<int> onTapTile;
+  final void Function(int tile, int slot) onPlaceTile;
   final ValueChanged<String> onLetter;
   final VoidCallback onContinue;
 
@@ -190,6 +193,7 @@ class _Playing extends StatelessWidget {
                     state: state,
                     reference: reference,
                     onTapTile: onTapTile,
+                    onPlaceTile: onPlaceTile,
                     onLetter: onLetter,
                   ),
                 ),
