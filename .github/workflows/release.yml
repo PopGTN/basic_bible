@@ -1,11 +1,13 @@
-# Builds Android, Windows, Linux and macOS and attaches them to a draft
-# GitHub release. Push a tag matching pubspec.yaml's version to run it:
+# Builds Android, Windows, Linux and macOS and publishes them as a GitHub
+# release, automatically, whenever Stable is pushed with a new version:
 #
-#   git tag v0.2.0 && git push origin v0.2.0
+#   1. bump `version:` in pubspec.yaml (e.g. 0.2.0) and merge to Stable
+#   2. push Stable: the release "v0.2.0" appears under Releases when done
 #
-# Review the draft on GitHub (Releases), then publish it. "Run workflow" on
-# the Actions tab builds everything without a release (artifacts only), to
-# try a branch.
+# Pushes to Stable whose version already has a release build nothing, so
+# fixes can land on Stable freely and ship with the next version bump.
+# "Run workflow" on the Actions tab builds any branch without releasing
+# (files are attached to the run as artifacts), to try a branch first.
 #
 # Repository secrets (Settings → Secrets and variables → Actions):
 #   HYMNALS_TOKEN                fine-grained token, Contents: read-only, on
@@ -19,7 +21,7 @@ name: Release
 
 on:
   push:
-    tags: ["v*"]
+    branches: [Stable]
   workflow_dispatch:
 
 permissions:
@@ -40,7 +42,42 @@ env:
   HYMNALS_ANDROID_WINDOWS_MAC: "bhb nbhb"
 
 jobs:
+  # Decides whether this run builds, and whether it releases.
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      build: ${{ steps.plan.outputs.build }}
+      release: ${{ steps.plan.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: pubspec.yaml
+          sparse-checkout-cone-mode: false
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version=$(sed -n 's/^version: *\([^+ ]*\).*/\1/p' pubspec.yaml)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            echo "Test build of $GITHUB_REF_NAME ($version), no release."
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          elif gh release view "v$version" > /dev/null 2>&1; then
+            echo "::notice::v$version is already released; bump version in pubspec.yaml to release again. Nothing to build."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Releasing v$version."
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
   android:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -98,6 +135,8 @@ jobs:
           if-no-files-found: error
 
   linux:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -139,6 +178,8 @@ jobs:
           if-no-files-found: error
 
   windows:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
     runs-on: windows-latest
     timeout-minutes: 45
     defaults:
@@ -186,6 +227,8 @@ jobs:
           if-no-files-found: error
 
   macos:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
@@ -219,8 +262,8 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: github.ref_type == 'tag'
-    needs: [android, linux, windows, macos]
+    needs: [plan, android, linux, windows, macos]
+    if: needs.plan.outputs.release == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -229,10 +272,11 @@ jobs:
         with:
           path: dist
           merge-multiple: true
-      - name: Create draft release
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.plan.outputs.version }}
         run: |
           cat > notes.md <<'EOF'
           ## Downloads
@@ -243,6 +287,7 @@ jobs:
           - **macOS:** unzip `…-macos.zip` and move `basic_bible.app` to Applications. The app isn't notarized by Apple, so the first time right-click it → Open → Open (or System Settings → Privacy & Security → Open Anyway).
 
           EOF
-          gh release create "$GITHUB_REF_NAME" dist/* \
-            --draft --verify-tag --title "Basic Bible ${GITHUB_REF_NAME#v}" \
+          # Creates tag v$VERSION on the commit that was built.
+          gh release create "v$VERSION" dist/* \
+            --target "$GITHUB_SHA" --title "Basic Bible $VERSION" \
             --notes-file notes.md --generate-notes

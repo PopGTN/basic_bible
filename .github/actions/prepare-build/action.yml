@@ -38,12 +38,6 @@ runs:
       shell: bash
       run: |
         name=$(sed -n 's/^version: *\([^+ ]*\).*/\1/p' pubspec.yaml)
-        # A tag must match pubspec.yaml, so a release is never labelled with
-        # one version while the app reports another.
-        if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$name" ]]; then
-          echo "::error::Tag $GITHUB_REF_NAME does not match pubspec.yaml version $name (expected v$name)"
-          exit 1
-        fi
         # run_number only grows, so every build can update the one before it.
         echo "build-name=$name" >> "$GITHUB_OUTPUT"
         echo "build-number=${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
