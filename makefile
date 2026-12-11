@@ -24,8 +24,7 @@ WEB_DEFINES := --dart-define=GOOGLE_WEB_CLIENT_ID=$(GOOGLE_WEB_CLIENT_ID)
 # /.well-known/assetlinks.json so Android opens shared links
 # (https://$(CUSTOM_DOMAIN)/bible/...) straight in the app. Include every key
 # people's installs are signed with (e.g. Google Play's app-signing key too).
-# `make android-fingerprint` prints the local debug key's, which release
-# builds use until a release signing config is added.
+# `make android-fingerprint` prints the release key's (android/key.properties).
 ANDROID_PACKAGE := ca.joshuamc.basic_bible
 ANDROID_CERT_SHA256 ?=
 
@@ -90,12 +89,20 @@ deploy:
 	@echo "Finished deploy: $(GITHUB_REPO)"
 	@echo "Flutter web URL: https://$(GITHUB_USER).github.io/$(OUTPUT)/"
 
-# Prints the SHA-256 fingerprint of this machine's Android debug key (what
-# release builds are signed with for now), for ANDROID_CERT_SHA256.
+# Prints the SHA-256 fingerprint of the key Android builds are signed with,
+# for ANDROID_CERT_SHA256: the release key from android/key.properties, or
+# this machine's debug key when that file is missing. The password goes
+# through the environment, not the command line, so `ps` never shows it.
 android-fingerprint:
-	@keytool -list -v -keystore $(HOME)/.android/debug.keystore \
-		-alias androiddebugkey -storepass android -keypass android \
-		| sed -n 's/^.*SHA256: *//p'
+	@if [ -f android/key.properties ]; then \
+		prop() { sed -n "s/^$$1=//p" android/key.properties; }; \
+		STOREPASS="$$(prop storePassword)" keytool -list -v \
+			-keystore "$$(prop storeFile)" -alias "$$(prop keyAlias)" \
+			-storepass:env STOREPASS; \
+	else \
+		keytool -list -v -keystore $(HOME)/.android/debug.keystore \
+			-alias androiddebugkey -storepass android; \
+	fi | sed -n 's/^.*SHA256: *//p'
 
 # Runs the web app locally with Google sync configured.
 run-web:

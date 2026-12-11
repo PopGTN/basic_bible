@@ -6,7 +6,17 @@
 	<true/>
 	<key>com.apple.security.cs.allow-jit</key>
 	<true/>
+	<!-- Translation downloads, catalog, Google Drive sync. -->
+	<key>com.apple.security.network.client</key>
+	<true/>
+	<!-- Google sign-in catches the browser redirect on a localhost port. -->
 	<key>com.apple.security.network.server</key>
+	<true/>
+	<!-- Importing/exporting hymnals, Bibles and note backups via file dialogs. -->
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
+	<!-- Printing hymns. -->
+	<key>com.apple.security.print</key>
 	<true/>
 </dict>
 </plist>

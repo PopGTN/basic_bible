@@ -1,0 +1,248 @@
+# Builds Android, Windows, Linux and macOS and attaches them to a draft
+# GitHub release. Push a tag matching pubspec.yaml's version to run it:
+#
+#   git tag v0.2.0 && git push origin v0.2.0
+#
+# Review the draft on GitHub (Releases), then publish it. "Run workflow" on
+# the Actions tab builds everything without a release (artifacts only), to
+# try a branch.
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   HYMNALS_TOKEN                fine-grained token, Contents: read-only, on
+#                                PopGTN/basic_bible_hymnals only
+#   ANDROID_KEYSTORE_BASE64      base64 of the release .jks (`base64 -w0 file`)
+#   ANDROID_KEYSTORE_PASSWORD    store password (= key password, alias upload)
+#   GOOGLE_WEB_CLIENT_ID         Android sign-in (server client id)
+#   GOOGLE_DESKTOP_CLIENT_ID     Windows/Linux/macOS sign-in ("Desktop app"
+#   GOOGLE_DESKTOP_CLIENT_SECRET   client; not confidential, ships in the app)
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Keep in step with the Flutter used locally (pubspec.lock is resolved
+  # against its SDK packages).
+  FLUTTER_VERSION: "3.50.3"
+  # John Ritchie Ltd's permission covers BHB everywhere we ship, and NBHB on
+  # Android, Windows and Mac only. Linux (like web) gets BHB alone until NBHB
+  # is confirmed for it.
+  HYMNALS_WITH_PERMISSION_FOR_ALL: "bhb"
+  HYMNALS_ANDROID_WINDOWS_MAC: "bhb nbhb"
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - id: prep
+        uses: ./.github/actions/prepare-build
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          hymnals: ${{ env.HYMNALS_ANDROID_WINDOWS_MAC }}
+          hymnals-token: ${{ secrets.HYMNALS_TOKEN }}
+
+      # Without the key the build would silently fall back to the debug key,
+      # and the release could never update an installed app.
+      - name: Install signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [[ -z "$KEYSTORE_BASE64" || -z "$KEYSTORE_PASSWORD" ]]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD secrets are not set"
+            exit 1
+          fi
+          keystore="$RUNNER_TEMP/upload.jks"
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          {
+            echo "storeFile=$keystore"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=upload"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+          } > android/key.properties
+
+      - name: Build APK and App Bundle
+        env:
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+        run: |
+          args=(--release
+            --build-name=${{ steps.prep.outputs.build-name }}
+            --build-number=${{ steps.prep.outputs.build-number }}
+            --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID")
+          flutter build apk "${args[@]}"
+          flutter build appbundle "${args[@]}"
+          mkdir dist
+          version=${{ steps.prep.outputs.build-name }}
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/basic-bible-$version-android.apk"
+          cp build/app/outputs/bundle/release/app-release.aab "dist/basic-bible-$version-android.aab"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: dist/*
+          if-no-files-found: error
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev \
+            libstdc++-12-dev libsecret-1-dev libjsoncpp-dev
+      - id: prep
+        uses: ./.github/actions/prepare-build
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          hymnals: ${{ env.HYMNALS_WITH_PERMISSION_FOR_ALL }}
+          hymnals-token: ${{ secrets.HYMNALS_TOKEN }}
+      # Optional native USFM parser (the app falls back to the Dart one).
+      # CMake only runs a debug `cargo build`; it installs target/release
+      # after target/debug, so building release first ships the fast one.
+      - name: Build native USFM parser
+        run: cargo build --release --manifest-path native/usfm_parser/Cargo.toml
+      - name: Build
+        env:
+          CLIENT_ID: ${{ secrets.GOOGLE_DESKTOP_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.GOOGLE_DESKTOP_CLIENT_SECRET }}
+        run: |
+          flutter build linux --release \
+            --build-name=${{ steps.prep.outputs.build-name }} \
+            --build-number=${{ steps.prep.outputs.build-number }} \
+            --dart-define=GOOGLE_DESKTOP_CLIENT_ID="$CLIENT_ID" \
+            --dart-define=GOOGLE_DESKTOP_CLIENT_SECRET="$CLIENT_SECRET"
+          mkdir dist
+          tar -C build/linux/x64/release/bundle -czf \
+            "dist/basic-bible-${{ steps.prep.outputs.build-name }}-linux-x64.tar.gz" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/*
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - id: prep
+        uses: ./.github/actions/prepare-build
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          hymnals: ${{ env.HYMNALS_ANDROID_WINDOWS_MAC }}
+          hymnals-token: ${{ secrets.HYMNALS_TOKEN }}
+      # Optional native USFM parser (the app falls back to the Dart one).
+      # CMake only runs a debug `cargo build`; it installs target/release
+      # after target/debug, so building release first ships the fast one.
+      - name: Build native USFM parser
+        run: cargo build --release --manifest-path native/usfm_parser/Cargo.toml
+      - name: Build
+        env:
+          CLIENT_ID: ${{ secrets.GOOGLE_DESKTOP_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.GOOGLE_DESKTOP_CLIENT_SECRET }}
+        run: |
+          flutter build windows --release \
+            --build-name=${{ steps.prep.outputs.build-name }} \
+            --build-number=${{ steps.prep.outputs.build-number }} \
+            --dart-define=GOOGLE_DESKTOP_CLIENT_ID="$CLIENT_ID" \
+            --dart-define=GOOGLE_DESKTOP_CLIENT_SECRET="$CLIENT_SECRET"
+      - name: Package
+        shell: pwsh
+        run: |
+          $release = "build\windows\x64\runner\Release"
+          # Ship the Visual C++ runtime next to the exe so the app starts on
+          # PCs that never installed the redistributable.
+          foreach ($dll in "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll") {
+            Copy-Item "$env:WINDIR\System32\$dll" $release
+          }
+          New-Item -ItemType Directory dist | Out-Null
+          Compress-Archive -Path "$release\*" `
+            -DestinationPath "dist\basic-bible-${{ steps.prep.outputs.build-name }}-windows-x64.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - id: prep
+        uses: ./.github/actions/prepare-build
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          hymnals: ${{ env.HYMNALS_ANDROID_WINDOWS_MAC }}
+          hymnals-token: ${{ secrets.HYMNALS_TOKEN }}
+      # Ad-hoc signed (no Apple developer account), universal (Intel + Apple
+      # silicon). macOS warns on first launch; see the release notes.
+      - name: Build
+        env:
+          CLIENT_ID: ${{ secrets.GOOGLE_DESKTOP_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.GOOGLE_DESKTOP_CLIENT_SECRET }}
+        run: |
+          flutter build macos --release \
+            --build-name=${{ steps.prep.outputs.build-name }} \
+            --build-number=${{ steps.prep.outputs.build-number }} \
+            --dart-define=GOOGLE_DESKTOP_CLIENT_ID="$CLIENT_ID" \
+            --dart-define=GOOGLE_DESKTOP_CLIENT_SECRET="$CLIENT_SECRET"
+          mkdir dist
+          # ditto keeps the bundle's symlinks and signature intact (zip doesn't).
+          ditto -c -k --keepParent build/macos/Build/Products/Release/basic_bible.app \
+            "dist/basic-bible-${{ steps.prep.outputs.build-name }}-macos.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [android, linux, windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > notes.md <<'EOF'
+          ## Downloads
+
+          - **Android:** `…-android.apk` (open it on your phone and allow installing from your browser). The `.aab` is for app stores.
+          - **Windows:** unzip `…-windows-x64.zip` anywhere and run `basic_bible.exe`. Windows SmartScreen may warn the first time: More info → Run anyway.
+          - **Linux:** extract `…-linux-x64.tar.gz` and run `./basic_bible`. Needs GTK 3 and libsecret (installed on most desktops).
+          - **macOS:** unzip `…-macos.zip` and move `basic_bible.app` to Applications. The app isn't notarized by Apple, so the first time right-click it → Open → Open (or System Settings → Privacy & Security → Open Anyway).
+
+          EOF
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --draft --verify-tag --title "Basic Bible ${GITHUB_REF_NAME#v}" \
+            --notes-file notes.md --generate-notes
