@@ -74,7 +74,7 @@ runs:
       uses: actions/checkout@v4
       with:
         repository: PopGTN/bible_parser_flutter
-        ref: 5000a851735e112a6a4e91c98588f8106776cef6
+        ref: 5cff9a24ed33f88e06ccbdd360bc7e60d5bb601a
         path: .ci-deps/bible_parser_flutter
 
     - name: Place parser next to the app
