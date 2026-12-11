@@ -2221,4 +2221,301 @@ class AppLocalizationsZh extends AppLocalizations {
   String syncSignedInAs(Object email) {
     return '已登录为 $email。您的笔记将会同步。';
   }
+
+  @override
+  String get menuMemoryGame => '背经游戏';
+
+  @override
+  String get syncTypeMemoryVerses => '背诵经文';
+
+  @override
+  String get syncTypeMemoryVersesSubtitle => '正在背诵的经文，以及标签、进度和连续天数';
+
+  @override
+  String get deleteDataMemoryVersesHint => '包括游戏进度和连续天数';
+
+  @override
+  String get memorizeAction => '背诵';
+
+  @override
+  String memoryVerseLimit(int count) {
+    return '一段背诵经文最多 $count 节';
+  }
+
+  @override
+  String get memoryOneBookOnly => '请选择同一卷书中的经文来背诵';
+
+  @override
+  String get memoryAddTitle => '添加背诵经文';
+
+  @override
+  String get memoryChoosePassage => '选择经文';
+
+  @override
+  String get memoryThroughVerse => '到第几节';
+
+  @override
+  String get memoryWhichVerses => '哪些经文？';
+
+  @override
+  String get memoryTagsLabel => '标签';
+
+  @override
+  String get memoryTagsHint => '添加标签，例如“安慰”或“诗篇”';
+
+  @override
+  String get memoryTextUnavailable => '本设备上的圣经中没有这段经文。';
+
+  @override
+  String get memoryAddedMessage => '已添加到背经游戏';
+
+  @override
+  String get memoryAlreadySavedMessage => '已在背经游戏中';
+
+  @override
+  String get memoryOpenAction => '打开';
+
+  @override
+  String get memoryEmptyTitle => '还没有背诵经文';
+
+  @override
+  String get memoryEmptyMessage => '在圣经中选择经文并点按“背诵”，或在此添加。';
+
+  @override
+  String get memoryAddVerseAction => '添加经文';
+
+  @override
+  String get memoryPlayAction => '开始';
+
+  @override
+  String get memoryAllTags => '全部';
+
+  @override
+  String memoryDueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 段经文需要复习',
+      zero: '没有需要复习的经文',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String memoryNewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 段新经文',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String memoryStreakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '连续 $count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String memoryXpToday(int xp, int goal) {
+    return '今天 $xp / $goal XP';
+  }
+
+  @override
+  String memoryMasteredCount(int count) {
+    return '已背熟 $count';
+  }
+
+  @override
+  String get memoryModeMixed => '混合';
+
+  @override
+  String get memoryModeFillBlanks => '填空';
+
+  @override
+  String get memoryModeWordOrder => '排序';
+
+  @override
+  String get memoryModeTypeIt => '输入';
+
+  @override
+  String get memoryStatusNew => '新';
+
+  @override
+  String get memoryStatusDue => '今天复习';
+
+  @override
+  String memoryStatusDueIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 天后复习',
+      one: '明天复习',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String memoryLevelSemantics(int level, int max) {
+    return '第 $level 级，共 $max 级';
+  }
+
+  @override
+  String get memoryRemovedMessage => '已删除背诵经文';
+
+  @override
+  String get memorySettingsTitle => '游戏设置';
+
+  @override
+  String get memoryDailyGoalLabel => '每日目标';
+
+  @override
+  String memoryXpAmount(int xp) {
+    return '$xp XP';
+  }
+
+  @override
+  String get memoryHeartsLabel => '红心';
+
+  @override
+  String get memoryHeartsSubtitle => '每次答错扣一颗红心，红心用完游戏结束';
+
+  @override
+  String get memoryNoVersesForTags => '没有带这些标签的背诵经文';
+
+  @override
+  String get memoryPractiseVerseAction => '练习这段经文';
+
+  @override
+  String memoryPlayedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已练习 $count 次',
+      zero: '尚未练习',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryLearnTitle => '先读一遍';
+
+  @override
+  String get memoryLearnHint => '大声读一遍，然后继续。';
+
+  @override
+  String get memoryFillTitle => '填空';
+
+  @override
+  String get memoryOrderTitle => '按顺序排列';
+
+  @override
+  String get memoryTypeTitle => '输入每个词的首字母';
+
+  @override
+  String memoryPartOf(int index, int count) {
+    return '第 $index 部分，共 $count 部分';
+  }
+
+  @override
+  String get memoryContinue => '继续';
+
+  @override
+  String get memoryPerfect => '完美！';
+
+  @override
+  String get memoryWellDone => '做得好';
+
+  @override
+  String memoryMistakes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '错 $count 次',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryOutOfHeartsTitle => '红心用完了';
+
+  @override
+  String get memoryOutOfHeartsMessage => '再读一遍经文，然后重试。';
+
+  @override
+  String get memoryTryAgain => '再试一次';
+
+  @override
+  String get memoryDone => '完成';
+
+  @override
+  String get memorySessionCompleteTitle => '完成本轮！';
+
+  @override
+  String memoryXpEarned(int xp) {
+    return '+$xp XP';
+  }
+
+  @override
+  String memoryAccuracy(int percent) {
+    return '正确率 $percent%';
+  }
+
+  @override
+  String memoryLeveledUp(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 段经文升级',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryGoalReached => '已达成每日目标！';
+
+  @override
+  String get memoryQuitTitle => '退出本轮游戏？';
+
+  @override
+  String get memoryQuitMessage => '已获得的 XP 会保留。';
+
+  @override
+  String get memoryQuitAction => '退出';
+
+  @override
+  String get memoryKeepPlaying => '继续玩';
+
+  @override
+  String memoryHeartsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '剩余 $count 颗红心',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryTypeFieldLabel => '下一个词的首字母';
+
+  @override
+  String get memoryBlank => '空白';
+
+  @override
+  String get memoryCorrect => '正确';
+
+  @override
+  String get memoryNotQuite => '不太对';
+
+  @override
+  String get memoryNothingToPlay => '这里还没有可以练习的经文。';
+
+  @override
+  String get memoryUndo => '撤销';
 }

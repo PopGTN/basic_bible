@@ -67,6 +67,12 @@ flutter run --profile -d linux --dart-define-from-file=dart_defines.json
   - notes with connected highlight colors
 - Link extra verses to a personal note and preserve the translation label used when each verse was added.
 - Browse and edit saved personal notes/highlights from a dedicated `Notes` screen, filtered by type, tag, translation, and date (created or last modified).
+- Memorize verses with the `Memory Game` (Menu), in short Duolingo-style rounds:
+  - save a passage (up to 10 verses of one book) from the reader's `Memorize` button, a note's details page, or the game's `Add verse`
+  - fill in the blanks from a word bank, put the words in order, or type the first letter of each word; `Mixed` picks the exercise by how well you know the passage
+  - tag passages and play only the tags you pick, or all of them
+  - spaced repetition: passages you know come back less often; a daily XP goal and streak; optional hearts
+  - synced through Google Drive with the rest of your data
 - Use multiple themes, including:
   - system
   - light
@@ -93,7 +99,7 @@ flutter run --profile -d linux --dart-define-from-file=dart_defines.json
 
 ### Not done yet
 
-- Sync (notes, prayer list, settings and reading position sync through Google Drive)
+- Sync (notes, prayer list, memory verses, settings and reading position sync through Google Drive)
 - Audio / TTS playback
 - Daily verse features
 - Prayer features (prayer list with Google Drive sync is built; reminders and groups are not)

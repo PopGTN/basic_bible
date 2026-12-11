@@ -17,6 +17,10 @@ import 'features/hymns/presentation/manage_repos_screen.dart';
 import 'features/reader/models/reader_deep_link.dart';
 import 'features/library/presentation/versions_screen.dart';
 import 'features/annotations/presentation/notes_screen.dart';
+import 'features/memory/application/view_models/memory_session_view_model.dart';
+import 'features/memory/presentation/memory_home_screen.dart';
+import 'features/memory/presentation/memory_session_screen.dart';
+import 'features/memory/presentation/memory_verse_detail_screen.dart';
 import 'features/prayer/application/prayer_reminder.dart';
 import 'features/prayer/models/prayer_item.dart';
 import 'features/prayer/presentation/pray_mode_screen.dart';
@@ -175,6 +179,26 @@ class _MyAppState extends ConsumerState<MyApp> {
                   path: ':id',
                   builder: (context, state) =>
                       PrayerEditorScreen(prayerId: state.pathParameters['id']),
+                ),
+              ],
+            ),
+            GoRoute(
+              path: 'memory',
+              builder: (context, state) => const MemoryHomeScreen(),
+              routes: [
+                // Tags, a single passage and the mode ride in the query
+                // (`play?tag=Psalms&mode=typeIt`), so a game can be linked.
+                GoRoute(
+                  path: 'play',
+                  builder: (context, state) => MemorySessionScreen(
+                    config: MemorySessionConfig.fromUri(state.uri),
+                  ),
+                ),
+                GoRoute(
+                  path: 'verse/:id',
+                  builder: (context, state) => MemoryVerseDetailScreen(
+                    verseId: state.pathParameters['id']!,
+                  ),
                 ),
               ],
             ),

@@ -11,6 +11,7 @@ import 'package:basic_bible/src/features/annotations/presentation/annotation_det
 import 'package:basic_bible/src/features/annotations/presentation/note_editor_screen.dart';
 import 'package:basic_bible/src/features/annotations/presentation/notes_date_filter.dart';
 import 'package:basic_bible/src/features/home/application/view_models/home_navigation_view_model.dart';
+import 'package:basic_bible/src/features/memory/presentation/memory_entry_points.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/bible_library_view_models.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/reader_session_view_models.dart';
 import 'package:basic_bible/src/features/reader/presentation/reference_picker/reference_preview_sheet.dart';
@@ -370,6 +371,10 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                                 builder: (context) => AnnotationDetailScreen(
                                   annotation: annotation,
                                   books: books,
+                                  onAddToMemory: () => openAddMemoryVerse(
+                                    context,
+                                    memoryDraftFromAnnotation(annotation),
+                                  ),
                                   onPreviewVerses: (verses) =>
                                       _showLinkedVersePreview(
                                         context,

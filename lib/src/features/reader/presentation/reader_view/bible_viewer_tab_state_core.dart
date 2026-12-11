@@ -650,6 +650,10 @@ extension _BibleTextViewStateCore on _BibleTextViewState {
                       (context) => AnnotationDetailScreen(
                         annotation: annotation,
                         books: widget.books,
+                        onAddToMemory: () => openAddMemoryVerse(
+                          context,
+                          memoryDraftFromAnnotation(annotation),
+                        ),
                         onPreviewVerses: (verses) => showModalBottomSheet<void>(
                           context: context,
                           isScrollControlled: true,

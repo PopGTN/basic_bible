@@ -204,6 +204,7 @@ class _VerseSelectionBar extends StatelessWidget {
     required this.onCopyPressed,
     required this.onSharePressed,
     required this.onPrayPressed,
+    required this.onMemorizePressed,
   });
 
   final List<BibleReference> references;
@@ -219,6 +220,7 @@ class _VerseSelectionBar extends StatelessWidget {
   final VoidCallback onCopyPressed;
   final VoidCallback onSharePressed;
   final VoidCallback onPrayPressed;
+  final VoidCallback onMemorizePressed;
 
   @override
   Widget build(BuildContext context) {
@@ -319,6 +321,11 @@ class _VerseSelectionBar extends StatelessWidget {
                     icon: Icons.favorite_border,
                     label: AppLocalizations.of(context)!.prayerSelectionAction,
                     onPressed: isBusy ? null : onPrayPressed,
+                  ),
+                  _SelectionActionButton(
+                    icon: Icons.psychology_outlined,
+                    label: AppLocalizations.of(context)!.memorizeAction,
+                    onPressed: isBusy ? null : onMemorizePressed,
                   ),
                 ],
               ),
