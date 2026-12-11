@@ -19,6 +19,16 @@ endif
 GOOGLE_WEB_CLIENT_ID ?= $(shell sed -n 's/.*"GOOGLE_WEB_CLIENT_ID" *: *"\([^"]*\)".*/\1/p' dart_defines.json 2>/dev/null)
 WEB_DEFINES := --dart-define=GOOGLE_WEB_CLIENT_ID=$(GOOGLE_WEB_CLIENT_ID)
 
+# SHA-256 fingerprint(s) of the key(s) that sign the Android app,
+# comma-separated (AA:BB:...:FF). When set, the deploy serves
+# /.well-known/assetlinks.json so Android opens shared links
+# (https://$(CUSTOM_DOMAIN)/bible/...) straight in the app. Include every key
+# people's installs are signed with (e.g. Google Play's app-signing key too).
+# `make android-fingerprint` prints the local debug key's, which release
+# builds use until a release signing config is added.
+ANDROID_PACKAGE := ca.joshuamc.basic_bible
+ANDROID_CERT_SHA256 ?=
+
 # Port for `make run-web`. Must match an Authorized JavaScript origin of the
 # web OAuth client (http://localhost:<port>) for Google sign-in to work.
 WEB_PORT ?= 5000
@@ -59,6 +69,7 @@ deploy:
 	@echo "Preparing GitHub Pages artifacts..."
 	touch build/web/.nojekyll
 	cp build/web/index.html build/web/404.html
+	dart run tool/write_assetlinks.dart build/web $(ANDROID_PACKAGE) "$(ANDROID_CERT_SHA256)"
 	@if [ -n "$(CUSTOM_DOMAIN)" ]; then \
 		echo "$(CUSTOM_DOMAIN)" > build/web/CNAME; \
 		echo "Configured custom domain: $(CUSTOM_DOMAIN)"; \
@@ -79,8 +90,15 @@ deploy:
 	@echo "Finished deploy: $(GITHUB_REPO)"
 	@echo "Flutter web URL: https://$(GITHUB_USER).github.io/$(OUTPUT)/"
 
+# Prints the SHA-256 fingerprint of this machine's Android debug key (what
+# release builds are signed with for now), for ANDROID_CERT_SHA256.
+android-fingerprint:
+	@keytool -list -v -keystore $(HOME)/.android/debug.keystore \
+		-alias androiddebugkey -storepass android -keypass android \
+		| sed -n 's/^.*SHA256: *//p'
+
 # Runs the web app locally with Google sync configured.
 run-web:
 	flutter run -d chrome --web-port $(WEB_PORT) $(WEB_DEFINES)
 
-.PHONY: deploy hymnals run-web
+.PHONY: deploy hymnals run-web android-fingerprint
