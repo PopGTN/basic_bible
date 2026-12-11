@@ -1291,5 +1291,20 @@
     "placeholders": {
       "email": {}
     }
-  }
+  },
+  "addToNoteAction": "Add to Note",
+  "addToNoteTooltip": "Add to an existing note",
+  "addToNoteCardAction": "Add",
+  "alreadyInNoteLabel": "Already added",
+  "addedToNoteMessage": "{count, plural, =1{Verse added to note.} other{{count} verses added to note.}}",
+  "@addedToNoteMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alreadyInNoteMessage": "Already in this note.",
+  "addToNoteEmptyMessage": "No notes yet. Use Note to start one.",
+  "addToNoteFailed": "Couldn't add to the note. Please try again."
 }

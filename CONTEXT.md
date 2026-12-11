@@ -221,7 +221,14 @@ This split is a structural maintenance improvement, not a feature change. Treat 
   - `data/user_annotation_repository.dart`
   - `application/view_models/annotation_data_view_models.dart`
   - `application/view_models/annotation_selection_view_models.dart`
-  - `presentation/notes_screen.dart`
+  - `presentation/notes_screen.dart` (the Notes page) and
+    `presentation/add_to_note_screen.dart` (the reader's "Add to Note"
+    picker) are thin screens over shared parts: `notes_browser.dart`
+    (searchable/filterable list page), `notes_filter_bar.dart`,
+    `note_list_card.dart`, and `note_actions.dart` (details/edit/delete/
+    preview/open-in-reader flows). Search and filter rules are
+    `NotesFilter` in `models/note_filters.dart`. Reuse these for any new
+    list of notes instead of copying the Notes screen.
   - `presentation/note_editor_screen.dart`
 - `lib/src/features/reader/`
   - `application/view_models/` for reader/session/loading state

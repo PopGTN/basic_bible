@@ -2230,4 +2230,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String syncSignedInAs(Object email) {
     return 'Signed in as $email. Your notes will sync.';
   }
+
+  @override
+  String get addToNoteAction => 'Add to Note';
+
+  @override
+  String get addToNoteTooltip => 'Add to an existing note';
+
+  @override
+  String get addToNoteCardAction => 'Add';
+
+  @override
+  String get alreadyInNoteLabel => 'Already added';
+
+  @override
+  String addedToNoteMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count verses added to note.',
+      one: 'Verse added to note.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get alreadyInNoteMessage => 'Already in this note.';
+
+  @override
+  String get addToNoteEmptyMessage => 'No notes yet. Use Note to start one.';
+
+  @override
+  String get addToNoteFailed => 'Couldn\'t add to the note. Please try again.';
 }

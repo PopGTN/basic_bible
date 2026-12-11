@@ -179,6 +179,57 @@ bool annotationVerseLinkMatchesReference(
       (translationId == null || link.translationId == translationId);
 }
 
+/// Whether [a] and [b] point at the same verse of the same translation.
+/// [AnnotationVerseLink.id] and [AnnotationVerseLink.sortOrder] are storage
+/// details and are ignored.
+bool isSameAnnotationVerse(AnnotationVerseLink a, AnnotationVerseLink b) =>
+    a.bookId == b.bookId &&
+    a.chapter == b.chapter &&
+    a.verse == b.verse &&
+    a.translationId == b.translationId;
+
+/// Whether [annotation] already holds every verse in [verses].
+bool annotationHoldsAllVerses(
+  UserAnnotation annotation,
+  Iterable<AnnotationVerseLink> verses,
+) {
+  final held = annotation.allVerses;
+  return verses.every(
+    (verse) => held.any((link) => isSameAnnotationVerse(link, verse)),
+  );
+}
+
+/// [annotation] with each of [verses] it does not already hold appended to
+/// its linked verses, in the given order, and how many were added.
+///
+/// Verses already on the note (as its primary verse or a linked one) and
+/// repeats within [verses] are skipped, so adding the same passage twice
+/// never duplicates it. With nothing new, [annotation] comes back unchanged.
+({UserAnnotation annotation, int addedCount}) mergeVersesIntoAnnotation(
+  UserAnnotation annotation,
+  Iterable<AnnotationVerseLink> verses,
+) {
+  final held = [...annotation.allVerses];
+  final added = <AnnotationVerseLink>[];
+  for (final verse in verses) {
+    if (held.any((link) => isSameAnnotationVerse(link, verse))) continue;
+    held.add(verse);
+    added.add(verse);
+  }
+  if (added.isEmpty) return (annotation: annotation, addedCount: 0);
+
+  final linked = [...annotation.linkedVerses, ...added];
+  return (
+    annotation: annotation.copyWith(
+      linkedVerses: [
+        for (var i = 0; i < linked.length; i++)
+          linked[i].copyWith(sortOrder: i),
+      ],
+    ),
+    addedCount: added.length,
+  );
+}
+
 UserAnnotation? removeReferencesFromStandaloneHighlight(
   UserAnnotation annotation,
   Iterable<BibleReference> references, {

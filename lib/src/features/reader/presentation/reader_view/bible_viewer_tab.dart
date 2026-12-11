@@ -7,6 +7,7 @@ import 'package:basic_bible/src/features/annotations/application/view_models/ann
 import 'package:basic_bible/src/features/annotations/data/user_annotation_repository.dart';
 import 'package:basic_bible/src/features/annotations/models/annotation_verse_ranges.dart';
 import 'package:basic_bible/src/features/annotations/models/user_annotations.dart';
+import 'package:basic_bible/src/features/annotations/presentation/add_to_note_screen.dart';
 import 'package:basic_bible/src/features/annotations/presentation/annotation_detail_screen.dart';
 import 'package:basic_bible/src/features/annotations/presentation/linked_verses_section.dart';
 import 'package:basic_bible/src/features/annotations/presentation/annotation_theme.dart';
@@ -55,7 +56,7 @@ import 'package:shimmer/shimmer.dart';
 // File map for this reader module:
 // - this file:                  shell coordinator (BibleViewerTab + _BibleViewerTabState)
 // - *_text_view.dart:           _BibleTextView + _BibleTextViewState widget declaration
-// - *_state_selection.dart:     copy/share/highlight/note action handlers
+// - *_state_selection.dart:     copy/share/highlight/note/add-to-note handlers
 // - *_state_core.dart:          selection state / focus / annotation lookup helpers
 // - *_state_rendering.dart:     verse-list + continuous rendering flow
 // - *_state_document.dart:      document-mode rendering details
@@ -507,6 +508,7 @@ class _BibleViewerTabState extends ConsumerState<BibleViewerTab> {
             onHighlightSelected: _handleHighlightColorSelected,
             onClearHighlightPressed: _handleClearHighlightPressed,
             onNotePressed: _handleNotePressed,
+            onAddToNotePressed: _handleAddToNotePressed,
             onCopyPressed: () => _handleSelectionCopy(
               books,
               copiedMessage: AppLocalizations.of(context)!.verseCopiedMessage,

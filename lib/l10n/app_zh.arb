@@ -676,5 +676,13 @@
   "webSyncIntroPrivacy": "笔记只保存在您自己的 Google 云端硬盘中的私有应用文件夹里。应用无法查看您的其他文件，也没有 Basic Bible 服务器。",
   "webSyncIntroLater": "您可以随时在“设置 → 同步”中开启。",
   "notNowAction": "以后再说",
-  "syncSignedInAs": "已登录为 {email}。您的笔记将会同步。"
+  "syncSignedInAs": "已登录为 {email}。您的笔记将会同步。",
+  "addToNoteAction": "添加到笔记",
+  "addToNoteTooltip": "添加到现有笔记",
+  "addToNoteCardAction": "添加",
+  "alreadyInNoteLabel": "已添加",
+  "addedToNoteMessage": "{count, plural, other{已将 {count} 节经文添加到笔记。}}",
+  "alreadyInNoteMessage": "已在此笔记中。",
+  "addToNoteEmptyMessage": "还没有笔记。请使用“笔记”新建一条。",
+  "addToNoteFailed": "无法添加到笔记，请重试。"
 }

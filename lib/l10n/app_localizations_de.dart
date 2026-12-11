@@ -2230,4 +2230,36 @@ class AppLocalizationsDe extends AppLocalizations {
   String syncSignedInAs(Object email) {
     return 'Angemeldet als $email. Ihre Notizen werden synchronisiert.';
   }
+
+  @override
+  String get addToNoteAction => 'Zu Notiz hinzufügen';
+
+  @override
+  String get addToNoteTooltip => 'Zu einer vorhandenen Notiz hinzufügen';
+
+  @override
+  String get addToNoteCardAction => 'Hinzufügen';
+
+  @override
+  String get alreadyInNoteLabel => 'Bereits hinzugefügt';
+
+  @override
+  String addedToNoteMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Verse zur Notiz hinzugefügt.',
+      one: 'Vers zur Notiz hinzugefügt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get alreadyInNoteMessage => 'Bereits in dieser Notiz.';
+
+  @override
+  String get addToNoteEmptyMessage => 'Noch keine Notizen. Beginnen Sie eine mit „Notiz“.';
+
+  @override
+  String get addToNoteFailed => 'Konnte nicht zur Notiz hinzugefügt werden. Bitte versuche es erneut.';
 }

@@ -676,5 +676,13 @@
   "webSyncIntroPrivacy": "Elles sont enregistrées uniquement dans un dossier privé de l'application, dans votre propre Google Drive. L'application ne peut pas voir vos autres fichiers, et il n'existe aucun serveur Basic Bible.",
   "webSyncIntroLater": "Vous pouvez l'activer à tout moment dans Paramètres → Synchronisation.",
   "notNowAction": "Plus tard",
-  "syncSignedInAs": "Connecté en tant que {email}. Vos notes seront synchronisées."
+  "syncSignedInAs": "Connecté en tant que {email}. Vos notes seront synchronisées.",
+  "addToNoteAction": "Ajouter à une note",
+  "addToNoteTooltip": "Ajouter à une note existante",
+  "addToNoteCardAction": "Ajouter",
+  "alreadyInNoteLabel": "Déjà ajouté",
+  "addedToNoteMessage": "{count, plural, =1{Verset ajouté à la note.} other{{count} versets ajoutés à la note.}}",
+  "alreadyInNoteMessage": "Déjà dans cette note.",
+  "addToNoteEmptyMessage": "Aucune note pour l'instant. Utilisez Note pour en commencer une.",
+  "addToNoteFailed": "Impossible d’ajouter à la note. Veuillez réessayer."
 }

@@ -676,5 +676,13 @@
   "webSyncIntroPrivacy": "Sie werden nur in einem privaten App-Ordner in Ihrem eigenen Google Drive gespeichert. Die App kann Ihre anderen Dateien nicht sehen, und es gibt keinen Basic-Bible-Server.",
   "webSyncIntroLater": "Sie können das jederzeit unter Einstellungen → Synchronisierung einschalten.",
   "notNowAction": "Nicht jetzt",
-  "syncSignedInAs": "Angemeldet als {email}. Ihre Notizen werden synchronisiert."
+  "syncSignedInAs": "Angemeldet als {email}. Ihre Notizen werden synchronisiert.",
+  "addToNoteAction": "Zu Notiz hinzufügen",
+  "addToNoteTooltip": "Zu einer vorhandenen Notiz hinzufügen",
+  "addToNoteCardAction": "Hinzufügen",
+  "alreadyInNoteLabel": "Bereits hinzugefügt",
+  "addedToNoteMessage": "{count, plural, =1{Vers zur Notiz hinzugefügt.} other{{count} Verse zur Notiz hinzugefügt.}}",
+  "alreadyInNoteMessage": "Bereits in dieser Notiz.",
+  "addToNoteEmptyMessage": "Noch keine Notizen. Beginnen Sie eine mit „Notiz“.",
+  "addToNoteFailed": "Konnte nicht zur Notiz hinzugefügt werden. Bitte versuche es erneut."
 }

@@ -4042,6 +4042,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Signed in as {email}. Your notes will sync.'**
   String syncSignedInAs(Object email);
+
+  /// No description provided for @addToNoteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Note'**
+  String get addToNoteAction;
+
+  /// No description provided for @addToNoteTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to an existing note'**
+  String get addToNoteTooltip;
+
+  /// No description provided for @addToNoteCardAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addToNoteCardAction;
+
+  /// No description provided for @alreadyInNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Already added'**
+  String get alreadyInNoteLabel;
+
+  /// No description provided for @addedToNoteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Verse added to note.} other{{count} verses added to note.}}'**
+  String addedToNoteMessage(int count);
+
+  /// No description provided for @alreadyInNoteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in this note.'**
+  String get alreadyInNoteMessage;
+
+  /// No description provided for @addToNoteEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet. Use Note to start one.'**
+  String get addToNoteEmptyMessage;
+
+  /// No description provided for @addToNoteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t add to the note. Please try again.'**
+  String get addToNoteFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -201,6 +201,7 @@ class _VerseSelectionBar extends StatelessWidget {
     required this.onHighlightSelected,
     required this.onClearHighlightPressed,
     required this.onNotePressed,
+    required this.onAddToNotePressed,
     required this.onCopyPressed,
     required this.onSharePressed,
     required this.onPrayPressed,
@@ -216,6 +217,7 @@ class _VerseSelectionBar extends StatelessWidget {
   final ValueChanged<Color> onHighlightSelected;
   final VoidCallback onClearHighlightPressed;
   final VoidCallback onNotePressed;
+  final VoidCallback onAddToNotePressed;
   final VoidCallback onCopyPressed;
   final VoidCallback onSharePressed;
   final VoidCallback onPrayPressed;
@@ -306,6 +308,12 @@ class _VerseSelectionBar extends StatelessWidget {
                     onPressed: isBusy ? null : onNotePressed,
                   ),
                   _SelectionActionButton(
+                    icon: Icons.post_add,
+                    label: AppLocalizations.of(context)!.addToNoteAction,
+                    tooltip: AppLocalizations.of(context)!.addToNoteTooltip,
+                    onPressed: isBusy ? null : onAddToNotePressed,
+                  ),
+                  _SelectionActionButton(
                     icon: Icons.copy_all_outlined,
                     label: AppLocalizations.of(context)!.copyAction,
                     onPressed: isBusy ? null : onCopyPressed,
@@ -392,21 +400,29 @@ class _SelectionActionButton extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.tooltip,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback? onPressed;
 
+  /// Says more than the short [label] can, on hover or long-press.
+  final String? tooltip;
+
   @override
   Widget build(BuildContext context) {
+    final button = OutlinedButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icon, size: 18),
+      label: Text(label),
+    );
+    final tooltip = this.tooltip;
     return Padding(
       padding: const EdgeInsets.only(right: 8),
-      child: OutlinedButton.icon(
-        onPressed: onPressed,
-        icon: Icon(icon, size: 18),
-        label: Text(label),
-      ),
+      child: tooltip == null
+          ? button
+          : Tooltip(message: tooltip, child: button),
     );
   }
 }

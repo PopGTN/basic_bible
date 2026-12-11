@@ -2221,4 +2221,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String syncSignedInAs(Object email) {
     return '已登录为 $email。您的笔记将会同步。';
   }
+
+  @override
+  String get addToNoteAction => '添加到笔记';
+
+  @override
+  String get addToNoteTooltip => '添加到现有笔记';
+
+  @override
+  String get addToNoteCardAction => '添加';
+
+  @override
+  String get alreadyInNoteLabel => '已添加';
+
+  @override
+  String addedToNoteMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已将 $count 节经文添加到笔记。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get alreadyInNoteMessage => '已在此笔记中。';
+
+  @override
+  String get addToNoteEmptyMessage => '还没有笔记。请使用“笔记”新建一条。';
+
+  @override
+  String get addToNoteFailed => '无法添加到笔记，请重试。';
 }

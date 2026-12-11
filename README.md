@@ -65,6 +65,7 @@ flutter run --profile -d linux --dart-define-from-file=dart_defines.json
   - personal notes
   - notes with connected highlight colors
 - Link extra verses to a personal note and preserve the translation label used when each verse was added.
+- Add selected verses to an existing note straight from the reader (`Add to Note` in the selection bar): pick the note from a searchable list, then manage it from its details page.
 - Browse and edit saved personal notes/highlights from a dedicated `Notes` screen, filtered by type, tag, translation, and date (created or last modified).
 - Use multiple themes, including:
   - system

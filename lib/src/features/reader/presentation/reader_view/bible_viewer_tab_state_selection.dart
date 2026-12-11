@@ -210,7 +210,26 @@ extension _BibleViewerTabStateSelection on _BibleViewerTabState {
     );
   });
 
-  Future<void> _handleNotePressed() async {
+  Future<void> _handleNotePressed() => _openNoteScreenForSelection(
+    // Always open a fresh note editor. Highlights are a separate annotation
+    // type and must not be automatically merged with notes — the user must
+    // explicitly edit an existing annotation to combine them.
+    (links) => NoteEditorScreen(
+      primaryVerse: links.first,
+      initialLinkedVerses: links.skip(1).toList(),
+    ),
+  );
+
+  /// "Add to Note": pick an existing note to add the selection to.
+  Future<void> _handleAddToNotePressed() =>
+      _openNoteScreenForSelection((links) => AddToNoteScreen(verses: links));
+
+  /// Shared by Note and Add to Note: opens the screen [build] makes for the
+  /// selected verses and clears the selection once it closes with `true`
+  /// (the verses were saved to a note).
+  Future<void> _openNoteScreenForSelection(
+    Widget Function(List<AnnotationVerseLink> links) build,
+  ) async {
     if (_selectionActionInFlight) return;
     final selectedReferences = [...ref.read(selectedVersesProvider)];
     if (selectedReferences.isEmpty) return;
@@ -219,55 +238,11 @@ extension _BibleViewerTabStateSelection on _BibleViewerTabState {
     _setSelectionActionInFlight(true);
 
     try {
-      if (selectedReferences.length > _maxVersesPerNoteSelection) {
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text(
-              AppLocalizations.of(
-                context,
-              )!.noteVerseLimit(_maxVersesPerNoteSelection),
-            ),
-          ),
-        );
-        return;
-      }
-
-      final translation = await resolveCurrentTranslation(ref);
-      if (!mounted) return;
-      if (translation == null) {
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text(
-              AppLocalizations.of(context)!.translationNotAvailable,
-            ),
-          ),
-        );
-        return;
-      }
-      // Selection is kept in tap order; store the note in reading order so
-      // the earliest verse is the primary one and the rest read as ranges.
-      final orderedReferences = [...selectedReferences]
-        ..sort(compareReferencesInReadingOrder);
-      final selectedLinks = [
-        for (final reference in orderedReferences)
-          buildAnnotationVerseLink(
-            reference: reference,
-            translation: translation,
-          ),
-      ];
-
-      // Always open a fresh note editor. Highlights are a separate annotation
-      // type and must not be automatically merged with notes — the user must
-      // explicitly edit an existing annotation to combine them.
+      final links = await _selectedVerseLinks(selectedReferences, messenger);
+      if (links == null || !mounted) return;
       final saved = await navigator.push<bool>(
         MaterialPageRoute(
-          builder: inReaderScope(
-            context,
-            (context) => NoteEditorScreen(
-              primaryVerse: selectedLinks.first,
-              initialLinkedVerses: selectedLinks.skip(1).toList(),
-            ),
-          ),
+          builder: inReaderScope(context, (context) => build(links)),
         ),
       );
       if (saved == true && mounted) {
@@ -287,6 +262,48 @@ extension _BibleViewerTabStateSelection on _BibleViewerTabState {
         _setSelectionActionInFlight(false);
       });
     }
+  }
+
+  /// The selected verses as note links in the current translation, in
+  /// reading order (the selection is kept in tap order) so the earliest verse
+  /// leads and the rest read as ranges. Null, after telling the user why,
+  /// when too many are selected or the translation is unavailable.
+  Future<List<AnnotationVerseLink>?> _selectedVerseLinks(
+    List<BibleReference> selectedReferences,
+    ScaffoldMessengerState messenger,
+  ) async {
+    if (selectedReferences.length > _maxVersesPerNoteSelection) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(
+              context,
+            )!.noteVerseLimit(_maxVersesPerNoteSelection),
+          ),
+        ),
+      );
+      return null;
+    }
+
+    final translation = await resolveCurrentTranslation(ref);
+    if (!mounted) return null;
+    if (translation == null) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.translationNotAvailable),
+        ),
+      );
+      return null;
+    }
+    final orderedReferences = [...selectedReferences]
+      ..sort(compareReferencesInReadingOrder);
+    return [
+      for (final reference in orderedReferences)
+        buildAnnotationVerseLink(
+          reference: reference,
+          translation: translation,
+        ),
+    ];
   }
 
   Future<void> _handleSelectionCopy(

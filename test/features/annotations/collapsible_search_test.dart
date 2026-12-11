@@ -1,9 +1,9 @@
 // Guards the notes-screen search behavior, which mirrors VersionsScreen (the
 // translation selector): tapping the search icon swaps the whole app bar for
 // one whose title *is* the search field, instead of a field appearing below
-// a static app bar. Replicates the exact state machine in _NotesScreenState
-// (_isSearching / _startSearch / _stopSearch) since it's private and can't
-// be imported from another library file.
+// a static app bar. Replicates the exact state machine in _NotesBrowserState
+// (notes_browser.dart: _isSearching / _startSearch / _stopSearch) since it's
+// private and can't be imported from another library file.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
