@@ -9,6 +9,11 @@
 # "Run workflow" on the Actions tab builds any branch without releasing
 # (files are attached to the run as artifacts), to try a branch first.
 #
+# Test builds: a push to a claude/** or dev/** branch builds Android only
+# and posts it as a pre-release "Test build: <branch>" (tag test-<branch>),
+# replaced on every push and removed when the branch is deleted. It is
+# signed like a release, so it installs over the app without losing notes.
+#
 # Repository secrets (Settings → Secrets and variables → Actions):
 #   HYMNALS_TOKEN                fine-grained token, Contents: read-only, on
 #                                PopGTN/basic_bible_hymnals only
@@ -21,7 +26,8 @@ name: Release
 
 on:
   push:
-    branches: [Stable]
+    branches: [Stable, "claude/**", "dev/**"]
+  delete:
   workflow_dispatch:
 
 permissions:
@@ -44,11 +50,15 @@ env:
 jobs:
   # Decides whether this run builds, and whether it releases.
   plan:
+    if: github.event_name != 'delete'
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.plan.outputs.version }}
-      build: ${{ steps.plan.outputs.build }}
-      release: ${{ steps.plan.outputs.release }}
+      # release: Stable with a new version → all platforms, published release
+      # test:    claude/** or dev/** → Android only, pre-release
+      # manual:  "Run workflow" → all platforms, artifacts only
+      # skip:    Stable whose version is already released
+      mode: ${{ steps.plan.outputs.mode }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -62,22 +72,21 @@ jobs:
           version=$(sed -n 's/^version: *\([^+ ]*\).*/\1/p' pubspec.yaml)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
-            echo "Test build of $GITHUB_REF_NAME ($version), no release."
-            echo "build=true" >> "$GITHUB_OUTPUT"
-            echo "release=false" >> "$GITHUB_OUTPUT"
+            mode=manual
+          elif [[ "$GITHUB_REF_NAME" != Stable ]]; then
+            mode=test
           elif gh release view "v$version" > /dev/null 2>&1; then
             echo "::notice::v$version is already released; bump version in pubspec.yaml to release again. Nothing to build."
-            echo "build=false" >> "$GITHUB_OUTPUT"
-            echo "release=false" >> "$GITHUB_OUTPUT"
+            mode=skip
           else
-            echo "Releasing v$version."
-            echo "build=true" >> "$GITHUB_OUTPUT"
-            echo "release=true" >> "$GITHUB_OUTPUT"
+            mode=release
           fi
+          echo "Mode: $mode ($GITHUB_REF_NAME, version $version)"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
 
   android:
     needs: plan
-    if: needs.plan.outputs.build == 'true'
+    if: needs.plan.outputs.mode != 'skip'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -136,7 +145,7 @@ jobs:
 
   linux:
     needs: plan
-    if: needs.plan.outputs.build == 'true'
+    if: contains(fromJSON('["release", "manual"]'), needs.plan.outputs.mode)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -179,7 +188,7 @@ jobs:
 
   windows:
     needs: plan
-    if: needs.plan.outputs.build == 'true'
+    if: contains(fromJSON('["release", "manual"]'), needs.plan.outputs.mode)
     runs-on: windows-latest
     timeout-minutes: 45
     defaults:
@@ -228,7 +237,7 @@ jobs:
 
   macos:
     needs: plan
-    if: needs.plan.outputs.build == 'true'
+    if: contains(fromJSON('["release", "manual"]'), needs.plan.outputs.mode)
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
@@ -263,7 +272,7 @@ jobs:
 
   release:
     needs: [plan, android, linux, windows, macos]
-    if: needs.plan.outputs.release == 'true'
+    if: needs.plan.outputs.mode == 'release'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -291,3 +300,43 @@ jobs:
           gh release create "v$VERSION" dist/* \
             --target "$GITHUB_SHA" --title "Basic Bible $VERSION" \
             --notes-file notes.md --generate-notes
+
+  # One pre-release per test branch, replaced on each push.
+  test-release:
+    needs: [plan, android]
+    if: needs.plan.outputs.mode == 'test'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: android
+          path: dist
+      - name: Publish test pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          tag="test-${BRANCH//\//-}"
+          gh release delete "$tag" --cleanup-tag --yes 2>/dev/null || true
+          # Only the APK: a test build is for installing on a phone.
+          gh release create "$tag" dist/*.apk --prerelease \
+            --target "$GITHUB_SHA" --title "Test build: $BRANCH" \
+            --notes "Android test build of \`$BRANCH\` at ${GITHUB_SHA::7} (build ${GITHUB_RUN_NUMBER}). Not a release: it is replaced on the next push to the branch and removed when the branch is deleted. Installs over the app and keeps your notes."
+
+  # Removes a deleted test branch's pre-release (runs from Stable's workflow).
+  test-cleanup:
+    if: >-
+      github.event_name == 'delete' && github.event.ref_type == 'branch' &&
+      (startsWith(github.event.ref, 'claude/') || startsWith(github.event.ref, 'dev/'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.ref }}
+        run: gh release delete "test-${BRANCH//\//-}" --cleanup-tag --yes || true

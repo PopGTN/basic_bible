@@ -1,65 +1,102 @@
-name: Deploy Flutter Web to GitHub Pages
+# Deploys the web app to https://bible.joshuamc.ca on every push to Stable
+# (the CI version of `make deploy HYMNALS=bhb`). The site is served by GitHub
+# Pages from the PopGTN/Basic_Bible_WEB repo; this pushes the built site
+# there. "Run workflow" redeploys by hand (from Stable only, so a test
+# branch never replaces the live site).
+#
+# Secrets (besides HYMNALS_TOKEN and the Google ones, see release.yml):
+#   WEB_DEPLOY_KEY   private half of an SSH deploy key with write access on
+#                    PopGTN/Basic_Bible_WEB (public half: that repo's
+#                    Settings → Deploy keys)
+name: Deploy web
 
 on:
   push:
-    branches: [main]
+    branches: [Stable]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# Only the newest push matters; an older deploy still running is replaced.
 concurrency:
-  group: pages
+  group: deploy-web
   cancel-in-progress: true
 
+env:
+  FLUTTER_VERSION: "3.50.3"
+  # Only The Believers Hymn Book has publisher permission for the web.
+  # tool/check_web_build.dart fails the deploy if any other hymnal is built in.
+  HYMNALS: "bhb"
+  DOMAIN: bible.joshuamc.ca
+  WEB_REPO: git@github.com:PopGTN/Basic_Bible_WEB.git
+  # Android App Links: the release key's SHA-256 (public; `make
+  # android-fingerprint`). Add Google Play's app-signing key here, comma-
+  # separated, if the app is ever published there.
+  ANDROID_PACKAGE: ca.joshuamc.basic_bible
+  ANDROID_CERT_SHA256: "48:84:6B:2E:DC:5A:CC:F3:9C:0E:6B:31:CD:68:1D:95:50:03:9B:F5:75:BB:EA:F4:DE:5B:5C:FD:3E:94:CF:21"
+
 jobs:
-  build:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Set up Flutter
-        run: |
-          git clone https://github.com/flutter/flutter.git --depth 1 -b stable "$HOME/flutter"
-          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
-
-      - name: Flutter version
-        run: flutter --version
-
-      - name: Get dependencies
-        working-directory: .
-        run: flutter pub get
-
-      - name: Build web
-        working-directory: .
-        run: flutter build web --release --base-href "/basic_bible/"
-
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: build/web
-
   deploy:
-    needs: build
+    if: github.ref == 'refs/heads/Stable'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
+    timeout-minutes: 30
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/prepare-build
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          hymnals: ${{ env.HYMNALS }}
+          hymnals-token: ${{ secrets.HYMNALS_TOKEN }}
+
+      # Only the web client id goes into a web build: it is public by design.
+      - name: Build
+        env:
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+        run: |
+          flutter build web --release --base-href / \
+            --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID"
+          touch build/web/.nojekyll
+          # GitHub Pages serves 404.html for shared links like /bible/JHN/3/16;
+          # index.html moves them into the app's hash route.
+          cp build/web/index.html build/web/404.html
+          echo "$DOMAIN" > build/web/CNAME
+          dart run tool/write_assetlinks.dart build/web "$ANDROID_PACKAGE" "$ANDROID_CERT_SHA256"
+
+      # The check reads dart_defines.json for the values that must not ship;
+      # write one from the secrets (outside build/web) so it can look for them.
+      - name: Check the build for credentials and held-back hymnals
+        env:
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          GOOGLE_DESKTOP_CLIENT_ID: ${{ secrets.GOOGLE_DESKTOP_CLIENT_ID }}
+          GOOGLE_DESKTOP_CLIENT_SECRET: ${{ secrets.GOOGLE_DESKTOP_CLIENT_SECRET }}
+        run: |
+          python3 - <<'EOF'
+          import json, os
+          keys = ["GOOGLE_WEB_CLIENT_ID", "GOOGLE_DESKTOP_CLIENT_ID", "GOOGLE_DESKTOP_CLIENT_SECRET"]
+          json.dump({k: os.environ.get(k, "") for k in keys}, open("dart_defines.json", "w"))
+          EOF
+          dart run tool/check_web_build.dart build/web $HYMNALS
+          rm dart_defines.json
+
+      - name: Push to ${{ env.WEB_REPO }}
+        env:
+          DEPLOY_KEY: ${{ secrets.WEB_DEPLOY_KEY }}
+        run: |
+          if [[ -z "$DEPLOY_KEY" ]]; then
+            echo "::error::WEB_DEPLOY_KEY secret is not set"
+            exit 1
+          fi
+          key="$RUNNER_TEMP/web_deploy_key"
+          printf '%s\n' "$DEPLOY_KEY" > "$key"
+          chmod 600 "$key"
+          export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          cd build/web
+          git init -q -b main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Deploy ${GITHUB_SHA::7} from Stable"
+          # The site repo holds only the latest build, like `make deploy`.
+          git push -f "$WEB_REPO" main
+          echo "::notice::Deployed ${GITHUB_SHA::7} to https://$DOMAIN"
