@@ -57,6 +57,23 @@ runs:
         git -c "url.https://x-access-token:${TOKEN}@github.com/.insteadOf=https://github.com/" \
           submodule update --init --depth 1 tool/hymnals/sources
 
+    # pubspec.yaml uses the parser from a sibling folder
+    # (path: ../bible_parser_flutter), as in local development. Check out the
+    # exact commit the app was built and tested against: update this SHA
+    # whenever the app starts depending on newer parser changes (push them
+    # to PopGTN/bible_parser_flutter first). `git -C ../bible_parser_flutter
+    # rev-parse HEAD` prints the one in use locally.
+    - name: Check out bible_parser_flutter
+      uses: actions/checkout@v4
+      with:
+        repository: PopGTN/bible_parser_flutter
+        ref: 5000a851735e112a6a4e91c98588f8106776cef6
+        path: .ci-deps/bible_parser_flutter
+
+    - name: Place parser next to the app
+      shell: bash
+      run: mv .ci-deps/bible_parser_flutter ../bible_parser_flutter
+
     - name: Get packages
       shell: bash
       run: flutter pub get
