@@ -41,11 +41,11 @@ env:
   # Keep in step with the Flutter used locally (pubspec.lock is resolved
   # against its SDK packages).
   FLUTTER_VERSION: "3.50.3"
-  # John Ritchie Ltd's permission covers BHB everywhere we ship, and NBHB on
-  # Android, Windows and Mac only. Linux (like web) gets BHB alone until NBHB
-  # is confirmed for it.
-  HYMNALS_WITH_PERMISSION_FOR_ALL: "bhb"
-  HYMNALS_ANDROID_WINDOWS_MAC: "bhb nbhb"
+  # Hymnals bundled on every platform. NBHB is held back from releases for
+  # now; the app simply doesn't list a bundled book whose asset isn't built
+  # in. To ship it again, add it here ("bhb nbhb"), only on platforms John
+  # Ritchie Ltd's permission covers.
+  HYMNALS: "bhb"
 
 jobs:
   # Decides whether this run builds, and whether it releases.
@@ -101,7 +101,7 @@ jobs:
         uses: ./.github/actions/prepare-build
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
-          hymnals: ${{ env.HYMNALS_ANDROID_WINDOWS_MAC }}
+          hymnals: ${{ env.HYMNALS }}
           hymnals-token: ${{ secrets.HYMNALS_TOKEN }}
 
       # Without the key the build would silently fall back to the debug key,
@@ -162,7 +162,7 @@ jobs:
         uses: ./.github/actions/prepare-build
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
-          hymnals: ${{ env.HYMNALS_WITH_PERMISSION_FOR_ALL }}
+          hymnals: ${{ env.HYMNALS }}
           hymnals-token: ${{ secrets.HYMNALS_TOKEN }}
       # Optional native USFM parser (the app falls back to the Dart one).
       # CMake only runs a debug `cargo build`; it installs target/release
@@ -202,7 +202,7 @@ jobs:
         uses: ./.github/actions/prepare-build
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
-          hymnals: ${{ env.HYMNALS_ANDROID_WINDOWS_MAC }}
+          hymnals: ${{ env.HYMNALS }}
           hymnals-token: ${{ secrets.HYMNALS_TOKEN }}
       # Optional native USFM parser (the app falls back to the Dart one).
       # CMake only runs a debug `cargo build`; it installs target/release
@@ -248,7 +248,7 @@ jobs:
         uses: ./.github/actions/prepare-build
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
-          hymnals: ${{ env.HYMNALS_ANDROID_WINDOWS_MAC }}
+          hymnals: ${{ env.HYMNALS }}
           hymnals-token: ${{ secrets.HYMNALS_TOKEN }}
       # Ad-hoc signed (no Apple developer account), universal (Intel + Apple
       # silicon). macOS warns on first launch; see the release notes.
