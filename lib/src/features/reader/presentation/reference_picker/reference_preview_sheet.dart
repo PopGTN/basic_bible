@@ -26,6 +26,16 @@ class ResolvedReferencePreview {
   final BibleReferenceRange? range;
 
   bool get isPassage => verses.length > 1;
+
+  /// The verses "Open in Bible" emphasises: the whole passage, not just its
+  /// first verse. Pass it to `setReference(reference, focus: ...)`.
+  VerseFocus? get focus {
+    final passage = range;
+    if (passage == null || passage.isWholeChapter) {
+      return reference.verse == null ? null : VerseFocus.single(reference);
+    }
+    return VerseFocus([passage]);
+  }
 }
 
 class ReferencePreviewSheet extends ConsumerStatefulWidget {

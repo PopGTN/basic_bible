@@ -92,6 +92,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
   Future<void> _openReferenceInReader(
     BuildContext context, {
     required BibleReference reference,
+    VerseFocus? focus,
     required String preferredTranslationId,
     required String preferredTranslationName,
     String? fallbackTranslationId,
@@ -144,7 +145,9 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
         );
       }
 
-      await ref.read(currentReferenceProvider.notifier).setReference(reference);
+      await ref
+          .read(currentReferenceProvider.notifier)
+          .setReference(reference, focus: focus);
       ref.read(homeTabIndexProvider.notifier).state = HomeTabs.bible;
       if (context.mounted) context.go('/home');
     } catch (_) {
@@ -198,6 +201,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
             await _openReferenceInReader(
               context,
               reference: preview.reference,
+              focus: preview.focus,
               preferredTranslationId: preview.translationId,
               preferredTranslationName: preview.translationName,
               fallbackTranslationId: currentTranslationId,
@@ -382,6 +386,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                                       context,
                                       reference:
                                           annotation.primaryVerse.reference,
+                                      focus: annotation.primaryPassageFocus,
                                       preferredTranslationId:
                                           annotation.primaryVerse.translationId,
                                       preferredTranslationName: annotation
@@ -475,6 +480,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                                 await _openReferenceInReader(
                                   context,
                                   reference: annotation.primaryVerse.reference,
+                                  focus: annotation.primaryPassageFocus,
                                   preferredTranslationId:
                                       annotation.primaryVerse.translationId,
                                   preferredTranslationName:
@@ -854,142 +860,150 @@ class _AnnotationListCard extends StatelessWidget {
     );
     final linkedRanges = verseRanges.skip(1).toList(growable: false);
 
-    return InkWell(
-      onTap: onViewDetails,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: theme.colorScheme.outlineVariant),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      _TypePill(
-                        label: annotation.hasNoteText
-                            ? AppLocalizations.of(context)!.noteAction
-                            : AppLocalizations.of(context)!.highlightAction,
-                      ),
-                      if (highlightColor != null)
-                        Container(
-                          width: 18,
-                          height: 18,
-                          decoration: BoxDecoration(
-                            color: highlightColor,
-                            shape: BoxShape.circle,
+    // The card is its own Material so hover/press ink is painted on it and
+    // clipped with it. With a plain decorated Container the ink landed on the
+    // Scaffold's Material, which the list doesn't clip, so a card scrolled
+    // under the filter bar still drew its hover highlight over the bar.
+    return Material(
+      color: theme.colorScheme.surfaceContainerHigh,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onViewDetails,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        _TypePill(
+                          label: annotation.hasNoteText
+                              ? AppLocalizations.of(context)!.noteAction
+                              : AppLocalizations.of(context)!.highlightAction,
+                        ),
+                        if (highlightColor != null)
+                          Container(
+                            width: 18,
+                            height: 18,
+                            decoration: BoxDecoration(
+                              color: highlightColor,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        Text(
+                          annotation.primaryVerse.translationName,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
-                      Text(
-                        annotation.primaryVerse.translationName,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
+                      ],
+                    ),
+                  ),
+                  PopupMenuButton<String>(
+                    onSelected: (value) async {
+                      switch (value) {
+                        case 'edit':
+                          await onEdit();
+                        case 'delete':
+                          await onDelete();
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      PopupMenuItem(
+                        value: 'edit',
+                        child: Text(AppLocalizations.of(context)!.editAction),
+                      ),
+                      PopupMenuItem(
+                        value: 'delete',
+                        child: Text(AppLocalizations.of(context)!.deleteAction),
                       ),
                     ],
                   ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                referenceLabel,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
-                PopupMenuButton<String>(
-                  onSelected: (value) async {
-                    switch (value) {
-                      case 'edit':
-                        await onEdit();
-                      case 'delete':
-                        await onDelete();
-                    }
-                  },
-                  itemBuilder: (context) => [
-                    PopupMenuItem(
-                      value: 'edit',
-                      child: Text(AppLocalizations.of(context)!.editAction),
-                    ),
-                    PopupMenuItem(
-                      value: 'delete',
-                      child: Text(AppLocalizations.of(context)!.deleteAction),
-                    ),
+              ),
+              const SizedBox(height: 4),
+              InkWell(
+                onTap: annotation.hasNoteText
+                    ? () async => onViewDetails()
+                    : null,
+                borderRadius: BorderRadius.circular(12),
+                child: Ink(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: annotation.hasNoteText
+                        ? theme.colorScheme.surfaceContainerHighest
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    annotation.noteText?.trim().isNotEmpty == true
+                        ? annotation.noteText!.trim()
+                        : AppLocalizations.of(context)!.savedHighlightLabel,
+                    style: theme.textTheme.bodyLarge,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+              if (linkedRanges.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                LinkedVersesSection.grouped(
+                  books: books,
+                  ranges: linkedRanges,
+                  onPreviewVerses: onPreviewVerses,
+                  maxVisible: kLinkedReferencesPreviewLimit,
+                ),
+              ],
+              if (annotation.labels.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final label in annotation.labels)
+                      Chip(label: Text(label)),
                   ],
                 ),
               ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              referenceLabel,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 4),
-            InkWell(
-              onTap: annotation.hasNoteText
-                  ? () async => onViewDetails()
-                  : null,
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: annotation.hasNoteText
-                      ? theme.colorScheme.surfaceContainerHighest
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  annotation.noteText?.trim().isNotEmpty == true
-                      ? annotation.noteText!.trim()
-                      : AppLocalizations.of(context)!.savedHighlightLabel,
-                  style: theme.textTheme.bodyLarge,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ),
-            if (linkedRanges.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              LinkedVersesSection.grouped(
-                books: books,
-                ranges: linkedRanges,
-                onPreviewVerses: onPreviewVerses,
-                maxVisible: kLinkedReferencesPreviewLimit,
-              ),
-            ],
-            if (annotation.labels.isNotEmpty) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
+              // Wraps rather than overflowing at large text sizes.
               Wrap(
                 spacing: 8,
-                runSpacing: 8,
                 children: [
-                  for (final label in annotation.labels)
-                    Chip(label: Text(label)),
+                  TextButton.icon(
+                    onPressed: onOpenReference,
+                    icon: const Icon(Icons.menu_book_outlined),
+                    label: Text(
+                      AppLocalizations.of(context)!.openInReaderAction,
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: onEdit,
+                    icon: const Icon(Icons.edit_outlined),
+                    label: Text(AppLocalizations.of(context)!.editAction),
+                  ),
                 ],
               ),
             ],
-            const SizedBox(height: 14),
-            // Wraps rather than overflowing at large text sizes.
-            Wrap(
-              spacing: 8,
-              children: [
-                TextButton.icon(
-                  onPressed: onOpenReference,
-                  icon: const Icon(Icons.menu_book_outlined),
-                  label: Text(AppLocalizations.of(context)!.openInReaderAction),
-                ),
-                TextButton.icon(
-                  onPressed: onEdit,
-                  icon: const Icon(Icons.edit_outlined),
-                  label: Text(AppLocalizations.of(context)!.editAction),
-                ),
-              ],
-            ),
-          ],
+          ),
         ),
       ),
     );

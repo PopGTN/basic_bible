@@ -1,0 +1,92 @@
+name: Prepare release build
+description: >-
+  Installs the pinned Flutter, builds the bundled hymnals from the private
+  sources repo, and resolves the version every platform build uses.
+
+inputs:
+  flutter-version:
+    description: Flutter release to build with (keep in step with local dev).
+    required: true
+  hymnals:
+    description: >-
+      Space-separated hymnals to bundle (see HYMNALS in the makefile). Only
+      ship a book on a platform its publisher has given permission for.
+    required: true
+  hymnals-token:
+    description: Read-only token for the private PopGTN/basic_bible_hymnals repo.
+    required: true
+
+outputs:
+  build-name:
+    description: Version name from pubspec.yaml, e.g. 0.2.0.
+    value: ${{ steps.version.outputs.build-name }}
+  build-number:
+    description: Monotonic build number (Android versionCode).
+    value: ${{ steps.version.outputs.build-number }}
+
+runs:
+  using: composite
+  steps:
+    # flutter-action unpacks the SDK with unzip, which the windows-latest
+    # image no longer ships.
+    - name: Install unzip (Windows)
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: choco install unzip --no-progress --yes
+
+    - uses: subosito/flutter-action@v2
+      with:
+        flutter-version: ${{ inputs.flutter-version }}
+        channel: stable
+        cache: true
+
+    - name: Resolve version
+      id: version
+      shell: bash
+      run: |
+        name=$(sed -n 's/^version: *\([^+ ]*\).*/\1/p' pubspec.yaml)
+        # run_number only grows, so every build can update the one before it.
+        echo "build-name=$name" >> "$GITHUB_OUTPUT"
+        echo "build-number=${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+
+    # Hymn text lives in a private repo (publisher permission covers the app,
+    # not a public repo). The token is only used for this fetch and is not
+    # left in the git config.
+    - name: Fetch hymnal sources
+      shell: bash
+      env:
+        TOKEN: ${{ inputs.hymnals-token }}
+      run: |
+        if [[ -z "$TOKEN" ]]; then
+          echo "::error::HYMNALS_TOKEN secret is not set"
+          exit 1
+        fi
+        git -c "url.https://x-access-token:${TOKEN}@github.com/.insteadOf=https://github.com/" \
+          submodule update --init --depth 1 tool/hymnals/sources
+
+    # pubspec.yaml uses the parser from a sibling folder
+    # (path: ../bible_parser_flutter), as in local development. Check out the
+    # exact commit the app was built and tested against: update this SHA
+    # whenever the app starts depending on newer parser changes (push them
+    # to PopGTN/bible_parser_flutter first). `git -C ../bible_parser_flutter
+    # rev-parse HEAD` prints the one in use locally.
+    - name: Check out bible_parser_flutter
+      uses: actions/checkout@v4
+      with:
+        repository: PopGTN/bible_parser_flutter
+        ref: 5000a851735e112a6a4e91c98588f8106776cef6
+        path: .ci-deps/bible_parser_flutter
+
+    - name: Place parser next to the app
+      shell: bash
+      run: mv .ci-deps/bible_parser_flutter ../bible_parser_flutter
+
+    - name: Get packages
+      shell: bash
+      run: flutter pub get
+
+    - name: Build hymnals (${{ inputs.hymnals }})
+      shell: bash
+      run: |
+        rm -f assets/hymnals/*.json.gz
+        dart run tool/hymnals/build_hymnal.dart ${{ inputs.hymnals }}

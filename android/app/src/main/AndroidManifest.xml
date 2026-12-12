@@ -38,6 +38,21 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="basicbible" />
             </intent-filter>
+            <!-- Shared passage links on the website, e.g.
+                 https://bible.joshuamc.ca/bible/MRK/13/11-12?t=kjv (the
+                 reader's Share button). Android opens them straight in the
+                 app once the site serves /.well-known/assetlinks.json with
+                 this app's signing-key fingerprint (make deploy
+                 ANDROID_CERT_SHA256=..., see the makefile); until then they
+                 open in the browser, where the page offers the app. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="bible.joshuamc.ca" />
+                <data android:pathPrefix="/bible/" />
+            </intent-filter>
         </activity>
         <!-- Verse of the Day home-screen widget. Time and time-zone changes
              redraw it so "today" stays right after travel or a clock change. -->

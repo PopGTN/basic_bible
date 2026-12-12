@@ -1319,7 +1319,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareTextCopied.
   ///
   /// In en, this message translates to:
-  /// **'Share text copied. Native share can be added later without changing your notes data.'**
+  /// **'Copied, with a link to these verses.'**
   String get shareTextCopied;
 
   /// No description provided for @highlightAction.

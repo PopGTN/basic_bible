@@ -1,7 +1,7 @@
 name: basic_bible
 description: "A cross-platform Flutter Bible reader with rich formatting, annotations, and multi-translation support."
 publish_to: 'none'
-version: 0.1.0
+version: 0.1.2
 
 environment:
   sdk: '>=3.9.0 <4.0.0'
@@ -63,11 +63,11 @@ dependencies:
   sqlite3: ^2.4.0
   # System notification with progress for translation downloads (#55).
   # 20.x is the newest line that still supports Flutter 3.35 / Dart 3.9.
-  flutter_local_notifications: ^20.1.0
+  flutter_local_notifications: ^23.0.4
   pdf: ^3.12.0
   printing: ^5.14.3
   flutter_timezone: ^5.1.1
-  timezone: ^0.10.1
+  timezone: ^0.11.0
 
 dev_dependencies:
   flutter_test:

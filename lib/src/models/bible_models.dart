@@ -1,4 +1,5 @@
 export 'bible_models/bible_reference.dart';
+export 'bible_models/verse_focus.dart';
 export 'bible_models/bible_translation.dart';
 export 'bible_models/cross_reference.dart';
 export 'bible_models/footnote.dart';

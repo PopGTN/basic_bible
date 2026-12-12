@@ -163,10 +163,12 @@ extension _BibleTextViewStateCore on _BibleTextViewState {
     _verseTapRecognizers.clear();
   }
 
-  GlobalKey _verseKey(String bookId, int chapterNumber, int verseNumber) {
-    final key = '$bookId:$chapterNumber:$verseNumber';
-    return _verseKeys.putIfAbsent(key, GlobalKey.new);
-  }
+  GlobalKey _verseKey(String bookId, int chapterNumber, int verseNumber) =>
+      _verseKeys.putIfAbsent((
+        bookId: bookId,
+        chapter: chapterNumber,
+        verse: verseNumber,
+      ), GlobalKey.new);
 
   TapGestureRecognizer _verseTapRecognizer(
     String bookId,
@@ -187,9 +189,12 @@ extension _BibleTextViewStateCore on _BibleTextViewState {
 
   bool _isFocusedVerse(String bookId, int chapterNumber, BibleVerse verse) =>
       _hasActiveVerseFocus &&
-      widget.reference.bookId == bookId &&
-      widget.reference.chapter == chapterNumber &&
-      widget.reference.verse == verse.number;
+      _isInVerseFocus(bookId, chapterNumber, verse.number);
+
+  /// Whether the verse is one the navigation asked to emphasise (the target
+  /// verse, or every verse of the passage / shared selection it starts).
+  bool _isInVerseFocus(String bookId, int chapterNumber, int verseNumber) =>
+      _verseFocus?.contains(bookId, chapterNumber, verseNumber) ?? false;
 
   BibleReference _verseReference(
     String bookId,
@@ -599,7 +604,10 @@ extension _BibleTextViewStateCore on _BibleTextViewState {
                             .setTranslation(preview.translationId);
                         await ref
                             .read(currentReferenceProvider.notifier)
-                            .setReference(preview.reference);
+                            .setReference(
+                              preview.reference,
+                              focus: preview.focus,
+                            );
                         if (previewSheetContext.mounted) {
                           Navigator.of(previewSheetContext).pop();
                         }
@@ -627,7 +635,10 @@ extension _BibleTextViewStateCore on _BibleTextViewState {
                 if (!sheetContext.mounted) return;
                 await ref
                     .read(currentReferenceProvider.notifier)
-                    .setReference(annotation.primaryVerse.reference);
+                    .setReference(
+                      annotation.primaryVerse.reference,
+                      focus: annotation.primaryPassageFocus,
+                    );
                 if (sheetContext.mounted) Navigator.of(sheetContext).pop();
               },
               onViewDetails: (annotation) async {
@@ -677,7 +688,10 @@ extension _BibleTextViewStateCore on _BibleTextViewState {
                                         .setTranslation(preview.translationId);
                                     await ref
                                         .read(currentReferenceProvider.notifier)
-                                        .setReference(preview.reference);
+                                        .setReference(
+                                          preview.reference,
+                                          focus: preview.focus,
+                                        );
                                     if (previewSheetContext.mounted) {
                                       Navigator.of(previewSheetContext).pop();
                                     }
@@ -691,7 +705,10 @@ extension _BibleTextViewStateCore on _BibleTextViewState {
                         onOpenReference: () async {
                           await ref
                               .read(currentReferenceProvider.notifier)
-                              .setReference(annotation.primaryVerse.reference);
+                              .setReference(
+                                annotation.primaryVerse.reference,
+                                focus: annotation.primaryPassageFocus,
+                              );
                           if (context.mounted) Navigator.of(context).pop();
                           if (sheetContext.mounted) {
                             Navigator.of(sheetContext).pop();
@@ -809,27 +826,25 @@ extension _BibleTextViewStateCore on _BibleTextViewState {
     // Once the user interacts, stop steering the scroll back to the verse
     // (e.g. when a late chapter hydration would otherwise retry it).
     _verseFocusRequested = false;
+    _verseFocus = null;
     _setSelectedVerseFocusVisible(false);
   }
 
-  Rect? _focusedVerseHitRect() {
-    if (!_hasActiveVerseFocus) return null;
-    final verseNumber = widget.reference.verse;
-    if (verseNumber == null) return null;
+  /// On-screen boxes of the emphasised verses that are laid out and have a
+  /// size. Empty when none are (e.g. paragraph mode's zero-size anchors).
+  List<Rect> _focusedVerseHitRects() {
+    if (!_hasActiveVerseFocus) return const [];
+    final rects = <Rect>[];
+    for (final MapEntry(key: id, value: key) in _verseKeys.entries) {
+      if (!_isInVerseFocus(id.bookId, id.chapter, id.verse)) continue;
 
-    final targetContext = _verseKey(
-      widget.reference.bookId,
-      widget.reference.chapter,
-      verseNumber,
-    ).currentContext;
-    final renderBox = targetContext?.findRenderObject() as RenderBox?;
-    if (renderBox == null || !renderBox.attached) return null;
-
-    final size = renderBox.size;
-    if (size.isEmpty) return null;
-
-    final topLeft = renderBox.localToGlobal(Offset.zero);
-    return topLeft & size;
+      final renderBox = key.currentContext?.findRenderObject() as RenderBox?;
+      if (renderBox == null || !renderBox.attached) continue;
+      final size = renderBox.size;
+      if (size.isEmpty) continue;
+      rects.add(renderBox.localToGlobal(Offset.zero) & size);
+    }
+    return rects;
   }
 
   Color? _verseTextColor(

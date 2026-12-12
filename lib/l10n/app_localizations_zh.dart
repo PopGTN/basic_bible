@@ -693,7 +693,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get shareTextCopied => '已复制分享文本。以后可添加系统分享功能，不会更改你的笔记数据。';
+  String get shareTextCopied => '已复制，并附上这些经文的链接。';
 
   @override
   String get highlightAction => '高亮';

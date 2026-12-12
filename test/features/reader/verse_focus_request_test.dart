@@ -24,22 +24,50 @@ void main() {
       'bible_verse': 16,
     });
     expect(notifier.state, _john316);
-    expect(notifier.takeVerseFocusRequest(_john316), isFalse);
+    expect(notifier.takeVerseFocus(_john316), isNull);
   });
 
   test('navigating to a verse is emphasised exactly once', () async {
     final notifier = await _notifier();
     await notifier.setReference(_john316);
 
-    expect(notifier.takeVerseFocusRequest(_john316), isTrue);
+    expect(notifier.takeVerseFocus(_john316), isNotNull);
     // Rebuilding the reader later (tab return) finds nothing pending.
-    expect(notifier.takeVerseFocusRequest(_john316), isFalse);
+    expect(notifier.takeVerseFocus(_john316), isNull);
   });
 
   test('re-anchoring updates do not request focus', () async {
     final notifier = await _notifier();
     await notifier.setReference(_john316, focusVerse: false);
-    expect(notifier.takeVerseFocusRequest(_john316), isFalse);
+    expect(notifier.takeVerseFocus(_john316), isNull);
+  });
+
+  test('a passage is focused as a whole, once', () async {
+    final notifier = await _notifier();
+    final passage = VerseFocus([
+      BibleReferenceRange(start: _john316, endVerse: 18),
+    ]);
+    await notifier.setReference(_john316, focus: passage);
+
+    expect(notifier.takeVerseFocus(_john316), passage);
+    expect(notifier.takeVerseFocus(_john316), isNull);
+  });
+
+  test('a plain navigation focuses just the verse', () async {
+    final notifier = await _notifier();
+    await notifier.setReference(_john316);
+    expect(notifier.takeVerseFocus(_john316), VerseFocus.single(_john316));
+  });
+
+  test('a focus that misses the target verse falls back to it', () async {
+    final notifier = await _notifier();
+    await notifier.setReference(
+      _john316,
+      focus: VerseFocus.single(
+        const BibleReference(bookId: 'JHN', chapter: 3, verse: 20),
+      ),
+    );
+    expect(notifier.takeVerseFocus(_john316), VerseFocus.single(_john316));
   });
 
   test('a later navigation replaces an unconsumed request', () async {
@@ -49,6 +77,6 @@ void main() {
       const BibleReference(bookId: 'JHN', chapter: 4),
     );
 
-    expect(notifier.takeVerseFocusRequest(_john316), isFalse);
+    expect(notifier.takeVerseFocus(_john316), isNull);
   });
 }

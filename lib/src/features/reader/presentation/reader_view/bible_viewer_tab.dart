@@ -18,6 +18,7 @@ import 'package:basic_bible/src/features/reader/application/view_models/bible_li
 import 'package:basic_bible/src/features/reader/application/view_models/current_chapter_view_model.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/reader_preferences_view_models.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/reader_session_view_models.dart';
+import 'package:basic_bible/src/features/reader/models/reader_deep_link.dart';
 import 'package:basic_bible/src/features/reader/presentation/reader_scope.dart';
 import 'package:basic_bible/src/features/reader/presentation/reference_picker/chapter_bar.dart';
 import 'package:basic_bible/src/features/reader/presentation/reference_picker/reference_preview_sheet.dart';
@@ -51,6 +52,7 @@ import 'package:basic_bible/src/features/prayer/models/prayer_item.dart';
 import 'package:basic_bible/src/features/prayer/presentation/prayer_editor_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shimmer/shimmer.dart';
 
 // File map for this reader module:
@@ -512,10 +514,7 @@ class _BibleViewerTabState extends ConsumerState<BibleViewerTab> {
               books,
               copiedMessage: AppLocalizations.of(context)!.verseCopiedMessage,
             ),
-            onSharePressed: () => _handleSelectionCopy(
-              books,
-              copiedMessage: AppLocalizations.of(context)!.shareTextCopied,
-            ),
+            onSharePressed: () => _handleSelectionShare(books),
             onPrayPressed: () => _handlePrayPressed(selectedVerses),
             onMemorizePressed: _handleMemorizePressed,
           ),

@@ -72,7 +72,8 @@ class _BibleTextViewState extends ConsumerState<_BibleTextView> {
   // Previously it was passed from the parent, causing a brief double-attach
   // when the widget key changed and old/new instances overlapped during disposal.
   final ScrollController _scrollController = ScrollController();
-  final Map<String, GlobalKey> _verseKeys = <String, GlobalKey>{};
+  final Map<({String bookId, int chapter, int verse}), GlobalKey> _verseKeys =
+      {};
   final Map<String, TapGestureRecognizer> _verseTapRecognizers =
       <String, TapGestureRecognizer>{};
   final ItemScrollController _continuousItemScrollController =
@@ -91,6 +92,9 @@ class _BibleTextViewState extends ConsumerState<_BibleTextView> {
   // Taken once from ReferenceNotifier so a persisted verse is not replayed
   // when the reader is rebuilt on a tab return or app restart (#22).
   bool _verseFocusRequested = false;
+  // The verses kept bright while the rest of the text is dimmed: the
+  // navigated-to verse, or the whole passage / shared selection it starts.
+  VerseFocus? _verseFocus;
   bool _showSelectedVerseFocus = false;
   bool _visibleSyncQueued = false;
   // Section the last viewport sync settled on (see
@@ -247,9 +251,10 @@ class _BibleTextViewState extends ConsumerState<_BibleTextView> {
   }
 
   void _takeVerseFocusRequest() {
-    _verseFocusRequested = ref
+    _verseFocus = ref
         .read(currentReferenceProvider.notifier)
-        .takeVerseFocusRequest(widget.reference);
+        .takeVerseFocus(widget.reference);
+    _verseFocusRequested = _verseFocus != null;
     _showSelectedVerseFocus = _verseFocusRequested;
   }
 
@@ -288,9 +293,13 @@ class _BibleTextViewState extends ConsumerState<_BibleTextView> {
       // which does not set dragDetails on ScrollStartNotification.
       child: Listener(
         onPointerDown: (event) {
-          final focusedVerseRect = _focusedVerseHitRect();
-          if (focusedVerseRect != null &&
-              !focusedVerseRect.contains(event.position)) {
+          // A tap inside an emphasised verse keeps the emphasis (it selects
+          // that verse); a tap anywhere else clears it. When no verse box is
+          // known (paragraph mode anchors are zero-sized), only scrolling
+          // clears it.
+          final focusedVerseRects = _focusedVerseHitRects();
+          if (focusedVerseRects.isNotEmpty &&
+              !focusedVerseRects.any((rect) => rect.contains(event.position))) {
             _dismissSelectedVerseFocus();
           }
         },

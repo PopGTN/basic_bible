@@ -694,7 +694,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get shareTextCopied => 'Texto para compartir copiado. El uso compartido nativo puede añadirse más adelante sin cambiar tus notas.';
+  String get shareTextCopied => 'Copiado, con un enlace a estos versículos.';
 
   @override
   String get highlightAction => 'Resaltar';

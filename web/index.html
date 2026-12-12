@@ -59,6 +59,76 @@
       };
     })();
   </script>
+  <!--
+    Shared passage links: https://<site>/bible/MRK/13/11-12?t=kjv (made by the
+    app's Share button, ReaderDeepLink.toWebUri). GitHub Pages serves this file
+    as 404.html for that path. The app routes on the URL hash, so the path is
+    moved into the hash before Flutter starts; the app then opens the passage
+    with those verses emphasised (ReaderDeepLink.tryParse).
+    On phones, a banner also offers to open the passage in the installed app.
+  -->
+  <style>
+    #app-link-banner {
+      position: fixed; left: 12px; right: 12px; z-index: 2147483647;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 12px 14px; border-radius: 16px;
+      font: 15px/1.35 system-ui, -apple-system, Roboto, sans-serif;
+      background: #1f1f1f; color: #f2f2f2; box-shadow: 0 6px 24px rgba(0,0,0,.35);
+    }
+    #app-link-banner p { margin: 0; flex: 1 1 160px; }
+    #app-link-banner button, #app-link-banner a {
+      font: inherit; font-weight: 600; border-radius: 999px; padding: 8px 16px;
+      cursor: pointer; text-decoration: none; border: 1px solid #5c5c5c;
+      background: transparent; color: inherit;
+    }
+    #app-link-banner a { background: #f2f2f2; color: #111; border-color: #f2f2f2; }
+    @media (prefers-color-scheme: light) {
+      #app-link-banner { background: #fff; color: #111; }
+      #app-link-banner button { border-color: #bdbdbd; }
+      #app-link-banner a { background: #111; color: #fff; border-color: #111; }
+    }
+  </style>
+  <script>
+    (function () {
+      var base = new URL(document.baseURI).pathname; // "/" or "/repo/"
+      var path = location.pathname;
+      if (path.indexOf(base) !== 0) return;
+      path = '/' + path.slice(base.length);
+      var match = /^\/(?:bible|read)(\/[^?#]+)$/i.exec(path);
+      if (!match) return;
+      var rest = match[1].replace(/\/+$/, ''); // "/MRK/13/11-12"
+      var query = location.search; // "?t=kjv"; gone once moved into the hash
+
+      if (!location.hash) {
+        history.replaceState(null, '', base + '#' + path + query);
+      }
+
+      var ua = navigator.userAgent || '';
+      var isPhone = /Android|iPhone|iPad|iPod/i.test(ua) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (!isPhone) return;
+
+      var banner = document.createElement('div');
+      banner.id = 'app-link-banner';
+      banner.setAttribute('role', 'region');
+      banner.setAttribute('aria-label', 'Open in the Basic Bible app');
+      var text = document.createElement('p');
+      text.textContent = 'Have the Basic Bible app? Read this passage there.';
+      var open = document.createElement('a');
+      open.textContent = 'Open app';
+      open.href = 'basicbible://bible' + rest + query;
+      var dismiss = document.createElement('button');
+      dismiss.type = 'button';
+      dismiss.textContent = 'Not now';
+      function close() { banner.remove(); }
+      // If the app isn't installed nothing happens, so close either way.
+      open.addEventListener('click', function () { setTimeout(close, 300); });
+      dismiss.addEventListener('click', close);
+      banner.append(text, dismiss, open);
+      document.body.appendChild(banner);
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

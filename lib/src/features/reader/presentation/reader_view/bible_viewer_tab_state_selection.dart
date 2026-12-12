@@ -338,10 +338,51 @@ extension _BibleViewerTabStateSelection on _BibleViewerTabState {
     }
   }
 
+  /// Copies the selected verses' text to the clipboard (the Copy button).
   Future<void> _handleSelectionCopy(
     List<BibleBook> books, {
     required String copiedMessage,
-  }) async {
+  }) => _runSelectionTextAction(books, (references, text) async {
+    await Clipboard.setData(ClipboardData(text: text));
+    return copiedMessage;
+  });
+
+  /// Shares the selected verses followed by a website link to them, which
+  /// opens the same verses, emphasised, in the browser or in the app for
+  /// people who have it. Phones get the system share sheet; desktop and web
+  /// (where share_plus falls back to a mailto: link) copy to the clipboard.
+  Future<void> _handleSelectionShare(List<BibleBook> books) {
+    final copiedMessage = AppLocalizations.of(context)!.shareTextCopied;
+    return _runSelectionTextAction(books, (references, text) async {
+      final link = ReaderDeepLink.forVerses(
+        references,
+        translationId: ref.read(currentTranslationProvider),
+      );
+      final shareText = link == null ? text : '$text\n\n${link.toWebUri()}';
+      if (isMobileRuntime) {
+        // iPad presents the sheet as a popover and needs an anchor; the
+        // reader's own box is a valid one on every device.
+        final box = context.findRenderObject() as RenderBox?;
+        await Share.share(
+          shareText,
+          sharePositionOrigin: box == null || !box.hasSize
+              ? null
+              : box.localToGlobal(Offset.zero) & box.size,
+        );
+        return null;
+      }
+      await Clipboard.setData(ClipboardData(text: shareText));
+      return copiedMessage;
+    });
+  }
+
+  /// Builds the selected verses' text and hands it to [action], guarding
+  /// against double taps. A message [action] returns is shown in a snackbar.
+  Future<void> _runSelectionTextAction(
+    List<BibleBook> books,
+    Future<String?> Function(List<BibleReference> references, String text)
+    action,
+  ) async {
     if (_selectionActionInFlight) return;
     final selectedReferences = [...ref.read(selectedVersesProvider)];
     if (selectedReferences.isEmpty) return;
@@ -350,9 +391,10 @@ extension _BibleViewerTabStateSelection on _BibleViewerTabState {
 
     try {
       final text = await _selectedVersesText(selectedReferences, books);
-      await Clipboard.setData(ClipboardData(text: text));
-      if (mounted) {
-        messenger.showSnackBar(SnackBar(content: Text(copiedMessage)));
+      if (!mounted) return;
+      final message = await action(selectedReferences, text);
+      if (message != null && mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(message)));
       }
     } finally {
       _setSelectionActionInFlight(false);
