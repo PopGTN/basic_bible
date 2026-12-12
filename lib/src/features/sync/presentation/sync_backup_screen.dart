@@ -1,5 +1,6 @@
 import 'package:basic_bible/l10n/app_localizations.dart';
 import 'package:basic_bible/src/app_info.dart';
+import 'package:basic_bible/src/features/memory/application/view_models/memory_view_models.dart';
 import 'package:basic_bible/src/features/prayer/presentation/prayer_backup_actions.dart';
 import 'package:basic_bible/src/features/sync/application/view_models/sync_choices_view_models.dart';
 import 'package:basic_bible/src/features/sync/application/view_models/sync_overview_view_models.dart';
@@ -154,6 +155,7 @@ class _SyncCard extends ConsumerWidget {
     SyncDataType.hymnFavorites => Icons.star_border,
     SyncDataType.hymnBooks => Icons.library_music_outlined,
     SyncDataType.importedHymnBooks => Icons.upload_file,
+    SyncDataType.memoryVerses => Icons.psychology_outlined,
   };
 
   String? _local(WidgetRef ref) {
@@ -174,6 +176,9 @@ class _SyncCard extends ConsumerWidget {
       case SyncDataType.readingPosition:
         return ref.watch(localSyncFactsProvider).positionLabel ??
             'Nothing read yet';
+      case SyncDataType.memoryVerses:
+        final count = ref.watch(memoryVersesProvider).length;
+        return '$count ${count == 1 ? 'passage' : 'passages'}';
       case SyncDataType.hymnFavorites:
       case SyncDataType.hymnBooks:
       case SyncDataType.importedHymnBooks:
