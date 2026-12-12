@@ -66,8 +66,7 @@ Use `TODO_STATUS.md` beside this file as the execution tracker:
     network per page turn); the app syncs when it goes to the background.
 - "Choose what to sync" (`/home/settings/sync`, `sync_choices_screen.dart`) works like
   Chrome: "Sync everything" (default; includes types added later) or one switch per
-  `SyncDataType` (notes, prayer list, memory verses, settings, reading position, hymn
-  favourites, hymn books). Device-only, not
+  `SyncDataType` (notes, prayer list, settings, reading position). Device-only, not
   synced. A turned-off type is skipped by the pass (`SyncController` reads the choice
   each pass; `AppDataSyncRunner.syncAll(only:)` makes no network call if nothing is on)
   and its edits don't wake sync (`localChangeSyncTriggerProvider(type)`). Edits are still
@@ -83,18 +82,6 @@ Use `TODO_STATUS.md` beside this file as the execution tracker:
     elsewhere leave local copies alone, only renames are applied. Repository books sync by reference
     (repo URL + id); imported files upload to Drive only with the opt-in `importedHymnBooks` switch
     (not covered by "Sync everything").
-- Memory game (`features/memory/`, Menu → Memory Game, `/home/memory`): Duolingo-style practice
-  of saved passages (fill in the blanks, word order, type the first letter), spaced repetition
-  (Leitner-style levels 0–6), hearts, daily XP goal and streak. Passages are saved from the reader's
-  selection bar ("Memorize"), a note's details page, or the game's own "Add verse"; each keeps a
-  snapshot of its text so the game needs no Bible lookups. It syncs as THREE `.sync` files under
-  one switch (`SyncDataType.memoryVerses`): `memory_verses.sync` (passages + tags),
-  `memory_progress.sync` (level/due date per passage, kept apart so practising on one device never
-  overwrites a tag edit made on another) and `memory_activity.sync` (XP per day *per device*, keyed
-  `day#deviceId`, so two devices practising the same day add up). All three use the LWW engine via
-  `PrefsLwwStore` (`sync/data/prefs_lww_store.dart`), a SharedPreferences-backed store reusable for
-  any new keyed list. Mode, daily goal and hearts are synced settings; the tag filter is
-  device-only. See `features/memory/README.md`.
 - "Delete your data" (`/home/settings/delete-data`, `AppDataEraser`): per type, on this device,
   Google Drive, or both. One-sided deletes turn that type's sync off first, or the next sync would
   copy it back; deleting from Drive also clears the device's copy of the cloud book list.

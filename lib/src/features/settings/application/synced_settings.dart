@@ -1,5 +1,4 @@
 import 'package:basic_bible/src/features/annotations/application/view_models/annotation_preferences_view_models.dart';
-import 'package:basic_bible/src/features/memory/application/view_models/memory_preferences_view_models.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/reader_preferences_view_models.dart';
 import 'package:basic_bible/src/features/settings/application/view_models/app_launch_preferences_view_models.dart';
 import 'package:basic_bible/src/features/settings/application/view_models/book_name_view_models.dart';
@@ -149,11 +148,6 @@ final List<SyncedSetting> syncedSettings = [
     'notes_show_across_translations',
     showNotesAcrossTranslationsProvider,
   ),
-
-  // Memory game. (Its tag filter stays on the device.)
-  SyncedSetting.provider(MemoryPrefsKeys.mode, memoryGameModeProvider),
-  SyncedSetting.provider(MemoryPrefsKeys.dailyGoal, memoryDailyGoalProvider),
-  SyncedSetting.provider(MemoryPrefsKeys.hearts, memoryHeartsEnabledProvider),
 ];
 
 /// The keys of [syncedSettings].

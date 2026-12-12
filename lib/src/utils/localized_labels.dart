@@ -1,6 +1,5 @@
 import 'package:basic_bible/l10n/app_localizations.dart';
 import 'package:basic_bible/src/features/annotations/models/note_filters.dart';
-import 'package:basic_bible/src/features/memory/models/memory_exercises.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/bible_books_notifier.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/bible_search_view_models.dart';
 
@@ -47,14 +46,5 @@ extension BibleLoadErrorL10n on BibleLoadError {
     BibleLoadFailure.openForSession => t.bibleLoadErrorOpenForSession,
     BibleLoadFailure.importFile => t.bibleLoadErrorImport,
     BibleLoadFailure.load => t.bibleLoadErrorLoad,
-  };
-}
-
-extension MemoryGameModeL10n on MemoryGameMode {
-  String localizedLabel(AppLocalizations t) => switch (this) {
-    MemoryGameMode.mixed => t.memoryModeMixed,
-    MemoryGameMode.fillBlanks => t.memoryModeFillBlanks,
-    MemoryGameMode.wordOrder => t.memoryModeWordOrder,
-    MemoryGameMode.typeIt => t.memoryModeTypeIt,
   };
 }

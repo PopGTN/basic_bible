@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:basic_bible/src/features/hymns/application/view_models/hymnal_library_view_models.dart';
 import 'package:basic_bible/src/features/hymns/application/view_models/hymnal_view_models.dart';
-import 'package:basic_bible/src/features/memory/application/view_models/memory_view_models.dart';
 import 'package:basic_bible/src/features/prayer/application/prayer_providers.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/reader_session_view_models.dart';
 import 'package:basic_bible/src/features/settings/application/synced_settings.dart';
@@ -80,14 +79,6 @@ class AppDataEraser {
         await _ref.read(prayerListRepositoryProvider).clear();
         await _ref.read(prayerActivityStoreProvider).clear();
         _ref.read(prayerListProvider.notifier).reload();
-      case SyncDataType.memoryVerses:
-        await _ref.read(memoryVerseStoreProvider).clear();
-        await _ref.read(memoryProgressStoreProvider).clear();
-        await _ref.read(memoryActivityStoreProvider).clear();
-        _ref
-          ..invalidate(memoryVersesProvider)
-          ..invalidate(memoryProgressProvider)
-          ..invalidate(memoryActivityProvider);
       case SyncDataType.settings:
         final prefs = _ref.read(sharedPreferencesProvider);
         for (final setting in syncedSettings) {
@@ -129,7 +120,7 @@ class AppDataEraser {
       final notes = await _ref.read(driveNotesApiProvider).listNoteFiles(token);
       fileIds.addAll(notes.map((file) => file.fileId));
     }
-    final names = {for (final type in types) ..._fileNames(type)};
+    final names = {for (final type in types) ?_singleFileName(type)};
     if (names.isNotEmpty) {
       final found = await api.findAll(token, names);
       fileIds.addAll(found.values.map((file) => file.fileId));
@@ -160,20 +151,14 @@ class AppDataEraser {
     }
   }
 
-  /// The whole-document files of [type] (notes are one file per note).
-  static List<String> _fileNames(SyncDataType type) => switch (type) {
-    SyncDataType.notes => const [],
-    SyncDataType.prayerList => const [AppDataFiles.prayerList],
-    SyncDataType.memoryVerses => const [
-      AppDataFiles.memoryVerses,
-      AppDataFiles.memoryProgress,
-      AppDataFiles.memoryActivity,
-    ],
-    SyncDataType.settings => const [AppDataFiles.settings],
-    SyncDataType.readingPosition => const [AppDataFiles.readingPosition],
-    SyncDataType.hymnFavorites => const [AppDataFiles.hymnFavorites],
+  static String? _singleFileName(SyncDataType type) => switch (type) {
+    SyncDataType.notes => null,
+    SyncDataType.prayerList => AppDataFiles.prayerList,
+    SyncDataType.settings => AppDataFiles.settings,
+    SyncDataType.readingPosition => AppDataFiles.readingPosition,
+    SyncDataType.hymnFavorites => AppDataFiles.hymnFavorites,
     SyncDataType.hymnBooks ||
-    SyncDataType.importedHymnBooks => const [AppDataFiles.hymnLibrary],
+    SyncDataType.importedHymnBooks => AppDataFiles.hymnLibrary,
   };
 }
 

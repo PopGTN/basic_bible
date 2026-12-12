@@ -50,9 +50,6 @@ class _DeleteDataScreenState extends ConsumerState<DeleteDataScreen> {
               subtitle: switch (type) {
                 SyncDataType.hymnBooks => Text(t.deleteDataHymnBooksHint),
                 SyncDataType.settings => Text(t.deleteDataSettingsHint),
-                SyncDataType.memoryVerses => Text(
-                  t.deleteDataMemoryVersesHint,
-                ),
                 _ => null,
               },
               value: _selected.contains(type),

@@ -16,14 +16,6 @@ abstract final class AppDataFiles {
   static const hymnFavorites = 'hymn_favorites.sync';
   static const hymnLibrary = 'hymn_library.sync';
 
-  /// The memory game: the passages and their tags, how well each is known,
-  /// and each device's practice per day (streak and daily goal). Separate
-  /// files because they change at different rates: a game uploads only the
-  /// two small progress files, never the passages' text.
-  static const memoryVerses = 'memory_verses.sync';
-  static const memoryProgress = 'memory_progress.sync';
-  static const memoryActivity = 'memory_activity.sync';
-
   /// Prefix of each imported hymn book's own file (see the hymn library
   /// sync); the rest of the name is a hash of the book id.
   static const importedHymnalPrefix = 'imported_hymnal_';

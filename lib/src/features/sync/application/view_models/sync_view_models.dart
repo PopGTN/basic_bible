@@ -9,8 +9,6 @@ import 'package:basic_bible/src/features/hymns/application/view_models/hymnal_vi
         hymnalRepositoryProvider,
         hymnalStoreProvider;
 import 'package:basic_bible/src/features/hymns/models/hymn_favorite.dart';
-import 'package:basic_bible/src/features/memory/application/view_models/memory_view_models.dart';
-import 'package:basic_bible/src/features/memory/data/memory_sync.dart';
 import 'package:basic_bible/src/features/prayer/application/prayer_providers.dart';
 import 'package:basic_bible/src/features/sync/application/auto_sync_scheduler.dart';
 import 'package:basic_bible/src/features/sync/application/view_models/app_data_sync_view_models.dart';
@@ -85,8 +83,8 @@ final Provider<HymnLibrarySyncRepository> hymnLibrarySyncRepositoryProvider =
       ),
     );
 
-/// Documents synced as single files beside the notes (prayer list, memory
-/// game, settings, reading position, hymns), in one lookup per pass.
+/// Documents synced as single files beside the notes (prayer list,
+/// settings, reading position), in one lookup per pass.
 final appDataSyncRunnerProvider = Provider<AppDataSyncRunner>((ref) {
   final api = ref.watch(driveAppDataFileApiProvider);
   return AppDataSyncRunner(
@@ -101,17 +99,6 @@ final appDataSyncRunnerProvider = Provider<AppDataSyncRunner>((ref) {
         store: ref.watch(prayerListRepositoryProvider),
         api: api,
         onChangedLocally: () => ref.read(prayerListProvider.notifier).reload(),
-      ),
-      ...memoryDocumentSyncs(
-        api: api,
-        verses: ref.watch(memoryVerseStoreProvider),
-        progress: ref.watch(memoryProgressStoreProvider),
-        activity: ref.watch(memoryActivityStoreProvider),
-        onVersesChanged: () => ref.read(memoryVersesProvider.notifier).reload(),
-        onProgressChanged: () =>
-            ref.read(memoryProgressProvider.notifier).reload(),
-        onActivityChanged: () =>
-            ref.read(memoryActivityProvider.notifier).reload(),
       ),
       ref.watch(settingsSyncRepositoryProvider),
       ref.watch(readingPositionSyncRepositoryProvider),

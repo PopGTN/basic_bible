@@ -109,8 +109,7 @@ app works normally.
   instead of resurrecting the note.
 - The prayer list, settings and reading position are each one file
   (`prayer_list.sync`, `settings.sync`, `reading_position.sync`) in the same
-  folder; the memory game uses three (`memory_verses.sync`,
-  `memory_progress.sync`, `memory_activity.sync`). They do not end in `.json`, so notes sync never reads them. Each
+  folder. They do not end in `.json`, so notes sync never reads them. Each
   carries a content digest in `appProperties`, so an unchanged file costs one
   lookup.
 - An unchanged library syncs with a single HTTP call (each file's
