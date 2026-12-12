@@ -56,104 +56,110 @@ class NoteListCard extends StatelessWidget {
     final linkedRanges = verseRanges.skip(1).toList(growable: false);
     final menu = this.menu;
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: theme.colorScheme.outlineVariant),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      NoteTypePill(annotation: annotation),
-                      if (highlightColor != null)
-                        Container(
-                          width: 18,
-                          height: 18,
-                          decoration: BoxDecoration(
-                            color: highlightColor,
-                            shape: BoxShape.circle,
+    // The card is its own Material so hover/press ink is painted on it and
+    // clipped with it. With a plain decorated Container the ink landed on the
+    // Scaffold's Material, which the list doesn't clip, so a card scrolled
+    // under the filter bar still drew its hover highlight over the bar.
+    return Material(
+      color: theme.colorScheme.surfaceContainerHigh,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        NoteTypePill(annotation: annotation),
+                        if (highlightColor != null)
+                          Container(
+                            width: 18,
+                            height: 18,
+                            decoration: BoxDecoration(
+                              color: highlightColor,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        Text(
+                          annotation.primaryVerse.translationName,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
-                      Text(
-                        annotation.primaryVerse.translationName,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                ?menu,
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              referenceLabel,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 4),
-            InkWell(
-              onTap: annotation.hasNoteText ? onTap : null,
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: annotation.hasNoteText
-                      ? theme.colorScheme.surfaceContainerHighest
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  annotation.hasNoteText
-                      ? annotation.noteText!.trim()
-                      : AppLocalizations.of(context)!.savedHighlightLabel,
-                  style: theme.textTheme.bodyLarge,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ),
-            if (linkedRanges.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              LinkedVersesSection.grouped(
-                books: books,
-                ranges: linkedRanges,
-                onPreviewVerses: onPreviewVerses,
-                maxVisible: kLinkedReferencesPreviewLimit,
-              ),
-            ],
-            if (annotation.labels.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final label in annotation.labels)
-                    Chip(label: Text(label)),
+                  ?menu,
                 ],
               ),
+              const SizedBox(height: 8),
+              Text(
+                referenceLabel,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 4),
+              InkWell(
+                onTap: annotation.hasNoteText ? onTap : null,
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: annotation.hasNoteText
+                        ? theme.colorScheme.surfaceContainerHighest
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    annotation.hasNoteText
+                        ? annotation.noteText!.trim()
+                        : AppLocalizations.of(context)!.savedHighlightLabel,
+                    style: theme.textTheme.bodyLarge,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+              if (linkedRanges.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                LinkedVersesSection.grouped(
+                  books: books,
+                  ranges: linkedRanges,
+                  onPreviewVerses: onPreviewVerses,
+                  maxVisible: kLinkedReferencesPreviewLimit,
+                ),
+              ],
+              if (annotation.labels.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final label in annotation.labels)
+                      Chip(label: Text(label)),
+                  ],
+                ),
+              ],
+              if (actions.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Wrap(spacing: 8, runSpacing: 4, children: actions),
+              ],
             ],
-            if (actions.isNotEmpty) ...[
-              const SizedBox(height: 14),
-              Wrap(spacing: 8, runSpacing: 4, children: actions),
-            ],
-          ],
+          ),
         ),
       ),
     );
