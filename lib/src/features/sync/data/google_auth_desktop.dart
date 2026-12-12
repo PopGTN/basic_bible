@@ -17,7 +17,16 @@ import 'google_oauth_config.dart';
 /// HTTP server. Tokens persist in the OS keyring via flutter_secure_storage.
 class DesktopGoogleAuthService implements GoogleAuthService {
   DesktopGoogleAuthService({FlutterSecureStorage? storage, http.Client? client})
-    : _storage = storage ?? const FlutterSecureStorage(),
+    : _storage =
+          storage ??
+          // macOS: the default data-protection keychain needs a
+          // keychain-access-groups entitlement, which only builds signed by
+          // an Apple developer team get; release builds are ad-hoc signed
+          // (CI, no team), so saving tokens there fails (-34018). The login
+          // keychain works for any sandboxed app.
+          const FlutterSecureStorage(
+            mOptions: MacOsOptions(useDataProtectionKeyChain: false),
+          ),
       _client = client ?? http.Client();
 
   final FlutterSecureStorage _storage;

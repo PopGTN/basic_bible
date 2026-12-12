@@ -96,4 +96,9 @@ extension AnnotationVerseRangesX on UserAnnotation {
     if (headingIndex <= 0) return ranges;
     return [ranges[headingIndex], ...ranges]..removeAt(headingIndex + 1);
   }
+
+  /// The note's own passage (its heading range, e.g. Mark 13:11-12), for the
+  /// reader to emphasise when the note is opened in the Bible. Other linked
+  /// verses are left out: they are usually cross-references elsewhere.
+  VerseFocus get primaryPassageFocus => VerseFocus([verseRanges.first.passage]);
 }

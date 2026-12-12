@@ -29,6 +29,31 @@ class UserAnnotationRepository {
     return id;
   }
 
+  /// Adds [verses] to the saved annotation [id] ("Add to Note" in the
+  /// reader) and returns it as saved, with how many verses were new.
+  ///
+  /// Merges into the stored copy rather than one a screen is holding, so a
+  /// change that arrived meanwhile (an edit on another device, synced) is
+  /// kept. Nothing is written, and no sync scheduled, when the note already
+  /// holds every verse. Returns null when the annotation no longer exists.
+  Future<({UserAnnotation annotation, int addedCount})?> addVersesToAnnotation(
+    int id,
+    List<AnnotationVerseLink> verses,
+  ) async {
+    final stored = await _db.getUserAnnotationById(id);
+    if (stored == null) return null;
+
+    final merged = mergeVersesIntoAnnotation(stored, verses);
+    if (merged.addedCount == 0) return merged;
+
+    await saveAnnotation(merged.annotation);
+    final saved = await _db.getUserAnnotationById(id);
+    return (
+      annotation: saved ?? merged.annotation,
+      addedCount: merged.addedCount,
+    );
+  }
+
   Future<void> deleteAnnotation(int id) async {
     await _db.deleteUserAnnotation(id);
     _syncTrigger.schedule();

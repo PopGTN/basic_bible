@@ -1,9 +1,22 @@
-name: Build Web Release (Manual)
+name: Deploy Web
 
-# Manual only: Actions tab > "Build Web Release (Manual)" > Run workflow.
-# (Releases of the Android APK are handled by build_apk.yml on every merge.)
+# Publishes the web app to https://bible.fromgravelhill.ca (GitHub Pages) on
+# every push to Stable, or by hand from the Actions tab (Stable only, so a test
+# branch never replaces the live site). Releases of the Android APK are handled
+# by build_apk.yml.
+#
+# One-time setup, see docs/web_hosting.md: DNS record, Pages custom domain.
 on:
+  push:
+    branches: [Stable]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
   workflow_dispatch:
+
+env:
+  DOMAIN: bible.fromgravelhill.ca
+  ANDROID_PACKAGE: ca.fromgravelhill.bible
 
 permissions:
   contents: read
@@ -16,6 +29,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/Stable'
     runs-on: ubuntu-latest
 
     steps:
@@ -54,11 +68,11 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - name: Set up Flutter
         run: |
-          git clone https://github.com/flutter/flutter.git --depth 1 -b 3.35.3 "$HOME/flutter"
+          git clone https://github.com/flutter/flutter.git --depth 1 -b 3.50.3 "$HOME/flutter"
           echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
 
       - name: Flutter version
@@ -68,23 +82,52 @@ jobs:
         working-directory: .
         run: flutter pub get
 
-      # The site is served at https://<your-user>.github.io/<repo-name>/ so the
-      # base href follows the repository name automatically.
+      # Android App Links: the fingerprint of the key that signs the Android
+      # builds (public, derived here from the signing secrets) so shared links
+      # https://bible.fromgravelhill.ca/bible/... open straight in the app.
+      # Add other signing keys (for example Google Play's app-signing key) as a
+      # comma-separated repository variable ANDROID_CERT_SHA256.
+      - name: Work out the Android signing fingerprint
+        id: fingerprint
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          EXTRA: ${{ vars.ANDROID_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          FP=""
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | sed '/^-----/d' | tr -d '[:space:]"\047' | base64 -d > "$RUNNER_TEMP/release.jks"
+            FP=$(STOREPASS="$KEYSTORE_PASSWORD" keytool -list -v -keystore "$RUNNER_TEMP/release.jks" \
+              -alias "$KEY_ALIAS" -storepass:env STOREPASS | sed -n 's/^.*SHA256: *//p' | head -1)
+            rm -f "$RUNNER_TEMP/release.jks"
+          else
+            echo "::warning::No keystore secrets: shared links will open in the browser, not the app."
+          fi
+          if [ -n "$EXTRA" ]; then FP="${FP:+$FP,}$EXTRA"; fi
+          echo "fingerprints=$FP" >> "$GITHUB_OUTPUT"
+
       # Optional: add the GOOGLE_WEB_CLIENT_ID repository secret to enable
       # Google sign-in (notes sync) in the web app.
       - name: Build web
         working-directory: .
         env:
           GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          ANDROID_CERT_SHA256: ${{ steps.fingerprint.outputs.fingerprints }}
         run: |
           DEFINES=()
           DEFINES+=("--dart-define=APP_VERSION=web-${GITHUB_SHA::7}")
           if [ -n "$GOOGLE_WEB_CLIENT_ID" ]; then
             DEFINES+=("--dart-define=GOOGLE_WEB_CLIENT_ID=$GOOGLE_WEB_CLIENT_ID")
           fi
-          flutter build web --release \
-            --base-href "/${{ github.event.repository.name }}/" \
-            "${DEFINES[@]}"
+          flutter build web --release --base-href / "${DEFINES[@]}"
+          touch build/web/.nojekyll
+          # GitHub Pages serves 404.html for shared links like /bible/JHN/3/16;
+          # index.html moves them into the app's hash route.
+          cp build/web/index.html build/web/404.html
+          echo "$DOMAIN" > build/web/CNAME
+          dart run tool/write_assetlinks.dart build/web "$ANDROID_PACKAGE" "$ANDROID_CERT_SHA256"
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

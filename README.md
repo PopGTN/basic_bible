@@ -40,6 +40,7 @@ flutter run --profile -d linux --dart-define-from-file=dart_defines.json
 - Search the Bible text from the reader's search button, limited to the whole Bible, either testament, the current book, or the current chapter.
 - Read a second, independent translation/passage side by side in split view (tablets, computers, and phones in landscape; rotating a phone upright hides it until it turns back), with every reader feature in both panes: highlights, notes, verse details, continuous scrolling. Each pane has its own translation button and chapter bar; split view opens where the main reader is and remembers the second pane's place until the app is relaunched (Settings → "Open Split View At The Current Chapter" to always follow the main reader).
 - Open the reader from links such as `basicbible://bible/JHN/3/16?translation=kjv` (Android/iOS/web).
+- Share verses with a link: the reader's Share button opens the phone's share sheet (copies on desktop/web) with the selected verses followed by a link such as `https://bible.fromgravelhill.ca/bible/MRK/13/11-12?t=kjv`, which opens those verses (emphasised) on the website, with an offer to open them in the app on phones. "Open in Bible" from a note or passage preview also emphasises the whole passage.
 - Read hymns on the `Hymns` tab, with The Believers Hymn Book and The New Believers Hymnbook included by permission of John Ritchie Ltd:
   - search by number, title, words or author as you type; sort by number or A–Z
   - favorites per book, kept on the device
@@ -81,7 +82,14 @@ flutter run --profile -d linux --dart-define-from-file=dart_defines.json
   - personal notes
   - notes with connected highlight colors
 - Link extra verses to a personal note and preserve the translation label used when each verse was added.
+- Add selected verses to an existing note straight from the reader (`Add to Note` in the selection bar): pick the note from a searchable list, then manage it from its details page.
 - Browse and edit saved personal notes/highlights from a dedicated `Notes` screen, filtered by type, tag, translation, and date (created or last modified).
+- Memorize verses with the `Memory Game` (Menu), in short Duolingo-style rounds:
+  - save a passage (up to 10 verses of one book) from the reader's `Memorize` button, a note's details page, or the game's `Add verse`
+  - fill in the blanks from a word bank, put the words in order, or type the first letter of each word; `Mixed` picks the exercise by how well you know the passage
+  - tag passages and play only the tags you pick, or all of them
+  - spaced repetition: passages you know come back less often; a daily XP goal and streak; optional hearts
+  - synced through Google Drive with the rest of your data
 - Use multiple themes, including:
   - system
   - light
@@ -108,7 +116,7 @@ flutter run --profile -d linux --dart-define-from-file=dart_defines.json
 
 ### Not done yet
 
-- Sync (notes, prayer list, settings and reading position sync through Google Drive)
+- Sync (notes, prayer list, memory verses, settings and reading position sync through Google Drive)
 - Audio / TTS playback
 - Daily verse features
 - Prayer features (prayer list with Google Drive sync is built; reminders and groups are not)

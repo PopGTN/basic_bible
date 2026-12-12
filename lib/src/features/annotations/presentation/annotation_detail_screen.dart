@@ -3,6 +3,7 @@ import 'package:basic_bible/src/features/annotations/models/annotation_verse_ran
 import 'package:basic_bible/src/features/annotations/models/user_annotations.dart';
 import 'package:basic_bible/src/features/annotations/presentation/annotation_theme.dart';
 import 'package:basic_bible/src/features/annotations/presentation/linked_verses_section.dart';
+import 'package:basic_bible/src/features/annotations/presentation/note_list_card.dart';
 import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:basic_bible/src/utils/reference_utils.dart';
 import 'package:basic_bible/src/widgets/system_inset_padding.dart';
@@ -17,6 +18,7 @@ class AnnotationDetailScreen extends StatelessWidget {
     required this.onOpenReference,
     required this.onEdit,
     required this.onDelete,
+    this.onAddToMemory,
   });
 
   final UserAnnotation annotation;
@@ -25,6 +27,9 @@ class AnnotationDetailScreen extends StatelessWidget {
   final Future<void> Function() onOpenReference;
   final Future<void> Function() onEdit;
   final Future<void> Function() onDelete;
+
+  /// Offers the note's verses to the memory game; no button when null.
+  final Future<void> Function()? onAddToMemory;
 
   @override
   Widget build(BuildContext context) {
@@ -84,11 +89,7 @@ class AnnotationDetailScreen extends StatelessWidget {
                   runSpacing: 8,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    _TypePill(
-                      label: annotation.hasNoteText
-                          ? AppLocalizations.of(context)!.noteAction
-                          : AppLocalizations.of(context)!.highlightAction,
-                    ),
+                    NoteTypePill(annotation: annotation),
                     if (highlightColor != null)
                       Container(
                         width: 18,
@@ -161,7 +162,11 @@ class AnnotationDetailScreen extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: 16),
-                Row(
+                // Wraps rather than overflowing on narrow screens or at
+                // large text sizes, like the Notes cards.
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
                     TextButton.icon(
                       onPressed: () async => onOpenReference(),
@@ -170,42 +175,25 @@ class AnnotationDetailScreen extends StatelessWidget {
                         AppLocalizations.of(context)!.openInReaderAction,
                       ),
                     ),
-                    const SizedBox(width: 8),
                     TextButton.icon(
                       onPressed: () async => onEdit(),
                       icon: const Icon(Icons.edit_outlined),
                       label: Text(AppLocalizations.of(context)!.editAction),
                     ),
+                    if (onAddToMemory case final addToMemory?)
+                      TextButton.icon(
+                        onPressed: () async => addToMemory(),
+                        icon: const Icon(Icons.psychology_outlined),
+                        label: Text(
+                          AppLocalizations.of(context)!.memorizeAction,
+                        ),
+                      ),
                   ],
                 ),
               ],
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _TypePill extends StatelessWidget {
-  const _TypePill({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        label,
-        style: theme.textTheme.labelMedium?.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
       ),
     );
   }

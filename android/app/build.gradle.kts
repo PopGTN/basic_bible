@@ -2,33 +2,37 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Optional release signing. CI writes android/key.properties from repository
-// secrets; locally the file is simply absent and the debug key is used.
-val keyProperties = Properties().apply {
-    val f = rootProject.file("key.properties")
-    if (f.exists()) f.inputStream().use { load(it) }
+// Release signing key, from android/key.properties (gitignored, never
+// committed: the repo is public; CI writes it from repository secrets). Format:
+//   storeFile=release.jks   (relative to the android/ folder, or absolute)
+//   storePassword=...
+//   keyAlias=upload
+//   keyPassword=...
+// Without the file, release builds fall back to the debug key so the project
+// still builds on other machines and in CI; such builds can't update an
+// install signed with the release key.
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.exists()) file.inputStream().use(::load)
 }
-val hasReleaseKey = keyProperties.getProperty("storeFile") != null
+val hasReleaseKey = keystoreProperties.getProperty("storeFile") != null
 
 android {
     namespace = "ca.joshuamc.basic_bible"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 needs compileSdk 37 (Flutter's default
+    // is still 36). Compile SDK only: it changes no runtime behaviour.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
         // Required by flutter_local_notifications (download notifications, #55).
         isCoreLibraryDesugaringEnabled = true
-    }
-
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
     }
 
     defaultConfig {
@@ -44,26 +48,29 @@ android {
     signingConfigs {
         if (hasReleaseKey) {
             create("release") {
-                storeFile = rootProject.file(keyProperties.getProperty("storeFile"))
-                storePassword = keyProperties.getProperty("storePassword")
-                keyAlias = keyProperties.getProperty("keyAlias")
-                keyPassword = keyProperties.getProperty("keyPassword")
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
             }
         }
     }
 
     buildTypes {
-        release {
-            // Uses the release keystore when key.properties exists; otherwise
-            // falls back to the debug key so `flutter run --release` still works.
-            // NOTE: debug-signed APKs from different machines cannot update each
-            // other, so configure the keystore secrets for real releases.
-            signingConfig = if (hasReleaseKey) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
-            }
+        // Profile (phone test builds) is signed like release, so the two can
+        // replace each other on a device without uninstalling (a key change
+        // would wipe on-device notes) and shared links verify for both.
+        matching { it.name == "release" || it.name == "profile" }.configureEach {
+            signingConfig = signingConfigs.getByName(
+                if (hasReleaseKey) "release" else "debug",
+            )
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
 

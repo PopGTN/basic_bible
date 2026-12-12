@@ -48,8 +48,9 @@ Future<void> _pump(WidgetTester tester, {double textScale = 1}) async {
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(textScale)),
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(textScale)),
           child: child!,
         ),
         home: const NotesScreen(),
@@ -59,10 +60,9 @@ Future<void> _pump(WidgetTester tester, {double textScale = 1}) async {
   await tester.pumpAndSettle();
 }
 
-Rect _firstFilterButton(WidgetTester tester) => tester.getRect(
-  // OutlinedButton.icon builds a subclass, which byType does not match.
-  find.byWidgetPredicate((widget) => widget is OutlinedButton).first,
-);
+Rect _firstFilterButton(WidgetTester tester) =>
+    // OutlinedButton.icon is a private subclass, which byType doesn't match.
+    tester.getRect(find.byWidgetPredicate((w) => w is OutlinedButton).first);
 
 Rect _notesListViewport(WidgetTester tester) => tester.getRect(
   find.byWidgetPredicate(
@@ -89,4 +89,32 @@ void main() {
       expect(_firstFilterButton(tester).bottom, lessThan(list.top));
     });
   }
+
+  testWidgets('a card paints its hover ink on itself, clipped by the list', (
+    tester,
+  ) async {
+    await _pump(tester, textScale: 1.0);
+
+    // Ink is drawn on the nearest Material. If that were the Scaffold's, the
+    // list would not clip it and a card scrolled under the filter bar would
+    // draw its hover highlight over the bar.
+    final cardInk = find
+        .ancestor(
+          of: find.text('Note number 8'),
+          matching: find.byType(InkWell),
+        )
+        .last;
+    final inkMaterial = tester.widget<Material>(
+      find.ancestor(of: cardInk, matching: find.byType(Material)).first,
+    );
+    expect(inkMaterial.clipBehavior, isNot(Clip.none));
+    expect(
+      find.ancestor(
+        of: find.byWidget(inkMaterial),
+        matching: find.byType(Scrollable),
+      ),
+      findsWidgets,
+      reason: 'the ink surface is inside the list',
+    );
+  });
 }

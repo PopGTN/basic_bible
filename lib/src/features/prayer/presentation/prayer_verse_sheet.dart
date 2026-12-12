@@ -56,6 +56,7 @@ Future<void> showPrayerVerseSheet(
               ReaderDeepLink(
                 reference: preview.reference,
                 translationId: preview.translationId,
+                focus: preview.focus,
               ),
             );
         if (context.mounted) context.go('/home');

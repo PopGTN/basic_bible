@@ -6,6 +6,9 @@
 enum SyncDataType {
   notes,
   prayerList,
+
+  /// The memory game's passages, tags, progress and streak.
+  memoryVerses,
   settings,
   readingPosition,
   hymnFavorites,

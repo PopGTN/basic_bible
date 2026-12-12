@@ -40,7 +40,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.35.3'
+          flutter-version: '3.50.3'
           channel: stable
           cache: true
 
@@ -54,7 +54,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev \
-            libsecret-1-dev libjsoncpp-dev liblzma-dev libsqlite3-dev libayatana-appindicator3-dev
+            libstdc++-12-dev libsecret-1-dev libjsoncpp-dev liblzma-dev libsqlite3-dev libayatana-appindicator3-dev
 
       # The native USFM parser is loaded next to the app at run time.
       - name: Build native USFM parser
@@ -98,5 +98,5 @@ jobs:
           gh release upload "$TAG" dist/*.tar.gz --clobber --repo "$GITHUB_REPOSITORY"
           FILE=$(basename $(ls dist/*.tar.gz | head -1))
           PY=$(command -v python3 || command -v python)
-          "$PY" .github/scripts/add_release_note.py "$TAG" linux "Linux (64-bit)" "$FILE" "Unpack it and run the basic_bible program inside; needs a desktop with GTK 3." || echo "::warning::Could not update the release notes."
+          "$PY" .github/scripts/add_release_note.py "$TAG" linux "Linux (64-bit)" "$FILE" "Extract it and run ./basic_bible. Needs GTK 3 and libsecret, which most desktops already have." || echo "::warning::Could not update the release notes."
           echo "Attached to release $TAG"

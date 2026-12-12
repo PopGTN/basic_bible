@@ -7,16 +7,19 @@ import 'package:basic_bible/src/features/annotations/application/view_models/ann
 import 'package:basic_bible/src/features/annotations/data/user_annotation_repository.dart';
 import 'package:basic_bible/src/features/annotations/models/annotation_verse_ranges.dart';
 import 'package:basic_bible/src/features/annotations/models/user_annotations.dart';
+import 'package:basic_bible/src/features/annotations/presentation/add_to_note_screen.dart';
 import 'package:basic_bible/src/features/annotations/presentation/annotation_detail_screen.dart';
 import 'package:basic_bible/src/features/annotations/presentation/linked_verses_section.dart';
 import 'package:basic_bible/src/features/annotations/presentation/annotation_theme.dart';
 import 'package:basic_bible/src/features/annotations/presentation/note_editor_screen.dart';
 import 'package:basic_bible/src/features/library/data/app_bible_repository.dart';
+import 'package:basic_bible/src/features/memory/presentation/memory_entry_points.dart';
 import 'package:basic_bible/src/features/reader/application/continuous_reader_controller.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/bible_library_view_models.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/current_chapter_view_model.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/reader_preferences_view_models.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/reader_session_view_models.dart';
+import 'package:basic_bible/src/features/reader/models/reader_deep_link.dart';
 import 'package:basic_bible/src/features/reader/presentation/reader_scope.dart';
 import 'package:basic_bible/src/features/reader/presentation/reference_picker/chapter_bar.dart';
 import 'package:basic_bible/src/features/reader/presentation/reference_picker/reference_preview_sheet.dart';
@@ -50,12 +53,13 @@ import 'package:basic_bible/src/features/prayer/models/prayer_item.dart';
 import 'package:basic_bible/src/features/prayer/presentation/prayer_editor_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shimmer/shimmer.dart';
 
 // File map for this reader module:
 // - this file:                  shell coordinator (BibleViewerTab + _BibleViewerTabState)
 // - *_text_view.dart:           _BibleTextView + _BibleTextViewState widget declaration
-// - *_state_selection.dart:     copy/share/highlight/note action handlers
+// - *_state_selection.dart:     copy/share/highlight/note/add-to-note handlers
 // - *_state_core.dart:          selection state / focus / annotation lookup helpers
 // - *_state_rendering.dart:     verse-list + continuous rendering flow
 // - *_state_document.dart:      document-mode rendering details
@@ -507,15 +511,14 @@ class _BibleViewerTabState extends ConsumerState<BibleViewerTab> {
             onHighlightSelected: _handleHighlightColorSelected,
             onClearHighlightPressed: _handleClearHighlightPressed,
             onNotePressed: _handleNotePressed,
+            onAddToNotePressed: _handleAddToNotePressed,
             onCopyPressed: () => _handleSelectionCopy(
               books,
               copiedMessage: AppLocalizations.of(context)!.verseCopiedMessage,
             ),
-            onSharePressed: () => _handleSelectionCopy(
-              books,
-              copiedMessage: AppLocalizations.of(context)!.shareTextCopied,
-            ),
+            onSharePressed: () => _handleSelectionShare(books),
             onPrayPressed: () => _handlePrayPressed(selectedVerses),
+            onMemorizePressed: _handleMemorizePressed,
           ),
         ),
       ),

@@ -1,63 +1,10 @@
-// Guards the notes-screen filter dropdown: replicates the exact
-// MenuAnchor + MenuItemButton(closeOnActivate: false) shape used by the
-// private _MultiSelectDropdown in notes_screen.dart (can't import a private
-// widget from another library file) to confirm the menu stays open across
+// Guards the notes filter dropdown (MultiSelectDropdown, shared by the
+// Notes screen and the "Add to Note" picker): the menu stays open across
 // multiple taps and the button label reflects the current selection.
 
+import 'package:basic_bible/src/features/annotations/presentation/notes_filter_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-class _MultiSelectDropdown extends StatelessWidget {
-  const _MultiSelectDropdown({
-    required this.label,
-    required this.options,
-    required this.selectedValues,
-    required this.onToggled,
-  });
-
-  final String label;
-  final List<MapEntry<String, String>> options;
-  final Set<String> selectedValues;
-  final void Function(String value, bool selected) onToggled;
-
-  String get _buttonLabel {
-    if (selectedValues.isEmpty) return label;
-    if (selectedValues.length == 1) {
-      final id = selectedValues.first;
-      final match = options.where((entry) => entry.key == id).firstOrNull;
-      return match?.value ?? label;
-    }
-    return '$label (${selectedValues.length})';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return MenuAnchor(
-      builder: (context, controller, child) {
-        return OutlinedButton.icon(
-          onPressed: () =>
-              controller.isOpen ? controller.close() : controller.open(),
-          icon: const Icon(Icons.arrow_drop_down),
-          label: Text(_buttonLabel, overflow: TextOverflow.ellipsis),
-        );
-      },
-      menuChildren: [
-        for (final entry in options)
-          MenuItemButton(
-            closeOnActivate: false,
-            leadingIcon: Icon(
-              selectedValues.contains(entry.key)
-                  ? Icons.check_box
-                  : Icons.check_box_outline_blank,
-            ),
-            onPressed: () =>
-                onToggled(entry.key, !selectedValues.contains(entry.key)),
-            child: Text(entry.value),
-          ),
-      ],
-    );
-  }
-}
 
 class _Harness extends StatefulWidget {
   const _Harness({required this.options});
@@ -76,7 +23,7 @@ class _HarnessState extends State<_Harness> {
     return MaterialApp(
       home: Scaffold(
         body: Center(
-          child: _MultiSelectDropdown(
+          child: MultiSelectDropdown(
             label: 'Translation',
             options: widget.options,
             selectedValues: selected,

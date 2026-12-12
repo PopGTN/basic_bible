@@ -694,7 +694,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get shareTextCopied => 'Share text copied. Native share can be added later without changing your notes data.';
+  String get shareTextCopied => 'Copied, with a link to these verses.';
 
   @override
   String get highlightAction => 'Highlight';
@@ -2271,4 +2271,340 @@ class AppLocalizationsEn extends AppLocalizations {
   String prayerBackupImportNothing(int total) {
     return 'Nothing new: all $total entries are already on your list.';
   }
+
+  @override
+  String get addToNoteAction => 'Add to Note';
+
+  @override
+  String get addToNoteTooltip => 'Add to an existing note';
+
+  @override
+  String get addToNoteCardAction => 'Add';
+
+  @override
+  String get alreadyInNoteLabel => 'Already added';
+
+  @override
+  String addedToNoteMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count verses added to note.',
+      one: 'Verse added to note.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get alreadyInNoteMessage => 'Already in this note.';
+
+  @override
+  String get addToNoteEmptyMessage => 'No notes yet. Use Note to start one.';
+
+  @override
+  String get addToNoteFailed => 'Couldn\'t add to the note. Please try again.';
+
+  @override
+  String get menuMemoryGame => 'Memory Game';
+
+  @override
+  String get syncTypeMemoryVerses => 'Memory verses';
+
+  @override
+  String get syncTypeMemoryVersesSubtitle => 'Verses you are memorizing, with tags, progress and streak';
+
+  @override
+  String get deleteDataMemoryVersesHint => 'Includes game progress and your streak';
+
+  @override
+  String get memorizeAction => 'Memorize';
+
+  @override
+  String memoryVerseLimit(int count) {
+    return 'A memory verse can hold up to $count verses';
+  }
+
+  @override
+  String get memoryOneBookOnly => 'Choose verses from one book to memorize';
+
+  @override
+  String get memoryAddTitle => 'Add memory verse';
+
+  @override
+  String get memoryChoosePassage => 'Choose a verse';
+
+  @override
+  String get memoryThroughVerse => 'Through verse';
+
+  @override
+  String get memoryWhichVerses => 'Which verses?';
+
+  @override
+  String get memoryTagsLabel => 'Tags';
+
+  @override
+  String get memoryTagsHint => 'Add a tag, like Comfort or Psalms';
+
+  @override
+  String get memoryTextUnavailable => 'This passage isn’t in a Bible on this device.';
+
+  @override
+  String get memoryAddedMessage => 'Added to Memory Game';
+
+  @override
+  String get memoryAlreadySavedMessage => 'Already in Memory Game';
+
+  @override
+  String get memoryOpenAction => 'Open';
+
+  @override
+  String get memoryEmptyTitle => 'No memory verses yet';
+
+  @override
+  String get memoryEmptyMessage => 'Select verses in the Bible and tap Memorize, or add one here.';
+
+  @override
+  String get memoryAddVerseAction => 'Add verse';
+
+  @override
+  String get memoryPlayAction => 'Play';
+
+  @override
+  String get memoryAllTags => 'All';
+
+  @override
+  String memoryDueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count verses to review',
+      one: '1 verse to review',
+      zero: 'Nothing due for review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String memoryNewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new verses',
+      one: '1 new verse',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String memoryStreakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count day streak',
+      one: '1 day streak',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String memoryXpToday(int xp, int goal) {
+    return '$xp / $goal XP today';
+  }
+
+  @override
+  String memoryMasteredCount(int count) {
+    return '$count memorized';
+  }
+
+  @override
+  String get memoryModeMixed => 'Mixed';
+
+  @override
+  String get memoryModeFillBlanks => 'Fill in the blanks';
+
+  @override
+  String get memoryModeWordOrder => 'Word order';
+
+  @override
+  String get memoryModeTypeIt => 'Type it';
+
+  @override
+  String get memoryStatusNew => 'New';
+
+  @override
+  String get memoryStatusDue => 'Review today';
+
+  @override
+  String memoryStatusDueIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Review in $count days',
+      one: 'Review tomorrow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String memoryLevelSemantics(int level, int max) {
+    return 'Level $level of $max';
+  }
+
+  @override
+  String get memoryRemovedMessage => 'Memory verse removed';
+
+  @override
+  String get memorySettingsTitle => 'Game settings';
+
+  @override
+  String get memoryDailyGoalLabel => 'Daily goal';
+
+  @override
+  String memoryXpAmount(int xp) {
+    return '$xp XP';
+  }
+
+  @override
+  String get memoryHeartsLabel => 'Hearts';
+
+  @override
+  String get memoryHeartsSubtitle => 'Each mistake costs a heart; the game ends when they run out';
+
+  @override
+  String get memoryNoVersesForTags => 'No memory verses with these tags';
+
+  @override
+  String get memoryPractiseVerseAction => 'Practise this verse';
+
+  @override
+  String memoryPlayedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Played $count times',
+      one: 'Played once',
+      zero: 'Not played yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryLearnTitle => 'Read it through';
+
+  @override
+  String get memoryLearnHint => 'Read the verse aloud, then continue.';
+
+  @override
+  String get memoryFillTitle => 'Fill in the blanks';
+
+  @override
+  String get memoryOrderTitle => 'Put the words in order';
+
+  @override
+  String get memoryTypeTitle => 'Type the first letter of each word';
+
+  @override
+  String memoryPartOf(int index, int count) {
+    return 'Part $index of $count';
+  }
+
+  @override
+  String get memoryContinue => 'Continue';
+
+  @override
+  String get memoryPerfect => 'Perfect!';
+
+  @override
+  String get memoryWellDone => 'Well done';
+
+  @override
+  String memoryMistakes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mistakes',
+      one: '1 mistake',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryOutOfHeartsTitle => 'Out of hearts';
+
+  @override
+  String get memoryOutOfHeartsMessage => 'Read the verse once more, then try again.';
+
+  @override
+  String get memoryTryAgain => 'Try again';
+
+  @override
+  String get memoryDone => 'Done';
+
+  @override
+  String get memorySessionCompleteTitle => 'Game complete!';
+
+  @override
+  String memoryXpEarned(int xp) {
+    return '+$xp XP';
+  }
+
+  @override
+  String memoryAccuracy(int percent) {
+    return '$percent% right';
+  }
+
+  @override
+  String memoryLeveledUp(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count verses leveled up',
+      one: '1 verse leveled up',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryGoalReached => 'Daily goal reached!';
+
+  @override
+  String get memoryQuitTitle => 'Quit this game?';
+
+  @override
+  String get memoryQuitMessage => 'The XP you earned so far is kept.';
+
+  @override
+  String get memoryQuitAction => 'Quit';
+
+  @override
+  String get memoryKeepPlaying => 'Keep playing';
+
+  @override
+  String memoryHeartsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hearts left',
+      one: '1 heart left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryTypeFieldLabel => 'First letter of the next word';
+
+  @override
+  String get memoryBlank => 'Blank';
+
+  @override
+  String get memoryCorrect => 'Correct';
+
+  @override
+  String get memoryNotQuite => 'Not quite';
+
+  @override
+  String get memoryNothingToPlay => 'There are no verses to play here yet.';
+
+  @override
+  String get memoryUndo => 'Undo';
 }

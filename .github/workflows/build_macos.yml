@@ -1,0 +1,98 @@
+# Added by From Gravel Hill Enterprises (https://fromgravelhill.ca/)
+name: Build macOS Release (Manual)
+
+# Manual only: Actions tab > "Build macOS Release (Manual)" > Run workflow.
+# Nothing here runs on push. The result is a downloadable build artifact
+# (Actions run page > Artifacts). It is also added to the newest GitHub Release
+# (next to the Android APK) unless you untick "Attach to the latest release".
+#
+# The app is ad-hoc signed (no Apple developer account) and is a universal
+# build (Intel + Apple silicon). macOS warns the first time it is opened; the
+# release note says how to get past that.
+on:
+  workflow_dispatch:
+    inputs:
+      attach_to_release:
+        description: 'Attach to the latest release'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write # only used to attach the file to a release
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Same parser handling as the other workflows: the parser package is
+      # committed as ./bible_parser_flutter/ and moved beside the app.
+      - name: Checkout parser package
+        if: ${{ hashFiles('bible_parser_flutter/pubspec.yaml') == '' }}
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.PARSER_REPO || 'PopGTN/bible_parser_flutter' }}
+          token: ${{ secrets.PARSER_REPO_TOKEN || github.token }}
+          path: bible_parser_flutter
+
+      - name: Place parser beside the app
+        run: mv bible_parser_flutter ../bible_parser_flutter
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Enable desktop
+        run: flutter config --enable-macos-desktop
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      # Optional repository secrets for Google sign-in (see docs/google_sync_setup.md):
+      # GOOGLE_DESKTOP_CLIENT_ID and GOOGLE_DESKTOP_CLIENT_SECRET.
+      - name: Build macOS
+        env:
+          GOOGLE_DESKTOP_CLIENT_ID: ${{ secrets.GOOGLE_DESKTOP_CLIENT_ID }}
+          GOOGLE_DESKTOP_CLIENT_SECRET: ${{ secrets.GOOGLE_DESKTOP_CLIENT_SECRET }}
+        run: |
+          DEFINES=("--dart-define=APP_VERSION=macos-${GITHUB_SHA::7}")
+          if [ -n "$GOOGLE_DESKTOP_CLIENT_ID" ]; then
+            DEFINES+=("--dart-define=GOOGLE_DESKTOP_CLIENT_ID=$GOOGLE_DESKTOP_CLIENT_ID")
+            DEFINES+=("--dart-define=GOOGLE_DESKTOP_CLIENT_SECRET=$GOOGLE_DESKTOP_CLIENT_SECRET")
+          fi
+          flutter build macos --release "${DEFINES[@]}"
+
+      - name: Package
+        run: |
+          mkdir -p dist
+          # ditto keeps the bundle's symlinks and signature intact (zip does not).
+          ditto -c -k --keepParent build/macos/Build/Products/Release/basic_bible.app \
+            "dist/from-gravel-hill-bible-macos-${GITHUB_SHA::7}.zip"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: from-gravel-hill-bible-macos
+          path: dist/*.zip
+          if-no-files-found: error
+
+      - name: Attach to the latest release
+        if: ${{ inputs.attach_to_release }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 50 --json tagName,isDraft \
+            --jq '[.[] | select(.isDraft | not) | .tagName | select(test("^v[0-9]"))][0]')
+          if [ -z "$TAG" ]; then echo "::warning::No release found; the file is only in Artifacts."; exit 0; fi
+          gh release upload "$TAG" dist/*.zip --clobber --repo "$GITHUB_REPOSITORY"
+          FILE=$(basename $(ls dist/*.zip | head -1))
+          PY=$(command -v python3 || command -v python)
+          "$PY" .github/scripts/add_release_note.py "$TAG" macos "macOS (Intel and Apple silicon)" "$FILE" "Unzip it and move the app to Applications. It is not notarized by Apple, so the first time: right-click the app, choose Open, then Open (or System Settings, Privacy and Security, Open Anyway)." || echo "::warning::Could not update the release notes."
+          echo "Attached to release $TAG"

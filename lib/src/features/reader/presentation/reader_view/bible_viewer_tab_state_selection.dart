@@ -210,7 +210,26 @@ extension _BibleViewerTabStateSelection on _BibleViewerTabState {
     );
   });
 
-  Future<void> _handleNotePressed() async {
+  Future<void> _handleNotePressed() => _openNoteScreenForSelection(
+    // Always open a fresh note editor. Highlights are a separate annotation
+    // type and must not be automatically merged with notes — the user must
+    // explicitly edit an existing annotation to combine them.
+    (links) => NoteEditorScreen(
+      primaryVerse: links.first,
+      initialLinkedVerses: links.skip(1).toList(),
+    ),
+  );
+
+  /// "Add to Note": pick an existing note to add the selection to.
+  Future<void> _handleAddToNotePressed() =>
+      _openNoteScreenForSelection((links) => AddToNoteScreen(verses: links));
+
+  /// Shared by Note and Add to Note: opens the screen [build] makes for the
+  /// selected verses and clears the selection once it closes with `true`
+  /// (the verses were saved to a note).
+  Future<void> _openNoteScreenForSelection(
+    Widget Function(List<AnnotationVerseLink> links) build,
+  ) async {
     if (_selectionActionInFlight) return;
     final selectedReferences = [...ref.read(selectedVersesProvider)];
     if (selectedReferences.isEmpty) return;
@@ -219,55 +238,11 @@ extension _BibleViewerTabStateSelection on _BibleViewerTabState {
     _setSelectionActionInFlight(true);
 
     try {
-      if (selectedReferences.length > _maxVersesPerNoteSelection) {
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text(
-              AppLocalizations.of(
-                context,
-              )!.noteVerseLimit(_maxVersesPerNoteSelection),
-            ),
-          ),
-        );
-        return;
-      }
-
-      final translation = await resolveCurrentTranslation(ref);
-      if (!mounted) return;
-      if (translation == null) {
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text(
-              AppLocalizations.of(context)!.translationNotAvailable,
-            ),
-          ),
-        );
-        return;
-      }
-      // Selection is kept in tap order; store the note in reading order so
-      // the earliest verse is the primary one and the rest read as ranges.
-      final orderedReferences = [...selectedReferences]
-        ..sort(compareReferencesInReadingOrder);
-      final selectedLinks = [
-        for (final reference in orderedReferences)
-          buildAnnotationVerseLink(
-            reference: reference,
-            translation: translation,
-          ),
-      ];
-
-      // Always open a fresh note editor. Highlights are a separate annotation
-      // type and must not be automatically merged with notes — the user must
-      // explicitly edit an existing annotation to combine them.
+      final links = await _selectedVerseLinks(selectedReferences, messenger);
+      if (links == null || !mounted) return;
       final saved = await navigator.push<bool>(
         MaterialPageRoute(
-          builder: inReaderScope(
-            context,
-            (context) => NoteEditorScreen(
-              primaryVerse: selectedLinks.first,
-              initialLinkedVerses: selectedLinks.skip(1).toList(),
-            ),
-          ),
+          builder: inReaderScope(context, (context) => build(links)),
         ),
       );
       if (saved == true && mounted) {
@@ -289,10 +264,142 @@ extension _BibleViewerTabStateSelection on _BibleViewerTabState {
     }
   }
 
+  /// The selected verses as note links in the current translation, in
+  /// reading order (the selection is kept in tap order) so the earliest verse
+  /// leads and the rest read as ranges. Null, after telling the user why,
+  /// when too many are selected or the translation is unavailable.
+  Future<List<AnnotationVerseLink>?> _selectedVerseLinks(
+    List<BibleReference> selectedReferences,
+    ScaffoldMessengerState messenger,
+  ) async {
+    if (selectedReferences.length > _maxVersesPerNoteSelection) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(
+              context,
+            )!.noteVerseLimit(_maxVersesPerNoteSelection),
+          ),
+        ),
+      );
+      return null;
+    }
+
+    final translation = await resolveCurrentTranslation(ref);
+    if (!mounted) return null;
+    if (translation == null) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.translationNotAvailable),
+        ),
+      );
+      return null;
+    }
+    final orderedReferences = [...selectedReferences]
+      ..sort(compareReferencesInReadingOrder);
+    return [
+      for (final reference in orderedReferences)
+        buildAnnotationVerseLink(
+          reference: reference,
+          translation: translation,
+        ),
+    ];
+  }
+
+  /// Offers the selected verses to the memory game, in the reader's
+  /// translation (one book and a handful of verses at most).
+  Future<void> _handleMemorizePressed() async {
+    if (_selectionActionInFlight) return;
+    final selectedReferences = [...ref.read(selectedVersesProvider)];
+    if (selectedReferences.isEmpty) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final t = AppLocalizations.of(context)!;
+    _setSelectionActionInFlight(true);
+
+    try {
+      final translation = await resolveCurrentTranslation(ref);
+      if (!mounted) return;
+      if (translation == null) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(t.translationNotAvailable)),
+        );
+        return;
+      }
+      final (draft, problem) = memoryDraftFromSelection(
+        selectedReferences,
+        translationId: translation.id,
+        translationName: translation.name,
+      );
+      if (draft == null) {
+        if (problem != null) {
+          messenger.showSnackBar(
+            SnackBar(content: Text(memoryDraftProblemMessage(t, problem))),
+          );
+        }
+        return;
+      }
+      final result = await openAddMemoryVerse(context, draft);
+      if (result != null && mounted) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          _clearSelectionUi();
+        });
+      }
+    } finally {
+      // Deferred like the note action, so the tray stays busy through the
+      // route-push animation.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _setSelectionActionInFlight(false);
+      });
+    }
+  }
+
+  /// Copies the selected verses' text to the clipboard (the Copy button).
   Future<void> _handleSelectionCopy(
     List<BibleBook> books, {
     required String copiedMessage,
-  }) async {
+  }) => _runSelectionTextAction(books, (references, text) async {
+    await Clipboard.setData(ClipboardData(text: text));
+    return copiedMessage;
+  });
+
+  /// Shares the selected verses followed by a website link to them, which
+  /// opens the same verses, emphasised, in the browser or in the app for
+  /// people who have it. Phones get the system share sheet; desktop and web
+  /// (where share_plus falls back to a mailto: link) copy to the clipboard.
+  Future<void> _handleSelectionShare(List<BibleBook> books) {
+    final copiedMessage = AppLocalizations.of(context)!.shareTextCopied;
+    return _runSelectionTextAction(books, (references, text) async {
+      final link = ReaderDeepLink.forVerses(
+        references,
+        translationId: ref.read(currentTranslationProvider),
+      );
+      final shareText = link == null ? text : '$text\n\n${link.toWebUri()}';
+      if (isMobileRuntime) {
+        // iPad presents the sheet as a popover and needs an anchor; the
+        // reader's own box is a valid one on every device.
+        final box = context.findRenderObject() as RenderBox?;
+        await Share.share(
+          shareText,
+          sharePositionOrigin: box == null || !box.hasSize
+              ? null
+              : box.localToGlobal(Offset.zero) & box.size,
+        );
+        return null;
+      }
+      await Clipboard.setData(ClipboardData(text: shareText));
+      return copiedMessage;
+    });
+  }
+
+  /// Builds the selected verses' text and hands it to [action], guarding
+  /// against double taps. A message [action] returns is shown in a snackbar.
+  Future<void> _runSelectionTextAction(
+    List<BibleBook> books,
+    Future<String?> Function(List<BibleReference> references, String text)
+    action,
+  ) async {
     if (_selectionActionInFlight) return;
     final selectedReferences = [...ref.read(selectedVersesProvider)];
     if (selectedReferences.isEmpty) return;
@@ -301,9 +408,10 @@ extension _BibleViewerTabStateSelection on _BibleViewerTabState {
 
     try {
       final text = await _selectedVersesText(selectedReferences, books);
-      await Clipboard.setData(ClipboardData(text: text));
-      if (mounted) {
-        messenger.showSnackBar(SnackBar(content: Text(copiedMessage)));
+      if (!mounted) return;
+      final message = await action(selectedReferences, text);
+      if (message != null && mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(message)));
       }
     } finally {
       _setSelectionActionInFlight(false);

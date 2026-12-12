@@ -24,9 +24,14 @@ on:
         description: 'Optional release notes'
         required: false
         default: ''
+      desktop_builds:
+        description: 'Also build Windows, Linux and macOS and add them to this release'
+        type: boolean
+        default: false
 
 permissions:
   contents: write # create the release and upload the APK
+  actions: write # start the desktop builds (optional, see desktop_builds)
 
 concurrency:
   group: apk-release
@@ -127,15 +132,15 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          # Pinned to the version this app was built with (see .metadata).
-          # Newer Flutter releases require a newer Gradle/AGP than the app's
-          # android/ folder uses. Bump only after upgrading android/.
-          flutter-version: '3.35.3'
+          # Pinned to the version the app and pubspec.lock were resolved
+          # with (Gradle 9 / AGP 9 need JDK 21). Bump together with the
+          # android/ folder and the other workflows.
+          flutter-version: '3.50.3'
           channel: stable
           cache: true
 
@@ -282,7 +287,11 @@ jobs:
             echo
             echo "---"
             echo
-            echo "**Install:** download \`$APK_NAME\` on your Android phone, open it, and allow installs from your browser if asked."
+            echo "### Downloads and install"
+            echo
+            echo "- **Android:** \`$APK_NAME\` — open it on your phone and allow installs from your browser if asked. It installs over the previous version and keeps your notes (same signing key). Updates from an older build signed with a different key need the old app removed first."
+            echo "- **Windows, Linux, macOS:** added to this page as each build finishes, with its own install note under *Also in this release*. Windows: unzip and run \`basic_bible.exe\` (SmartScreen may warn: More info, Run anyway). Linux: extract and run \`./basic_bible\` (needs GTK 3 and libsecret). macOS: unzip, move the app to Applications, then right-click it, Open, Open the first time (it is not notarized by Apple)."
+            echo "- The \`.aab\` app bundle is for Google Play and is kept private."
             echo
             echo "**SHA-256:** \`$SUM\`"
             echo
@@ -316,6 +325,20 @@ jobs:
           else
             echo "::warning title=Google Play::No release key was found, so no app bundle was made."
           fi
+
+      # Optional: build the desktop versions straight after the release and
+      # add them to it. Tick "desktop_builds" when running by hand, or set the
+      # repository variable AUTO_DESKTOP_BUILDS to true (Settings > Secrets and
+      # variables > Actions > Variables) to do it on every release.
+      - name: Start the desktop builds
+        if: ${{ inputs.desktop_builds || vars.AUTO_DESKTOP_BUILDS == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for wf in build_windows.yml build_linux.yml build_macos.yml; do
+            gh workflow run "$wf" --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+              -f attach_to_release=true || echo "::warning::Could not start $wf"
+          done
 
       - name: Keep a copy as a workflow artifact
         uses: actions/upload-artifact@v4

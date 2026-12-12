@@ -5,27 +5,35 @@ import 'package:basic_bible/src/features/annotations/models/user_annotations.dar
 /// Returns an empty string for blank input.
 String normalizeTag(String raw) => raw.trim().replaceAll(RegExp(r'\s+'), ' ');
 
-/// Every tag already used on the user's notes, with how many notes use it.
+/// Every tag already used on the user's notes (or memory verses), with how
+/// many items use it.
 ///
-/// Feeds the tag field's autocomplete in the note editor and the Tags filter
-/// on the Notes screen. Tags are matched case-insensitively throughout:
+/// Feeds the tag field's autocomplete in the note editor and the memory
+/// verse editor, and the Tags filter on the Notes screen. Tags are matched case-insensitively throughout:
 /// typing `"Christian Living"` when `"christian living"` already exists
 /// reuses the existing spelling ([canonicalize]) instead of creating a
 /// near-duplicate that would split the filter in two.
 class TagCatalog {
   TagCatalog._(this._usage, this._byKey);
 
-  factory TagCatalog.fromAnnotations(Iterable<UserAnnotation> annotations) {
+  factory TagCatalog.fromAnnotations(Iterable<UserAnnotation> annotations) =>
+      TagCatalog.fromTagLists(annotations.map((a) => a.labels));
+
+  /// A catalog of the tags on any tagged items, one tag list per item.
+  ///
+  /// The first spelling seen wins, so pass the lists whose spelling should
+  /// be kept first (memory verses pass their own tags before note tags).
+  factory TagCatalog.fromTagLists(Iterable<Iterable<String>> tagLists) {
     final usage = <String, int>{};
     final byKey = <String, String>{};
-    for (final annotation in annotations) {
-      // A note listing the same tag twice still counts once.
-      final seenOnThisNote = <String>{};
-      for (final label in annotation.labels) {
+    for (final labels in tagLists) {
+      // An item listing the same tag twice still counts once.
+      final seenOnThisItem = <String>{};
+      for (final label in labels) {
         final tag = normalizeTag(label);
         if (tag.isEmpty) continue;
         final key = tag.toLowerCase();
-        if (!seenOnThisNote.add(key)) continue;
+        if (!seenOnThisItem.add(key)) continue;
         // The first spelling seen wins; later case variants fold into it.
         final canonical = byKey.putIfAbsent(key, () => tag);
         usage[canonical] = (usage[canonical] ?? 0) + 1;

@@ -17,9 +17,7 @@ permissions:
 
 jobs:
   build:
-    # Pinned: windows-latest now ships a Visual Studio that Flutter 3.35 does not
-    # recognise (it asks for "Visual Studio 16 2019"). windows-2022 has VS 2022.
-    runs-on: windows-2022
+    runs-on: windows-latest
 
     steps:
       - name: Checkout
@@ -39,10 +37,16 @@ jobs:
         shell: bash
         run: mv bible_parser_flutter ../bible_parser_flutter
 
+      # flutter-action unpacks the SDK with unzip, which the windows-latest
+      # image no longer ships.
+      - name: Install unzip
+        shell: pwsh
+        run: choco install unzip --no-progress --yes
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.35.3'
+          flutter-version: '3.50.3'
           channel: stable
           cache: true
 
@@ -75,6 +79,12 @@ jobs:
         shell: pwsh
         run: |
           $short = $env:GITHUB_SHA.Substring(0, 7)
+          $release = "build/windows/x64/runner/Release"
+          # Ship the Visual C++ runtime next to the exe so the app starts on
+          # PCs that never installed the redistributable.
+          foreach ($dll in "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll") {
+            Copy-Item "$env:WINDIR\System32\$dll" $release
+          }
           New-Item -ItemType Directory -Force dist | Out-Null
           Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath "dist/from-gravel-hill-bible-windows-x64-$short.zip"
 
@@ -97,5 +107,5 @@ jobs:
           gh release upload "$TAG" dist/*.zip --clobber --repo "$GITHUB_REPOSITORY"
           FILE=$(basename $(ls dist/*.zip | head -1))
           PY=$(command -v python3 || command -v python)
-          "$PY" .github/scripts/add_release_note.py "$TAG" windows "Windows (64-bit)" "$FILE" "Unzip the whole folder, then run the .exe inside. It is not signed yet, so Windows may ask you to confirm." || echo "::warning::Could not update the release notes."
+          "$PY" .github/scripts/add_release_note.py "$TAG" windows "Windows (64-bit)" "$FILE" "Unzip the whole folder anywhere and run basic_bible.exe. Windows SmartScreen may warn the first time (the app is not signed yet): More info, then Run anyway." || echo "::warning::Could not update the release notes."
           echo "Attached to release $TAG"

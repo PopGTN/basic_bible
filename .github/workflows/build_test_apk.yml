@@ -1,0 +1,164 @@
+# Added by From Gravel Hill Enterprises (https://fromgravelhill.ca/)
+name: Build Android Test Build
+
+# Android test builds for trying changes on a phone before they reach Stable.
+#
+# A push to the `test` branch (or any `dev/**` branch) builds the APK and posts
+# it as a PRE-release named "Test build: <branch>" (tag test-<branch>). It is
+# replaced on every push to that branch, and removed when a dev/** branch is
+# deleted. It is signed with the same release key as real releases (when the
+# keystore secrets are set), so it installs over the app without losing notes,
+# and it carries the latest release's version code so a later real release can
+# always update it.
+#
+# These builds skip the analyze/test gate that real releases use: they exist to
+# try a change quickly. "Run workflow" builds any branch the same way.
+on:
+  push:
+    branches: [test, 'dev/**']
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.vscode/**'
+  delete:
+  workflow_dispatch:
+
+permissions:
+  contents: write # create/replace/remove the pre-release
+
+concurrency:
+  group: test-build-${{ github.ref }}
+  cancel-in-progress: true # only the newest push of a branch matters
+
+env:
+  PARSER_REPO: ${{ vars.PARSER_REPO || 'PopGTN/bible_parser_flutter' }}
+
+jobs:
+  build:
+    if: github.event_name != 'delete'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout app
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Checkout parser package
+        if: ${{ hashFiles('bible_parser_flutter/pubspec.yaml') == '' }}
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.PARSER_REPO }}
+          token: ${{ secrets.PARSER_REPO_TOKEN || github.token }}
+          path: bible_parser_flutter
+
+      - name: Place parser beside the app
+        run: mv bible_parser_flutter ../bible_parser_flutter
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      # Same version numbering as build_apk.yml: the latest release's number is
+      # reused as the version code, so the test build can replace that release
+      # on a phone and the next real release (number + 1) can replace the test.
+      - name: Work out version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAGS=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName \
+            --jq '.[].tagName' | grep -E '^v[0-9]+\.[0-9]+(\.[0-9]+)?$' || true)
+          BEST_N=0; BEST="0.0.0"
+          for t in $TAGS; do
+            v="${t#v}"; IFS=. read -r a b c <<< "$v"
+            if [ -z "${c:-}" ]; then c=$((10#$b)); b=0; a=0; fi
+            n=$(( 10#$a*1000000 + 10#$b*1000 + 10#$c ))
+            if [ "$n" -gt "$BEST_N" ]; then BEST_N=$n; BEST="$((10#$a)).$((10#$b)).$((10#$c))"; fi
+          done
+          echo "version=$BEST" >> "$GITHUB_OUTPUT"
+          echo "build_number=$BEST_N" >> "$GITHUB_OUTPUT"
+          echo "Test build on top of v$BEST (versionCode $BEST_N)"
+
+      - name: Configure release signing
+        id: signing
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | sed '/^-----/d' | tr -d '[:space:]"\047' > "$RUNNER_TEMP/keystore.b64"
+            base64 -d "$RUNNER_TEMP/keystore.b64" > android/release.jks
+            {
+              echo "storeFile=release.jks"
+              echo "storePassword=$KEYSTORE_PASSWORD"
+              echo "keyAlias=$KEY_ALIAS"
+              echo "keyPassword=$KEY_PASSWORD"
+            } > android/key.properties
+            echo "signed=release key" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No keystore secrets set - this test APK is debug-signed and cannot update an installed release."
+            echo "signed=debug key" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build APK
+        env:
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+        run: |
+          SHORT="${GITHUB_SHA::7}"
+          DEFINES=("--dart-define=APP_VERSION=${{ steps.version.outputs.version }}-test-$SHORT")
+          if [ -n "$GOOGLE_WEB_CLIENT_ID" ]; then
+            DEFINES+=("--dart-define=GOOGLE_WEB_CLIENT_ID=$GOOGLE_WEB_CLIENT_ID")
+          fi
+          flutter build apk --release \
+            --build-name="${{ steps.version.outputs.version }}" \
+            --build-number="${{ steps.version.outputs.build_number }}" \
+            "${DEFINES[@]}"
+          mkdir -p releases
+          cp build/app/outputs/flutter-apk/app-release.apk \
+            "releases/from-gravel-hill-bible-test-$SHORT.apk"
+
+      - name: Publish test pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+          SIGNED: ${{ steps.signing.outputs.signed }}
+        run: |
+          set -euo pipefail
+          TAG="test-${BRANCH//\//-}"
+          gh release delete "$TAG" --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" 2>/dev/null || true
+          gh release create "$TAG" releases/*.apk --prerelease \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Test build: $BRANCH" \
+            --notes "Android test build of \`$BRANCH\` at ${GITHUB_SHA::7} (run ${GITHUB_RUN_NUMBER}), based on v${{ steps.version.outputs.version }}. Signed with: $SIGNED.
+
+          **This is not a release.** It is replaced on the next push to the branch (dev/** test builds are removed when the branch is deleted). Open the APK on your Android phone to install it over the app; with the release key it keeps your notes."
+
+  # Removes a deleted dev/** branch's pre-release. Delete events run the copy
+  # of this file on the default branch (Stable).
+  cleanup:
+    if: >-
+      github.event_name == 'delete' && github.event.ref_type == 'branch' &&
+      startsWith(github.event.ref, 'dev/')
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.ref }}
+        run: gh release delete "test-${BRANCH//\//-}" --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" || true

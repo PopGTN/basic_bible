@@ -28,6 +28,13 @@ class MenuTab extends ConsumerWidget {
           onTap: () => context.push('/home/prayer-list'),
         ),
 
+        // Memory game
+        ListTile(
+          leading: const Icon(Icons.psychology_outlined),
+          title: Text(t.menuMemoryGame),
+          onTap: () => context.go('/home/memory'),
+        ),
+
         // Verse of the Day
         ListTile(
           leading: const Icon(Icons.auto_stories),

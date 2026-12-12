@@ -63,7 +63,7 @@ extension _BibleTextViewStateAnnotations on _BibleTextViewState {
           onOpenInBible: (previewSheetContext, preview) async {
             await ref
                 .read(currentReferenceProvider.notifier)
-                .setReference(preview.reference);
+                .setReference(preview.reference, focus: preview.focus);
             if (previewSheetContext.mounted) {
               Navigator.of(previewSheetContext).pop();
             }
