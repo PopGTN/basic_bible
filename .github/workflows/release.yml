@@ -14,6 +14,14 @@
 # the 5 newest dev pre-releases are kept. Bump `version:` on Development when
 # work towards the next release starts, so its builds carry that version.
 #
+# Feature previews: a push to a feature branch listed under `on.push.branches`
+# below (today: Memory-Game) builds all four platforms and publishes ONE
+# pre-release for that branch, "<branch> preview" (tag preview-<branch>),
+# replaced on every push. It keeps a feature that isn't ready for
+# Development downloadable on its own. To give another branch the same,
+# add it to `on.push.branches` and to FEATURE_PREVIEWS. Delete the
+# pre-release (Releases page) when the branch is merged or dropped.
+#
 # Test builds: a push to a claude/** or dev/** branch builds Android only
 # and posts it as a pre-release "Test build: <branch>" (tag test-<branch>),
 # replaced on every push and removed when the branch is deleted. It is
@@ -31,7 +39,7 @@ name: Release
 
 on:
   push:
-    branches: [Stable, Development, "claude/**", "dev/**"]
+    branches: [Stable, Development, Memory-Game, "claude/**", "dev/**"]
   delete:
   workflow_dispatch:
 
@@ -51,6 +59,9 @@ env:
   # in. To ship it again, add it here ("bhb nbhb"), only on platforms John
   # Ritchie Ltd's permission covers.
   HYMNALS: "bhb"
+  # Feature branches that get their own all-platform preview pre-release
+  # (space-separated; each must also be under on.push.branches).
+  FEATURE_PREVIEWS: "Memory-Game"
 
 jobs:
   # Decides whether this run builds, and whether it releases.
@@ -61,6 +72,7 @@ jobs:
       version: ${{ steps.plan.outputs.version }}
       # release:    Stable with a new version → all platforms, published release
       # prerelease: Development → all platforms, pre-release v<version>-dev.<build>
+      # preview:    a FEATURE_PREVIEWS branch → all platforms, pre-release preview-<branch>
       # test:       claude/** or dev/** → Android only, pre-release
       # manual:     "Run workflow" → all platforms, artifacts only
       # skip:       Stable whose version is already released
@@ -81,6 +93,8 @@ jobs:
             mode=manual
           elif [[ "$GITHUB_REF_NAME" == Development ]]; then
             mode=prerelease
+          elif [[ " $FEATURE_PREVIEWS " == *" $GITHUB_REF_NAME "* ]]; then
+            mode=preview
           elif [[ "$GITHUB_REF_NAME" != Stable ]]; then
             mode=test
           elif gh release view "v$version" > /dev/null 2>&1; then
@@ -155,7 +169,7 @@ jobs:
 
   linux:
     needs: plan
-    if: contains(fromJSON('["release", "prerelease", "manual"]'), needs.plan.outputs.mode)
+    if: contains(fromJSON('["release", "prerelease", "preview", "manual"]'), needs.plan.outputs.mode)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -198,7 +212,7 @@ jobs:
 
   windows:
     needs: plan
-    if: contains(fromJSON('["release", "prerelease", "manual"]'), needs.plan.outputs.mode)
+    if: contains(fromJSON('["release", "prerelease", "preview", "manual"]'), needs.plan.outputs.mode)
     runs-on: windows-latest
     timeout-minutes: 45
     defaults:
@@ -247,7 +261,7 @@ jobs:
 
   macos:
     needs: plan
-    if: contains(fromJSON('["release", "prerelease", "manual"]'), needs.plan.outputs.mode)
+    if: contains(fromJSON('["release", "prerelease", "preview", "manual"]'), needs.plan.outputs.mode)
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
@@ -282,7 +296,7 @@ jobs:
 
   release:
     needs: [plan, android, linux, windows, macos]
-    if: contains(fromJSON('["release", "prerelease"]'), needs.plan.outputs.mode)
+    if: contains(fromJSON('["release", "prerelease", "preview"]'), needs.plan.outputs.mode)
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -304,6 +318,13 @@ jobs:
             flags=(--prerelease)
             printf '%s\n\n' "Development pre-release, built from \`Development\` at ${GITHUB_SHA::7}. It can have unfinished features and bugs. Installs over the app and keeps your notes." > notes.md
             # A re-run of the same build replaces its pre-release.
+            gh release delete "$tag" --cleanup-tag --yes 2>/dev/null || true
+          elif [[ "$MODE" == preview ]]; then
+            tag="preview-${GITHUB_REF_NAME//\//-}"
+            title="$GITHUB_REF_NAME preview (Basic Bible $VERSION, build $GITHUB_RUN_NUMBER)"
+            flags=(--prerelease)
+            printf '%s\n\n' "Preview of the \`$GITHUB_REF_NAME\` feature branch at ${GITHUB_SHA::7}, before it goes into Development. It can have unfinished features and bugs. Replaced by the next push to the branch. Installs over the app and keeps your notes." > notes.md
+            # One pre-release per branch: the newest push replaces it.
             gh release delete "$tag" --cleanup-tag --yes 2>/dev/null || true
           else
             tag="v$VERSION"
