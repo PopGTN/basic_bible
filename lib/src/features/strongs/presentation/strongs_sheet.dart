@@ -3,6 +3,7 @@ import 'package:basic_bible/src/features/reader/presentation/reader_scope.dart';
 import 'package:basic_bible/src/features/strongs/application/view_models/strongs_view_models.dart';
 import 'package:basic_bible/src/features/strongs/models/strongs_models.dart';
 import 'package:basic_bible/src/features/strongs/presentation/strongs_concordance_screen.dart';
+import 'package:basic_bible/src/features/strongs/presentation/strongs_sources_sheet.dart';
 import 'package:basic_bible/src/widgets/horizontal_mouse_scroll_list.dart';
 import 'package:flutter/gestures.dart' show TapGestureRecognizer;
 import 'package:flutter/material.dart';
@@ -148,8 +149,6 @@ class _SheetBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
     Widget padded(Widget child) => child is _FullWidth
         ? child
         : Padding(
@@ -163,16 +162,33 @@ class _SheetBody extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           ...children.map(padded),
-          const SizedBox(height: 20),
-          padded(
-            Text(
-              t.strongsLexiconCredit,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
+          const SizedBox(height: 16),
+          const StrongsSourcesLine(),
         ],
+      ),
+    );
+  }
+}
+
+/// The dictionary's credit: one quiet line naming its sources
+/// ("© Strong's · STEPBible") that opens the full credits
+/// ([showStrongsSourcesSheet]), styled like the copyright line at the end
+/// of each chapter.
+class StrongsSourcesLine extends StatelessWidget {
+  const StrongsSourcesLine({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.onSurfaceVariant;
+    return Center(
+      child: TextButton.icon(
+        onPressed: () => showStrongsSourcesSheet(context),
+        icon: Icon(Icons.copyright, size: 16, color: color),
+        label: Text(
+          AppLocalizations.of(context)!.strongsSourcesButton,
+          style: theme.textTheme.bodySmall?.copyWith(color: color),
+        ),
       ),
     );
   }
@@ -421,7 +437,7 @@ class StrongsMeaningSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _SectionTitle(t.strongsMeaning),
+          _SectionTitle(t.strongsMeaning, source: _stepBibleName),
           const SizedBox(height: 4),
           if (glosses.length == 1)
             Text(glosses.single, style: glossStyle)
@@ -647,20 +663,42 @@ class _SectionState extends State<_Section> {
   }
 }
 
+/// Named where its text is shown, so it is clear the meaning is not
+/// Strong's own. A name, not translated.
+const String _stepBibleName = 'STEPBible';
+
+/// A section heading, with the source of its text after it when that isn't
+/// in the title already ("Meaning · STEPBible").
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.title);
+  const _SectionTitle(this.title, {this.source});
 
   final String title;
+  final String? source;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Text(
-      title,
-      style: theme.textTheme.labelLarge?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
-        fontWeight: FontWeight.w700,
+    final style = theme.textTheme.labelLarge?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+      fontWeight: FontWeight.w700,
+    );
+    return Text.rich(
+      TextSpan(
+        text: title,
+        children: [
+          if (source case final source?)
+            TextSpan(
+              text: '  ·  $source',
+              style: TextStyle(
+                fontWeight: FontWeight.w400,
+                color: theme.colorScheme.onSurfaceVariant.withValues(
+                  alpha: 0.8,
+                ),
+              ),
+            ),
+        ],
       ),
+      style: style,
     );
   }
 }

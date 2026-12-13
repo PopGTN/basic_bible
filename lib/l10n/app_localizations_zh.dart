@@ -1811,7 +1811,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get strongsTooltipHint => '右键单击查看详情';
 
   @override
-  String get strongsLexiconCredit => '斯特朗词典文本（James Strong，1890/1894）属于公有领域，由 OpenScriptures、David Troidl、David Instone-Brewer 和 Ulrik Petersen 整理为数字版本。词义：STEPBible.org，基于剑桥 Tyndale House 的成果（CC BY 4.0），STEPBible.github.io/STEPBible-Data；希腊文词义取自 Abbott-Smith 的 Manual Greek Lexicon。';
+  String get strongsSourcesButton => '斯特朗 · STEPBible';
+
+  @override
+  String get strongsSourcesTitle => '词典来源';
+
+  @override
+  String get strongsSourceStrongsLabel => '斯特朗词典';
+
+  @override
+  String get strongsSourceStrongsBody => 'James Strong《圣经详尽经文汇编》（Exhaustive Concordance of the Bible，1890；希伯来文词典 1894）中的希伯来文和希腊文词典。由 OpenScriptures、David Troidl、David Instone-Brewer 和 Ulrik Petersen 整理为数字版本。';
+
+  @override
+  String get strongsSourceStepLabel => '词义：STEPBible';
+
+  @override
+  String get strongsSourceStepBody => '简义和希腊文词义来自 STEPBible.org，基于剑桥 Tyndale House 的成果。希腊文词义取自 G. Abbott-Smith 的 Manual Greek Lexicon of the New Testament（1922）。已为本应用改编；修改内容列在开源许可中。';
+
+  @override
+  String get strongsSourceDataLink => '数据来源';
+
+  @override
+  String get strongsSourcesLicensesSubtitle => '完整声明，包括为本应用所做的修改';
 
   @override
   String get settingsBookNamesTitle => '书卷名称';

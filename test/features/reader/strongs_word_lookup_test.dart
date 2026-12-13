@@ -21,6 +21,7 @@ import 'package:basic_bible/src/features/strongs/application/view_models/strongs
 import 'package:basic_bible/src/features/strongs/data/strongs_lexicon.dart';
 import 'package:basic_bible/src/features/strongs/models/strongs_models.dart';
 import 'package:basic_bible/src/features/strongs/presentation/strongs_sheet.dart';
+import 'package:basic_bible/src/features/strongs/presentation/strongs_sources_sheet.dart';
 import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:basic_bible/src/services/app_database.dart';
 import 'package:basic_bible/src/services/shared_preferences_provider.dart';
@@ -292,7 +293,7 @@ void main() {
         expect(find.text('H7225 · Hebrew'), findsOneWidget);
         expect(find.text('רֵאשִׁית'), findsOneWidget);
         // STEPBible's glosses, one line per sense.
-        expect(find.text('Meaning'), findsOneWidget);
+        expect(find.text('Meaning  ·  STEPBible'), findsOneWidget);
         expect(find.text('•  first: beginning'), findsOneWidget);
         expect(find.text('•  first: best'), findsOneWidget);
         expect(find.text("Strong's definition"), findsOneWidget);
@@ -540,7 +541,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('H430 · Hebrew'), findsOneWidget);
-    expect(find.text('Meaning'), findsNothing);
+    expect(find.textContaining('Meaning'), findsNothing);
     expect(find.text("Strong's definition"), findsOneWidget);
   });
 
@@ -581,6 +582,46 @@ void main() {
     expect(find.text('H433 · Hebrew'), findsOneWidget);
     expect(find.text('ʼĕlôwahh'), findsOneWidget);
     semantics.dispose();
+  });
+
+  testWidgets('one credit line opens the dictionary sources', (tester) async {
+    await _pumpReader(tester, ReaderLayoutMode.verseList);
+
+    await tester.longPressAt(_centerOf(tester, 'beginning'));
+    await tester.pumpAndSettle();
+    // A quiet line, not a paragraph of credits under every entry.
+    expect(find.textContaining('prepared for digital use'), findsNothing);
+    await tester.ensureVisible(find.text("Strong's · STEPBible"));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("Strong's · STEPBible"));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(StrongsSourcesSheet), findsOneWidget);
+    expect(find.text('Dictionary sources'), findsOneWidget);
+    expect(find.text("Strong's dictionary"), findsOneWidget);
+    expect(find.text('Public domain'), findsOneWidget);
+    expect(find.textContaining('OpenScriptures'), findsOneWidget);
+    // What STEPBible's CC BY 4.0 terms ask for: credit, licence, source.
+    expect(find.text('Meanings: STEPBible'), findsOneWidget);
+    expect(find.text('CC BY 4.0'), findsOneWidget);
+    expect(find.textContaining('Tyndale House Cambridge'), findsOneWidget);
+    // The rest is below the fold on a small window: the sheet scrolls.
+    final sourcesList = find.descendant(
+      of: find.byType(StrongsSourcesSheet),
+      matching: find.byType(Scrollable),
+    );
+    for (final text in [
+      'stepbible.github.io',
+      'View license',
+      'Open-source licenses',
+    ]) {
+      await tester.scrollUntilVisible(
+        find.text(text),
+        100,
+        scrollable: sourcesList,
+      );
+      expect(find.text(text), findsOneWidget);
+    }
   });
 
   testWidgets('Find all verses lists the verses and opens one', (tester) async {

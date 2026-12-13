@@ -1818,7 +1818,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get strongsTooltipHint => 'Right-click for details';
 
   @override
-  String get strongsLexiconCredit => 'Strong\'s dictionary text (James Strong, 1890/1894) is in the public domain, prepared for digital use by OpenScriptures, David Troidl, David Instone-Brewer and Ulrik Petersen. Meanings: STEPBible.org, based on work at Tyndale House Cambridge (CC BY 4.0), STEPBible.github.io/STEPBible-Data; Greek meanings from Abbott-Smith\'s Manual Greek Lexicon.';
+  String get strongsSourcesButton => 'Strong\'s · STEPBible';
+
+  @override
+  String get strongsSourcesTitle => 'Dictionary sources';
+
+  @override
+  String get strongsSourceStrongsLabel => 'Strong\'s dictionary';
+
+  @override
+  String get strongsSourceStrongsBody => 'The Hebrew and Greek dictionaries of James Strong\'s Exhaustive Concordance of the Bible (1890; Hebrew dictionary 1894). Digital text prepared by OpenScriptures, David Troidl, David Instone-Brewer and Ulrik Petersen.';
+
+  @override
+  String get strongsSourceStepLabel => 'Meanings: STEPBible';
+
+  @override
+  String get strongsSourceStepBody => 'Glosses and Greek meanings from STEPBible.org, based on work at Tyndale House Cambridge. The Greek meanings are from G. Abbott-Smith\'s Manual Greek Lexicon of the New Testament (1922). Adapted for this app; the changes are listed in the open-source licenses.';
+
+  @override
+  String get strongsSourceDataLink => 'Data source';
+
+  @override
+  String get strongsSourcesLicensesSubtitle => 'Full notices, including the changes made for this app';
 
   @override
   String get settingsBookNamesTitle => 'Book names';
