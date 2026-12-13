@@ -88,12 +88,8 @@ extension AppBibleRepositoryLoading on AppBibleRepository {
     }
 
     if (await _isCacheValid(translationId)) {
-      final path = await _sqlitePathFor(translationId);
-      final translationDb = await _dbManager.open(translationId, path);
-      final books = await translationDb.getBible();
-      if (books.isNotEmpty) {
-        return _rememberLoadedTranslation(translationId, books);
-      }
+      final books = await _rememberInstalledTranslation(translationId);
+      if (books.isNotEmpty) return books;
     }
 
     try {
@@ -132,15 +128,13 @@ extension AppBibleRepositoryLoading on AppBibleRepository {
           translationId,
           kCurrentParserVersion,
         );
-        final path = await _sqlitePathFor(translationId);
-        final translationDb = await _dbManager.open(translationId, path);
-        final books = await translationDb.getBible();
+        final books = await _rememberInstalledTranslation(translationId);
         if (books.isEmpty) {
           throw Exception(
             'Imported SQLite translation ${translation.id} did not contain any Bible books.',
           );
         }
-        return _rememberLoadedTranslation(translationId, books);
+        return books;
       }
 
       if (translation.sourceType == BibleSourceType.import &&
@@ -154,7 +148,7 @@ extension AppBibleRepositoryLoading on AppBibleRepository {
           translationId,
           kCurrentParserVersion,
         );
-        return _rememberLoadedTranslation(translationId, books);
+        return await _rememberInstalledTranslation(translationId);
       }
 
       final content = await _loadLocalContent(translation);
@@ -178,7 +172,7 @@ extension AppBibleRepositoryLoading on AppBibleRepository {
         parserVersion: kCurrentParserVersion,
       );
 
-      return _rememberLoadedTranslation(translationId, books);
+      return await _rememberInstalledTranslation(translationId);
     } catch (e) {
       throw Exception('Failed to load local Bible: $e');
     }

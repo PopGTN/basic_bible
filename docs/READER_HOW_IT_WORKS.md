@@ -103,7 +103,11 @@ current chapter in the shell. If it has no verses yet, it calls
 `repository.loadChapterVerses(translation, book, chapter)`, which tries:
 
 1. a small cache of recently read chapters (12 per translation);
-2. the full translation in memory, if it was loaded;
+2. the full translation in memory, which only a session-only read has (it
+   has no database). An installed translation, whether bundled, downloaded or
+   imported, is kept in memory as its shell only, so its verses always come
+   from step 1 or 3. Keeping every verse after a download or import held the
+   whole Bible in memory (about 180 MB for the KJV with Strong's tags);
 3. one query to the translation's SQLite database (`getChapter`).
 
 While the shell is still loading, this provider returns `null`, and the screen

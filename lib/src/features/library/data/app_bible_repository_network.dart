@@ -47,11 +47,8 @@ extension AppBibleRepositoryNetwork on AppBibleRepository {
     }
 
     if (await _isCacheValid(translationId)) {
-      final path = await _sqlitePathFor(translationId);
-      final translationDb = await _dbManager.open(translationId, path);
-      final books = await translationDb.getBible();
-      if (books.isNotEmpty)
-        return _rememberLoadedTranslation(translationId, books);
+      final books = await _rememberInstalledTranslation(translationId);
+      if (books.isNotEmpty) return books;
     }
 
     // FIX #2: resolve the translation and verify an artifact exists BEFORE
@@ -82,7 +79,7 @@ extension AppBibleRepositoryNetwork on AppBibleRepository {
     await _invalidateCache(translationId);
 
     try {
-      final books = await _installDownloadedArtifact(
+      await _installDownloadedArtifact(
         translationId: translationId,
         artifact: artifact,
         responseBody: await _fetchRemoteArtifactBytes(
@@ -114,7 +111,7 @@ extension AppBibleRepositoryNetwork on AppBibleRepository {
       );
       _sessionTranslationIds.remove(translationId);
 
-      return _rememberLoadedTranslation(translationId, books);
+      return await _rememberInstalledTranslation(translationId);
     } on Exception {
       rethrow;
     } catch (e) {
@@ -214,7 +211,9 @@ extension AppBibleRepositoryNetwork on AppBibleRepository {
     if (usesFileBackedStorage) BibleFormat.sqlite,
   };
 
-  Future<List<BibleBook>> _installDownloadedArtifact({
+  /// Writes the downloaded translation to its SQLite database. The parsed
+  /// books are not kept: the caller remembers only the shell.
+  Future<void> _installDownloadedArtifact({
     required String translationId,
     required BibleTranslationArtifact artifact,
     required List<int> responseBody,
@@ -236,13 +235,12 @@ extension AppBibleRepositoryNetwork on AppBibleRepository {
               : responseBody,
         );
         final translationDb = await _dbManager.open(translationId, path);
-        final books = await translationDb.getBible();
-        if (books.isEmpty) {
+        // Checking for books needs only the shell, not every verse.
+        if ((await translationDb.getBooksShell()).isEmpty) {
           throw Exception(
             AppStrings.current.downloadedSqliteNoBooksMessage(translationId),
           );
         }
-        return books;
       case BibleFormat.usfx:
       case BibleFormat.osis:
       case BibleFormat.zefania:
@@ -256,7 +254,6 @@ extension AppBibleRepositoryNetwork on AppBibleRepository {
         final path = await _sqlitePathFor(translationId);
         final translationDb = await _dbManager.open(translationId, path);
         await translationDb.insertBible(books);
-        return books;
       case BibleFormat.usfmDirectory:
       case BibleFormat.auto:
         throw Exception(
