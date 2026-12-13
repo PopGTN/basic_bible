@@ -40,6 +40,20 @@ class _SpanStyle {
       span.kind == BibleVerseSpanKind.word ||
       StrongsId.fromSpan(span).isNotEmpty;
 
+  /// A span's [text] split into the space or line break in front of it
+  /// (added by `_displaySpans`) and the rest. A tagged word's space is drawn
+  /// as a plain span of its own, so it is not underlined and neighbouring
+  /// tagged words read as separate words instead of one long underline.
+  /// Other spans are not split.
+  static (String space, String word) splitLeadingSpace(
+    String text, {
+    required bool tagged,
+  }) {
+    if (!tagged) return ('', text);
+    final wordStart = text.length - text.trimLeft().length;
+    return (text.substring(0, wordStart), text.substring(wordStart));
+  }
+
   /// The colour of a span. [base] is the verse's text colour; its alpha
   /// (verse-focus dimming) carries over to red letters and tagged words.
   Color? color(

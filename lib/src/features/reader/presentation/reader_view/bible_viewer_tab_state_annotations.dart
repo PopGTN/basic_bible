@@ -300,17 +300,17 @@ extension _BibleTextViewStateAnnotations on _BibleTextViewState {
         span,
         bracketTranslatorAdditions: bracketTranslatorAdditions,
       );
-      // The space before a tagged word (added by _displaySpans) gets its own
-      // plain span, so it is neither underlined nor part of the word's hover
-      // or long press: neighbouring tagged words read as separate words
-      // instead of one long underline.
-      final isTagged = target != null || _SpanStyle.isTaggedWord(span);
-      final wordStart = isTagged ? text.length - text.trimLeft().length : 0;
-      if (wordStart > 0) {
+      // The space before a tagged word is a plain span of its own: not
+      // underlined, and not part of the word's hover or long press.
+      final (space, word) = _SpanStyle.splitLeadingSpace(
+        text,
+        tagged: target != null || _SpanStyle.isTaggedWord(span),
+      );
+      if (space.isNotEmpty) {
         inlineSpans.add(
           record(
             TextSpan(
-              text: text.substring(0, wordStart),
+              text: space,
               recognizer: onParagraph ? null : recognizer,
               mouseCursor: onParagraph ? SystemMouseCursors.click : null,
               style: TextStyle(backgroundColor: effectiveBackgroundColor),
@@ -321,7 +321,7 @@ extension _BibleTextViewStateAnnotations on _BibleTextViewState {
       inlineSpans.add(
         record(
           TextSpan(
-            text: text.substring(wordStart),
+            text: word,
             recognizer: onParagraph ? null : recognizer,
             mouseCursor: onParagraph ? SystemMouseCursors.click : null,
             onEnter: hover?.onEnter,

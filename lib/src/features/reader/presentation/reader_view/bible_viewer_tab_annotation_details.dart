@@ -341,12 +341,15 @@ class _VersePreviewText {
     var renderedInlineMarkers = false;
 
     for (final span in spans) {
+      // As in the reader: a tagged word's space is not underlined.
+      final (space, word) = _SpanStyle.splitLeadingSpace(
+        _spanText(span, bracketTranslatorAdditions: bracketTranslatorAdditions),
+        tagged: _SpanStyle.isTaggedWord(span),
+      );
+      if (space.isNotEmpty) inlineSpans.add(TextSpan(text: space));
       inlineSpans.add(
         TextSpan(
-          text: _spanText(
-            span,
-            bracketTranslatorAdditions: bracketTranslatorAdditions,
-          ),
+          text: word,
           style: style.textStyle(
             span,
             base: colors.onSurface,
