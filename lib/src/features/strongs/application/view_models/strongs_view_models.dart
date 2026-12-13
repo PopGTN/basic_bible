@@ -10,12 +10,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// screen says when it was reached.
 const int kStrongsConcordanceLimit = 1000;
 
-/// The dictionary, loaded once on first use and kept for the session.
-final strongsLexiconProvider = FutureProvider<StrongsLexicon>(
-  (ref) => StrongsLexicon.loadBundled(),
-);
+/// The dictionary, opened on first use and kept open for the session. Its
+/// entries stay in its database; only the ones looked up are read.
+final strongsLexiconProvider = FutureProvider<StrongsLexicon>((ref) async {
+  final lexicon = await StrongsLexicon.loadBundled();
+  ref.onDispose(lexicon.close);
+  return lexicon;
+});
 
-/// The dictionary entry for a number, or null when there is none.
+/// The dictionary entry for a number, or null when there is none. Kept once
+/// read, so reopening a word's sheet is instant; that is only the entries
+/// someone has looked at.
 final strongsEntryProvider = FutureProvider.family<StrongsEntry?, StrongsId>((
   ref,
   id,

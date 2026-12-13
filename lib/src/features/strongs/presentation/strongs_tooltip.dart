@@ -1,6 +1,5 @@
 import 'package:basic_bible/l10n/app_localizations.dart';
 import 'package:basic_bible/src/features/strongs/application/view_models/strongs_view_models.dart';
-import 'package:basic_bible/src/features/strongs/data/strongs_lexicon.dart';
 import 'package:basic_bible/src/features/strongs/models/strongs_models.dart';
 import 'package:basic_bible/src/features/strongs/presentation/strongs_sheet.dart';
 import 'package:flutter/material.dart';
@@ -37,13 +36,13 @@ class StrongsTooltipContent extends ConsumerWidget {
         ),
       ),
       error: (_, _) => Text(t.strongsLoadFailed),
-      data: (lexicon) => Column(
+      data: (_) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final (index, id) in ids.take(_maxEntries).indexed) ...[
             if (index > 0) const SizedBox(height: 10),
-            _TooltipEntry(id: id, lexicon: lexicon),
+            _TooltipEntry(id: id),
           ],
           const SizedBox(height: 8),
           Text(t.strongsTooltipHint, style: hintStyle),
@@ -53,17 +52,24 @@ class StrongsTooltipContent extends ConsumerWidget {
   }
 }
 
-class _TooltipEntry extends StatelessWidget {
-  const _TooltipEntry({required this.id, required this.lexicon});
+class _TooltipEntry extends ConsumerWidget {
+  const _TooltipEntry({required this.id});
 
   final StrongsId id;
-  final StrongsLexicon lexicon;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final entry = lexicon.lookup(id);
+    final lookup = ref.watch(strongsEntryProvider(id));
+    if (lookup.isLoading) {
+      // One row from the dictionary database: a millisecond or so.
+      return const SizedBox(height: 24);
+    }
+    if (lookup.hasError) {
+      return Text(t.strongsLoadFailed, style: theme.textTheme.bodySmall);
+    }
+    final entry = lookup.asData?.value;
     if (entry == null) {
       return Text(t.strongsNoEntry(id.key), style: theme.textTheme.bodySmall);
     }
