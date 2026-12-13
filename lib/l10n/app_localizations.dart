@@ -3236,6 +3236,12 @@ abstract class AppLocalizations {
   /// **'Greek'**
   String get strongsGreek;
 
+  /// No description provided for @strongsVerseWordsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Words in this verse'**
+  String get strongsVerseWordsTitle;
+
   /// No description provided for @strongsDefinition.
   ///
   /// In en, this message translates to:

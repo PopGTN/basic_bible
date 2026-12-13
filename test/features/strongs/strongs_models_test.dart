@@ -107,6 +107,32 @@ void main() {
     });
   });
 
+  group('StrongsWord.fromVerse', () {
+    test('lists tagged words in order, each word and number once', () {
+      final verse = BibleVerse(
+        number: 1,
+        text: 'In the beginning God created the heaven and the earth',
+        spans: [
+          _word('In', null),
+          _word('the', 'H853'),
+          _word('beginning', 'H7225'),
+          _word('God', 'H0430'),
+          _word('the', 'H853'),
+          _word('God said', 'H430 H559', key: 'strong'),
+        ],
+      );
+      expect(StrongsWord.fromVerse(verse), const [
+        StrongsWord(text: 'the', ids: [StrongsId(true, 853)]),
+        StrongsWord(text: 'beginning', ids: [StrongsId(true, 7225)]),
+        StrongsWord(text: 'God', ids: [StrongsId(true, 430)]),
+        StrongsWord(
+          text: 'God said',
+          ids: [StrongsId(true, 430), StrongsId(true, 559)],
+        ),
+      ]);
+    });
+  });
+
   group('dictionary text', () {
     test('splits {H433} references from plain text', () {
       final parts = strongsTextParts('plural of {H433}; see {G2316}.');

@@ -177,8 +177,9 @@ Use `TODO_STATUS.md` beside this file as the execution tracker:
   tagged red-letter, poetry and divine-name words count too.
 - Strong's lookup (`lib/src/features/strongs/`, data layer ported from
   Atrion's fork): long press (touch) or right-click (mouse) on a tagged word
-  opens its sheet; resting the mouse on it shows a tooltip; a plain tap still
-  selects the verse. The gestures are routed by `_ReaderParagraphText`
+  opens its sheet (with the verse's other tagged words as chips to switch
+  to); resting the mouse on it shows a tooltip; a plain tap still selects the
+  verse. The gestures are routed by `_ReaderParagraphText`
   (no recognizers on word spans, for accessibility performance) and
   `ReaderInlineLookup` (`reader_view/reader_inline_lookup.dart`), built for
   more `ReaderInlineTarget` kinds later (footnote markers). The bundled

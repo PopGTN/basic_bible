@@ -139,6 +139,34 @@ class StrongsEntry extends Equatable {
   ];
 }
 
+/// A word of a verse, as the translation shows it, with the Strong's numbers
+/// the source tags it with.
+class StrongsWord extends Equatable {
+  const StrongsWord({required this.text, required this.ids});
+
+  final String text;
+
+  /// Never empty.
+  final List<StrongsId> ids;
+
+  /// The tagged words of [verse] in reading order, each distinct word and
+  /// number once (KJV Genesis 1:1 has "the" twice, both H853).
+  static List<StrongsWord> fromVerse(BibleVerse verse) {
+    final words = <StrongsWord>[];
+    for (final span in verse.spans) {
+      final ids = StrongsId.fromSpan(span);
+      final text = span.text.trim();
+      if (ids.isEmpty || text.isEmpty) continue;
+      final word = StrongsWord(text: text, ids: ids);
+      if (!words.contains(word)) words.add(word);
+    }
+    return words;
+  }
+
+  @override
+  List<Object?> get props => [text, ids];
+}
+
 /// A piece of dictionary text: plain text, or a reference to another entry
 /// (written `{H433}` in the data).
 class StrongsTextPart {

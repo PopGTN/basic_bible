@@ -543,6 +543,7 @@
   "strongsWordHeading": "„{word}“",
   "strongsHebrew": "Hebräisch",
   "strongsGreek": "Griechisch",
+  "strongsVerseWordsTitle": "Wörter in diesem Vers",
   "strongsDefinition": "Definition",
   "strongsKjvUsage": "Übersetzungen in der KJV",
   "strongsKjvUsageInline": "KJV: {usage}",

@@ -1774,6 +1774,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get strongsGreek => 'Griego';
 
   @override
+  String get strongsVerseWordsTitle => 'Palabras de este versículo';
+
+  @override
   String get strongsDefinition => 'Definición';
 
   @override

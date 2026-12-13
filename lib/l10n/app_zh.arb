@@ -543,6 +543,7 @@
   "strongsWordHeading": "“{word}”",
   "strongsHebrew": "希伯来语",
   "strongsGreek": "希腊语",
+  "strongsVerseWordsTitle": "本节经文中的词",
   "strongsDefinition": "释义",
   "strongsKjvUsage": "KJV 中的译法",
   "strongsKjvUsageInline": "KJV：{usage}",

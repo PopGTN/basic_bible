@@ -2,6 +2,7 @@
 // - long press (phones) or right-click (mouse) opens the word's sheet;
 // - resting the mouse on it shows a short tooltip;
 // - a plain tap still selects the verse;
+// - the sheet lists the verse's other tagged words, to switch to in place;
 // - "Find all verses" lists the verses with the number and moves the reader;
 // - tagged words are styled by default (Highlight Strong's Words), including
 //   tagged red-letter words, and the setting turns it off.
@@ -9,6 +10,8 @@
 import 'package:basic_bible/l10n/app_localizations.dart';
 import 'package:basic_bible/src/features/annotations/application/view_models/annotation_data_view_models.dart';
 import 'package:basic_bible/src/features/annotations/application/view_models/annotation_selection_view_models.dart';
+import 'package:basic_bible/src/features/library/data/app_bible_repository.dart';
+import 'package:basic_bible/src/features/library/data/remote_translation_catalog_service.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/bible_library_view_models.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/current_chapter_view_model.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/reader_preferences_view_models.dart';
@@ -19,7 +22,9 @@ import 'package:basic_bible/src/features/strongs/data/strongs_lexicon.dart';
 import 'package:basic_bible/src/features/strongs/models/strongs_models.dart';
 import 'package:basic_bible/src/features/strongs/presentation/strongs_sheet.dart';
 import 'package:basic_bible/src/models/bible_models.dart';
+import 'package:basic_bible/src/services/app_database.dart';
 import 'package:basic_bible/src/services/shared_preferences_provider.dart';
+import 'package:basic_bible/src/services/translation_database_manager.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -119,16 +124,52 @@ final _concordanceHit = StrongsVerseHit(
   words: const ['beginning'],
 );
 
+BibleBook _genesis() => BibleBook(
+  id: 'GEN',
+  name: 'Genesis',
+  shortName: 'Gen',
+  bookNumber: 1,
+  chapters: [_chapter],
+);
+
+/// Inert storage for [_InMemoryRepository]: never reached, because the
+/// whole book is already "loaded".
+class _Unused {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+class _UnusedDatabase extends _Unused implements AppDatabase {}
+
+class _UnusedManager extends _Unused implements TranslationDatabaseManager {}
+
+class _UnusedCatalog extends _Unused
+    implements RemoteTranslationCatalogService {}
+
+/// Serves Genesis from memory, for continuous scrolling, which loads
+/// chapters through the repository (as in verse_selection_rebuild_test).
+class _InMemoryRepository extends AppBibleRepository {
+  _InMemoryRepository()
+    : super(_UnusedDatabase(), _UnusedManager(), _UnusedCatalog());
+
+  final _loaded = [_genesis()];
+
+  @override
+  List<BibleBook>? peekLoadedTranslation(String translationId) => _loaded;
+}
+
 Future<ProviderContainer> _pumpReader(
   WidgetTester tester,
   ReaderLayoutMode mode, {
   Map<String, Object> prefs = const {},
+  bool continuous = false,
 }) async {
   SharedPreferences.setMockInitialValues({
     'bible_translation': 'kjv',
     'bible_book': 'GEN',
     'bible_chapter': 1,
     'reader_layout_mode': mode.name,
+    'reader_continuous_scrolling': continuous,
     ...prefs,
   });
   final sharedPreferences = await SharedPreferences.getInstance();
@@ -137,16 +178,10 @@ Future<ProviderContainer> _pumpReader(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(sharedPreferences),
         readableBibleBooksProvider.overrideWithValue(
-          AsyncValue.data([
-            BibleBook(
-              id: 'GEN',
-              name: 'Genesis',
-              shortName: 'Gen',
-              bookNumber: 1,
-              chapters: [_chapter],
-            ),
-          ]),
+          AsyncValue.data([_genesis()]),
         ),
+        if (continuous)
+          bibleRepositoryProvider.overrideWithValue(_InMemoryRepository()),
         currentChapterProvider.overrideWith((ref) async => _chapter),
         userAnnotationsProvider.overrideWith((ref) => Stream.value(const [])),
         availableTranslationsProvider.overrideWith((ref) async => const []),
@@ -230,7 +265,7 @@ void main() {
         await tester.longPressAt(_centerOf(tester, 'beginning'));
         await tester.pumpAndSettle();
 
-        expect(find.byType(StrongsSheet), findsOneWidget);
+        expect(find.byType(StrongsWordSheet), findsOneWidget);
         expect(find.textContaining('“beginning”'), findsOneWidget);
         expect(find.textContaining('Genesis 1:1'), findsOneWidget);
         expect(find.text('H7225 · Hebrew'), findsOneWidget);
@@ -251,7 +286,7 @@ void main() {
         await tester.tapAt(_centerOf(tester, 'beginning'));
         await tester.pumpAndSettle();
 
-        expect(find.byType(StrongsSheet), findsNothing);
+        expect(find.byType(StrongsWordSheet), findsNothing);
         expect(container.read(selectedVersesProvider), [
           const BibleReference(bookId: 'GEN', chapter: 1, verse: 1),
         ]);
@@ -269,7 +304,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.byType(StrongsSheet), findsOneWidget);
+        expect(find.byType(StrongsWordSheet), findsOneWidget);
         expect(find.text('H430 · Hebrew'), findsOneWidget);
         expect(container.read(selectedVersesProvider), isEmpty);
       });
@@ -282,7 +317,7 @@ void main() {
         await tester.longPressAt(_centerOf(tester, 'heaven'));
         await tester.pumpAndSettle();
 
-        expect(find.byType(StrongsSheet), findsNothing);
+        expect(find.byType(StrongsWordSheet), findsNothing);
       });
 
       testWidgets('resting the mouse on a tagged word shows a tooltip', (
@@ -373,10 +408,67 @@ void main() {
 
         await tester.longPressAt(_centerOf(tester, 'beginning'));
         await tester.pumpAndSettle();
-        expect(find.byType(StrongsSheet), findsOneWidget);
+        expect(find.byType(StrongsWordSheet), findsOneWidget);
       });
     });
   }
+
+  group('words in this verse', () {
+    Finder chip(String label) => find.ancestor(
+      of: find.textContaining(label, findRichText: true),
+      matching: find.byType(ChoiceChip),
+    );
+
+    for (final mode in ReaderLayoutMode.values) {
+      testWidgets('${mode.name}: switch to another word in place', (
+        tester,
+      ) async {
+        await _pumpReader(tester, mode);
+
+        await tester.longPressAt(_centerOf(tester, 'beginning'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Words in this verse'), findsOneWidget);
+        expect(chip('beginning'), findsOneWidget);
+        expect(chip('God'), findsOneWidget);
+        expect(chip('created'), findsOneWidget);
+        expect(tester.widget<ChoiceChip>(chip('beginning')).selected, isTrue);
+
+        await tester.tap(chip('God'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(StrongsWordSheet), findsOneWidget);
+        expect(find.textContaining('“God”'), findsOneWidget);
+        expect(find.text('H430 · Hebrew'), findsOneWidget);
+        expect(find.text('H7225 · Hebrew'), findsNothing);
+        expect(tester.widget<ChoiceChip>(chip('God')).selected, isTrue);
+        expect(tester.widget<ChoiceChip>(chip('beginning')).selected, isFalse);
+      });
+    }
+
+    testWidgets('no list when the verse has one tagged word', (tester) async {
+      await _pumpReader(tester, ReaderLayoutMode.verseList);
+
+      await tester.longPressAt(_centerOf(tester, 'love'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('G25 · Greek'), findsOneWidget);
+      expect(find.text('Words in this verse'), findsNothing);
+    });
+
+    testWidgets('continuous scrolling finds the verse in a loaded chapter', (
+      tester,
+    ) async {
+      await _pumpReader(tester, ReaderLayoutMode.verseList, continuous: true);
+
+      await tester.longPressAt(_centerOf(tester, 'created'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Genesis 1:1'), findsOneWidget);
+      expect(chip('beginning'), findsOneWidget);
+      expect(tester.widget<ChoiceChip>(chip('created')).selected, isTrue);
+    });
+  });
 
   testWidgets('a reference inside an entry opens that entry', (tester) async {
     await _pumpReader(tester, ReaderLayoutMode.verseList);
@@ -409,7 +501,7 @@ void main() {
       const BibleReference(bookId: 'GEN', chapter: 2, verse: 4),
     );
     expect(find.text('Verses with H7225'), findsNothing);
-    expect(find.byType(StrongsSheet), findsNothing);
+    expect(find.byType(StrongsWordSheet), findsNothing);
   });
 
   testWidgets('verse-list text is one accessibility node per verse', (

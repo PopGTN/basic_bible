@@ -269,6 +269,11 @@ already built, so those frames cost almost nothing.
   `reader_view/reader_inline_lookup.dart`, one per reader). The callbacks are
   cached per word, because a span's `onEnter`/`onExit` are part of its
   equality: new closures would relayout every paragraph on each rebuild.
+- The sheet lists the verse's tagged words as a strip of chips under the
+  heading (`StrongsVerseWordsStrip`); tapping one switches the sheet to that
+  word. The reader finds the verse at open time (`_verseAt`: the open chapter,
+  or a loaded chapter in continuous scrolling), so rendering pays nothing
+  for it.
 - The sheet's **Find all verses** searches the translation's database
   (`TranslationDatabase.searchStrongs`) and moves the reader that opened it.
   Typing `H430` in Bible search shows the same list.

@@ -3,32 +3,39 @@ import 'package:basic_bible/src/features/reader/presentation/reader_scope.dart';
 import 'package:basic_bible/src/features/strongs/application/view_models/strongs_view_models.dart';
 import 'package:basic_bible/src/features/strongs/models/strongs_models.dart';
 import 'package:basic_bible/src/features/strongs/presentation/strongs_concordance_screen.dart';
+import 'package:basic_bible/src/widgets/horizontal_mouse_scroll_list.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Opens the Strong's entries of a word from a verse: the sheet a long press
 /// or right-click on the word opens.
 ///
-/// [word] is the word as the translation shows it, [ids] its Strong's
-/// numbers and [referenceLabel] its verse ("Genesis 1:1"). Open it with a
-/// context outside the reader font (`ReaderFontScope.outside`): the sheet is
-/// interface text.
+/// [verseWords] are the verse's tagged words in reading order
+/// ([StrongsWord.fromVerse]); the sheet lists them so another word of the
+/// verse is one tap away, which also helps when a translation tagged the
+/// pressed word with the wrong number. [referenceLabel] is the verse
+/// ("Genesis 1:1"). Open it with a context outside the reader font
+/// (`ReaderFontScope.outside`): the sheet is interface text.
 Future<void> showStrongsWordSheet(
   BuildContext context, {
-  required String word,
-  required List<StrongsId> ids,
+  required StrongsWord word,
+  List<StrongsWord> verseWords = const [],
   String? referenceLabel,
 }) {
   return _showSheet(
     context,
-    StrongsSheet(word: word, ids: ids, referenceLabel: referenceLabel),
+    StrongsWordSheet(
+      word: word,
+      verseWords: verseWords,
+      referenceLabel: referenceLabel,
+    ),
   );
 }
 
 /// Opens the dictionary entry for [id] on its own, e.g. from a `{H433}`
 /// reference inside another entry.
 Future<void> showStrongsEntrySheet(BuildContext context, StrongsId id) {
-  return _showSheet(context, StrongsSheet(ids: [id]));
+  return _showSheet(context, StrongsEntrySheet(id: id));
 }
 
 Future<void> _showSheet(BuildContext context, Widget sheet) {
@@ -43,72 +50,239 @@ Future<void> _showSheet(BuildContext context, Widget sheet) {
   );
 }
 
-/// One or more Strong's entries, with the word they belong to as a heading
-/// when there is one.
-class StrongsSheet extends StatelessWidget {
-  const StrongsSheet({
+/// A word of a verse: its heading, the verse's other tagged words to switch
+/// to, and the dictionary entry of each of its numbers.
+class StrongsWordSheet extends StatefulWidget {
+  const StrongsWordSheet({
     super.key,
-    required this.ids,
-    this.word,
+    required this.word,
+    this.verseWords = const [],
     this.referenceLabel,
   });
 
-  final List<StrongsId> ids;
-  final String? word;
+  /// The word the sheet opens on.
+  final StrongsWord word;
+  final List<StrongsWord> verseWords;
   final String? referenceLabel;
+
+  @override
+  State<StrongsWordSheet> createState() => _StrongsWordSheetState();
+}
+
+class _StrongsWordSheetState extends State<StrongsWordSheet> {
+  late StrongsWord _selected = widget.word;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final word = this.word;
-    final referenceLabel = this.referenceLabel;
+    final referenceLabel = widget.referenceLabel;
 
+    return _SheetBody(
+      children: [
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: t.strongsWordHeading(_selected.text),
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              if (referenceLabel != null)
+                TextSpan(
+                  text: '  ·  $referenceLabel',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        // Only worth showing when there is another word to go to.
+        if (widget.verseWords.length > 1) ...[
+          const SizedBox(height: 10),
+          _FullWidth(
+            child: StrongsVerseWordsStrip(
+              words: widget.verseWords,
+              selected: _selected,
+              onSelected: (word) => setState(() => _selected = word),
+              padding: _sheetPadding,
+            ),
+          ),
+        ],
+        const SizedBox(height: 12),
+        for (final (index, id) in _selected.ids.indexed) ...[
+          if (index > 0)
+            Divider(
+              height: 40,
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+            ),
+          StrongsEntryView(key: ValueKey(id), id: id),
+        ],
+      ],
+    );
+  }
+}
+
+/// One dictionary entry on its own.
+class StrongsEntrySheet extends StatelessWidget {
+  const StrongsEntrySheet({super.key, required this.id});
+
+  final StrongsId id;
+
+  @override
+  Widget build(BuildContext context) =>
+      _SheetBody(children: [StrongsEntryView(id: id)]);
+}
+
+const double _sheetPadding = 20;
+
+/// The sheets' scrolling body, ending with the dictionary's credit line.
+/// Children get the sheet's side padding, except a [_FullWidth] one.
+class _SheetBody extends StatelessWidget {
+  const _SheetBody({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    Widget padded(Widget child) => child is _FullWidth
+        ? child
+        : Padding(
+            padding: const EdgeInsets.symmetric(horizontal: _sheetPadding),
+            child: child,
+          );
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      padding: const EdgeInsets.only(bottom: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (word != null) ...[
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: t.strongsWordHeading(word),
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  if (referenceLabel != null)
-                    TextSpan(
-                      text: '  ·  $referenceLabel',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-          ],
-          for (final (index, id) in ids.indexed) ...[
-            if (index > 0)
-              Divider(
-                height: 40,
-                color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
-              ),
-            StrongsEntryView(id: id),
-          ],
+          ...children.map(padded),
           const SizedBox(height: 20),
-          Text(
-            t.strongsLexiconCredit,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+          padded(
+            Text(
+              t.strongsLexiconCredit,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// A sheet row that spans the sheet's whole width instead of its padded
+/// column: a sideways-scrolling strip runs to the edge, so a chip cut off
+/// there shows that there is more.
+class _FullWidth extends StatelessWidget {
+  const _FullWidth({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+/// The verse's tagged words in reading order, one chip each ("God  H430"),
+/// [selected] highlighted: like a one-line interlinear. Scrolls sideways
+/// (also with a mouse wheel) and starts with [selected] in view.
+class StrongsVerseWordsStrip extends StatefulWidget {
+  const StrongsVerseWordsStrip({
+    super.key,
+    required this.words,
+    required this.selected,
+    required this.onSelected,
+    this.padding = 0,
+  });
+
+  final List<StrongsWord> words;
+  final StrongsWord selected;
+  final ValueChanged<StrongsWord> onSelected;
+
+  /// Space before the first chip and after the last (and before the
+  /// title), inside the scrolling row, so the row can reach the edges.
+  final double padding;
+
+  @override
+  State<StrongsVerseWordsStrip> createState() => _StrongsVerseWordsStripState();
+}
+
+class _StrongsVerseWordsStripState extends State<StrongsVerseWordsStrip> {
+  // Marks the word the sheet opened on, to scroll it into view once.
+  final GlobalKey _initialChip = GlobalKey();
+  late final StrongsWord _initial = widget.selected;
+
+  @override
+  void initState() {
+    super.initState();
+    // The pressed word can be far along a long verse.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final chip = _initialChip.currentContext;
+      if (chip != null && chip.mounted) {
+        Scrollable.ensureVisible(chip, alignment: 0.5);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final numberStyle = theme.textTheme.labelSmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: widget.padding),
+          child: Text(
+            t.strongsVerseWordsTitle,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        HorizontalMouseScrollView(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: widget.padding),
+            child: Row(
+              children: [
+                for (final word in widget.words)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: ChoiceChip(
+                      key: word == _initial ? _initialChip : null,
+                      showCheckmark: false,
+                      visualDensity: VisualDensity.compact,
+                      selected: word == widget.selected,
+                      onSelected: (_) => widget.onSelected(word),
+                      label: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(text: word.text),
+                            TextSpan(
+                              text:
+                                  '  ${word.ids.map((id) => id.key).join(' ')}',
+                              style: numberStyle,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

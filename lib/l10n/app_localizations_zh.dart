@@ -1767,6 +1767,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get strongsGreek => '希腊语';
 
   @override
+  String get strongsVerseWordsTitle => '本节经文中的词';
+
+  @override
   String get strongsDefinition => '释义';
 
   @override

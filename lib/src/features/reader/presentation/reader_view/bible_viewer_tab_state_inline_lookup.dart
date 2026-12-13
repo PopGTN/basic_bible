@@ -12,10 +12,11 @@ extension _BibleTextViewStateInlineLookup on _BibleTextViewState {
     final appContext = ReaderFontScope.outside(context);
     switch (target) {
       case StrongsWordTarget():
+        final verse = _verseAt(target.reference);
         showStrongsWordSheet(
           appContext,
-          word: target.word,
-          ids: target.ids,
+          word: StrongsWord(text: target.word, ids: target.ids),
+          verseWords: verse == null ? const [] : StrongsWord.fromVerse(verse),
           referenceLabel: _inlineTargetReferenceLabel(target),
         );
     }
@@ -34,6 +35,22 @@ extension _BibleTextViewStateInlineLookup on _BibleTextViewState {
     return switch (target) {
       StrongsWordTarget() => StrongsTooltipContent(ids: target.ids),
     };
+  }
+
+  /// The loaded verse at [reference]: the open chapter's in single-chapter
+  /// mode, a loaded chapter's in continuous scrolling.
+  BibleVerse? _verseAt(BibleReference reference) {
+    final isOpenChapter =
+        !widget.continuousScrolling &&
+        widget.book.id == reference.bookId &&
+        widget.chapter.number == reference.chapter;
+    final chapter = isOpenChapter
+        ? widget.chapter
+        : _chapterForReference(reference.bookId, reference.chapter);
+    for (final verse in chapter?.verses ?? const <BibleVerse>[]) {
+      if (verse.number == reference.verse) return verse;
+    }
+    return null;
   }
 
   /// "Genesis 1:1" for the verse [target] is in.
