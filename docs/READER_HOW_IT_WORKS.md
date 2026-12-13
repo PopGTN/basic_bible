@@ -241,14 +241,45 @@ already built, so those frames cost almost nothing.
   or removes the verse in `selectedVersesProvider`. On the web and desktop,
   Shift-click selects a range.
 - In document mode the recognizer is **not** put on the text spans. The
-  paragraph or poetry line (`_DocumentParagraphText`, a `RichText` whose
-  render object is `_VerseTapParagraph`) finds the span under the finger and
+  paragraph or poetry line (`_ReaderParagraphText`, a `RichText` whose
+  render object is `_ReaderParagraph`) finds the span under the finger and
   hands the tap to that verse's recognizer. Flutter gives every span with a
   recognizer its own accessibility node, and the KJV has a span per word:
   Luke 1's long paragraph was ~1,800 nodes, sent to Android every scroll
   frame whenever an accessibility service (TalkBack, a password manager) was
   on, and it scrolled at about 19 fps. Now each verse's text is one node.
   Guarded by `document_verse_text_semantics_test.dart`.
+
+## 6a. Looking up a word: Strong's numbers
+
+- Words the source tags with a Strong's number (`metadata['strongs']`, or
+  `strong` from USFM) can be looked up in both layouts. Verse cards use the
+  same `_ReaderParagraphText` as document mode, so this works the same way
+  everywhere.
+- **Long press** (phones) or **right-click** (mouse): the paragraph's render
+  object finds the word under the pointer and runs its own long-press and
+  secondary-tap recognizers, which open the word's sheet
+  (`showStrongsWordSheet` in `features/strongs/presentation/`). A quick tap
+  still goes to the verse's tap and selects it. No recognizer is put on the
+  word spans, for the same accessibility reason as above.
+- **Mouse hover**: tagged word spans carry `onEnter`/`onExit`, which add no
+  accessibility nodes. After 400 ms, a tooltip with the original word, its
+  number and the start of the definition appears next to the mouse
+  (`ReaderInlineLookup` and `ReaderInlineTooltipLayer` in
+  `reader_view/reader_inline_lookup.dart`, one per reader). The callbacks are
+  cached per word, because a span's `onEnter`/`onExit` are part of its
+  equality: new closures would relayout every paragraph on each rebuild.
+- The sheet's **Find all verses** searches the translation's database
+  (`TranslationDatabase.searchStrongs`) and moves the reader that opened it.
+  Typing `H430` in Bible search shows the same list.
+- The dictionary (Strong's, public domain) is bundled at
+  `assets/strongs/strongs_lexicon.json.gz` and loaded on first use, off the
+  UI thread. Rebuild it with `tool/strongs/build_strongs_lexicon.py`.
+- `ReaderInlineTarget` is a sealed class with one subtype today,
+  `StrongsWordTarget`. Footnote markers are meant to become another subtype,
+  using the same tooltip, long press and right-click.
+- "Highlight Strong's Words" (on by default) only changes how tagged words
+  look; lookups work either way.
 - Selection reaches the verses through `_SelectedVersesScope`, an
   `InheritedModel` keyed by verse. Each verse card or paragraph depends only
   on its own verses, so a tap rebuilds only the card or paragraph tapped.

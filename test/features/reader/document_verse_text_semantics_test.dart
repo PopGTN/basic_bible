@@ -6,7 +6,7 @@
 // carried the verse's tap recognizer, Flutter gave every word its own
 // accessibility node: KJV Luke 1's long paragraph had ~1,800 of them, all
 // updated and sent to Android on every frame it crossed the screen edge. The
-// paragraph now handles taps on verse text itself (_DocumentParagraphText),
+// paragraph now handles taps on verse text itself (_ReaderParagraphText),
 // so each verse's text is a single node, and tapping any word still selects
 // its verse.
 

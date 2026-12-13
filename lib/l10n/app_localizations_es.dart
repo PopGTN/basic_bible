@@ -1239,7 +1239,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsHighlightStrongsTitle => 'Resaltar palabras de Strong';
 
   @override
-  String get settingsHighlightStrongsSubtitle => 'Subrayar y colorear las palabras que la fuente vincula a números de Strong u otras etiquetas de palabras. Desactivado por defecto.';
+  String get settingsHighlightStrongsSubtitle => 'Subrayar y colorear las palabras que la fuente vincula a números de Strong u otras etiquetas de palabras. Mantén pulsada una o haz clic derecho para consultarla. Activado por defecto.';
 
   @override
   String get settingsBracketAdditionsTitle => 'Poner entre corchetes las adiciones del traductor';
@@ -1761,6 +1761,55 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get strongsLabel => 'Strong';
+
+  @override
+  String strongsWordHeading(String word) {
+    return '«$word»';
+  }
+
+  @override
+  String get strongsHebrew => 'Hebreo';
+
+  @override
+  String get strongsGreek => 'Griego';
+
+  @override
+  String get strongsDefinition => 'Definición';
+
+  @override
+  String get strongsKjvUsage => 'Traducciones en la KJV';
+
+  @override
+  String strongsKjvUsageInline(String usage) {
+    return 'KJV: $usage';
+  }
+
+  @override
+  String get strongsFindVerses => 'Buscar todos los versículos';
+
+  @override
+  String strongsNoEntry(String id) {
+    return 'No hay entrada del diccionario para $id.';
+  }
+
+  @override
+  String get strongsLoadFailed => 'No se pudo cargar el diccionario de Strong.';
+
+  @override
+  String strongsConcordanceTitle(String id) {
+    return 'Versículos con $id';
+  }
+
+  @override
+  String strongsResultsCapped(int limit) {
+    return 'Se muestran los primeros $limit versículos.';
+  }
+
+  @override
+  String get strongsTooltipHint => 'Clic derecho para ver detalles';
+
+  @override
+  String get strongsLexiconCredit => 'El texto del diccionario de Strong (James Strong, 1890/1894) es de dominio público; preparado para uso digital por OpenScriptures, David Troidl, David Instone-Brewer y Ulrik Petersen.';
 
   @override
   String get settingsBookNamesTitle => 'Nombres de los libros';

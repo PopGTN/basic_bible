@@ -168,10 +168,26 @@ Use `TODO_STATUS.md` beside this file as the execution tracker:
 - Source-study metadata in the verse details sheet such as `Strong's`, lemma,
   morphology, and quote-speaker values is controlled by the reader setting
   `Show Source Details` and is intentionally off by default for cleaner reading.
-- Strong's-tagged words (`BibleVerseSpanKind.word`) render as plain text unless
-  `Highlight Strong's Words` is on (stored as `reader_underline_word_metadata`,
-  off by default). That one switch controls their underline, accent colour, and
-  medium weight in both the reader and the verse details sheet.
+- Strong's-tagged words get an underline, accent colour and medium weight
+  while `Highlight Strong's Words` is on (stored as
+  `reader_underline_word_metadata`, on by default since the lookup landed;
+  a saved "off" is kept). One switch, applied by `_SpanStyle`
+  (`reader_view/bible_viewer_tab_span_style.dart`) in both the reader and the
+  verse details sheet. "Tagged" is read from the span's Strong's metadata, so
+  tagged red-letter, poetry and divine-name words count too.
+- Strong's lookup (`lib/src/features/strongs/`, data layer ported from
+  Atrion's fork): long press (touch) or right-click (mouse) on a tagged word
+  opens its sheet; resting the mouse on it shows a tooltip; a plain tap still
+  selects the verse. The gestures are routed by `_ReaderParagraphText`
+  (no recognizers on word spans, for accessibility performance) and
+  `ReaderInlineLookup` (`reader_view/reader_inline_lookup.dart`), built for
+  more `ReaderInlineTarget` kinds later (footnote markers). The bundled
+  dictionary is `assets/strongs/strongs_lexicon.json.gz` (public domain,
+  OpenScriptures e-texts, `tool/strongs/build_strongs_lexicon.py`), loaded on
+  first use off the UI thread. `Find all verses` / `H430` in Bible search use
+  `TranslationDatabase.searchStrongs`. Lookups work for every translation
+  whose file tags words; only the KJV's tags are hand-made, other eBible
+  texts were aligned automatically and contain mistakes.
 
 ### Split view
 - Split view (#84) runs a second `BibleViewerTab` (the same reader widget, not a copy) inside a child Riverpod scope, `splitPaneContainerProvider` in `reader/application/view_models/split_view_view_models.dart`. The pane gets its own translation, chapter and verse selection; settings, fonts and notes storage are shared.

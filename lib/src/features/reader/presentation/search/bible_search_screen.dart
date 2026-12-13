@@ -5,6 +5,8 @@ import 'dart:async';
 import 'package:basic_bible/src/features/reader/application/view_models/bible_library_view_models.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/bible_search_view_models.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/reader_session_view_models.dart';
+import 'package:basic_bible/src/features/strongs/models/strongs_models.dart';
+import 'package:basic_bible/src/features/strongs/presentation/strongs_concordance_screen.dart';
 import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:basic_bible/src/utils/reference_utils.dart';
 import 'package:basic_bible/src/widgets/horizontal_mouse_scroll_list.dart';
@@ -74,8 +76,11 @@ class _BibleSearchScreenState extends ConsumerState<BibleSearchScreen> {
       ),
       _ => scope.localizedLabel(t),
     };
+    // "H430" or "G25" is a Strong's number, not words to find: list the
+    // verses that use it.
+    final strongsId = StrongsId.tryParse(_query);
     final terms = bibleSearchTerms(_query);
-    final results = terms.isEmpty
+    final results = terms.isEmpty || strongsId != null
         ? null
         : ref.watch(
             bibleSearchResultsProvider(
@@ -136,7 +141,12 @@ class _BibleSearchScreenState extends ConsumerState<BibleSearchScreen> {
           ),
           const Divider(height: 1),
           Expanded(
-            child: results == null
+            child: strongsId != null
+                ? StrongsConcordanceBody(
+                    id: strongsId,
+                    onOpened: () => Navigator.of(context).pop(),
+                  )
+                : results == null
                 ? _Message(t.searchTypePrompt)
                 : results.when(
                     loading: () =>

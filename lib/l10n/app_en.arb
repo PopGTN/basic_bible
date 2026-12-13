@@ -697,7 +697,7 @@
   "settingsUnderlineProperNamesTitle": "Underline Proper Names",
   "settingsUnderlineProperNamesSubtitle": "Underline proper nouns when the source marks them.",
   "settingsHighlightStrongsTitle": "Highlight Strong's Words",
-  "settingsHighlightStrongsSubtitle": "Underline and colour words the source links to Strong's numbers or other word tags. Off by default.",
+  "settingsHighlightStrongsSubtitle": "Underline and colour words the source links to Strong's numbers or other word tags. Long-press or right-click one to look it up. On by default.",
   "settingsBracketAdditionsTitle": "Bracket Translator Additions",
   "settingsBracketAdditionsSubtitle": "Show translator-supplied words in [brackets]. Turn this off if you prefer italic-only rendering.",
   "settingsSourceBoldTitle": "Use Source Bold Styling",
@@ -1018,6 +1018,54 @@
   },
   "introductionLabel": "Introduction",
   "strongsLabel": "Strong's",
+  "strongsWordHeading": "“{word}”",
+  "@strongsWordHeading": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "strongsHebrew": "Hebrew",
+  "strongsGreek": "Greek",
+  "strongsDefinition": "Definition",
+  "strongsKjvUsage": "KJV renderings",
+  "strongsKjvUsageInline": "KJV: {usage}",
+  "@strongsKjvUsageInline": {
+    "placeholders": {
+      "usage": {
+        "type": "String"
+      }
+    }
+  },
+  "strongsFindVerses": "Find all verses",
+  "strongsNoEntry": "No dictionary entry for {id}.",
+  "@strongsNoEntry": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "strongsLoadFailed": "The Strong's dictionary couldn't be loaded.",
+  "strongsConcordanceTitle": "Verses with {id}",
+  "@strongsConcordanceTitle": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "strongsResultsCapped": "Showing the first {limit} verses.",
+  "@strongsResultsCapped": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "strongsTooltipHint": "Right-click for details",
+  "strongsLexiconCredit": "Strong's dictionary text (James Strong, 1890/1894) is in the public domain, prepared for digital use by OpenScriptures, David Troidl, David Instone-Brewer and Ulrik Petersen.",
   "settingsBookNamesTitle": "Book names",
   "settingsBookNamesSubtitle": "Choose where the names of the Bible books come from.",
   "bookNamesFromTranslation": "From the translation",

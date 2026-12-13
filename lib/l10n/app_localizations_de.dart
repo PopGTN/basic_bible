@@ -1239,7 +1239,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsHighlightStrongsTitle => 'Strong-Wörter hervorheben';
 
   @override
-  String get settingsHighlightStrongsSubtitle => 'Wörter unterstreichen und einfärben, die die Quelle mit Strong-Nummern oder anderen Wortmarkierungen verknüpft. Standardmäßig aus.';
+  String get settingsHighlightStrongsSubtitle => 'Wörter unterstreichen und einfärben, die die Quelle mit Strong-Nummern oder anderen Wortmarkierungen verknüpft. Zum Nachschlagen lange drücken oder rechtsklicken. Standardmäßig an.';
 
   @override
   String get settingsBracketAdditionsTitle => 'Übersetzerzusätze in Klammern setzen';
@@ -1761,6 +1761,55 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get strongsLabel => 'Strong';
+
+  @override
+  String strongsWordHeading(String word) {
+    return '„$word“';
+  }
+
+  @override
+  String get strongsHebrew => 'Hebräisch';
+
+  @override
+  String get strongsGreek => 'Griechisch';
+
+  @override
+  String get strongsDefinition => 'Definition';
+
+  @override
+  String get strongsKjvUsage => 'Übersetzungen in der KJV';
+
+  @override
+  String strongsKjvUsageInline(String usage) {
+    return 'KJV: $usage';
+  }
+
+  @override
+  String get strongsFindVerses => 'Alle Verse finden';
+
+  @override
+  String strongsNoEntry(String id) {
+    return 'Kein Wörterbucheintrag für $id.';
+  }
+
+  @override
+  String get strongsLoadFailed => 'Das Strong-Wörterbuch konnte nicht geladen werden.';
+
+  @override
+  String strongsConcordanceTitle(String id) {
+    return 'Verse mit $id';
+  }
+
+  @override
+  String strongsResultsCapped(int limit) {
+    return 'Die ersten $limit Verse werden angezeigt.';
+  }
+
+  @override
+  String get strongsTooltipHint => 'Rechtsklick für Details';
+
+  @override
+  String get strongsLexiconCredit => 'Der Text des Strong-Wörterbuchs (James Strong, 1890/1894) ist gemeinfrei; digital aufbereitet von OpenScriptures, David Troidl, David Instone-Brewer und Ulrik Petersen.';
 
   @override
   String get settingsBookNamesTitle => 'Buchnamen';

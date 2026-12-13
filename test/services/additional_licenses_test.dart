@@ -18,17 +18,41 @@ void main() {
   test(
     'sql.js is registered on web with its MIT text, and not on native',
     () async {
+      const sqlJs = ['sql.js'];
       LicenseRegistry.reset();
       registerAdditionalLicenses(isWeb: false);
-      expect(await LicenseRegistry.licenses.toList(), isEmpty);
+      expect(
+        (await LicenseRegistry.licenses.toList()).map((e) => e.packages),
+        isNot(contains(sqlJs)),
+      );
 
       LicenseRegistry.reset();
       registerAdditionalLicenses(isWeb: true);
       final entries = await LicenseRegistry.licenses.toList();
-      expect(entries.single.packages, ['sql.js']);
-      final text = entries.single.paragraphs.map((p) => p.text).join('\n');
+      final entry = entries.singleWhere(
+        (e) => listEquals(e.packages.toList(), sqlJs),
+      );
+      final text = entry.paragraphs.map((p) => p.text).join('\n');
       expect(text, contains('MIT license'));
       expect(text, contains('Copyright (c) 2017 sql.js authors'));
+      LicenseRegistry.reset();
+    },
+  );
+
+  test(
+    "the Strong's dictionary notice is registered on every platform",
+    () async {
+      for (final isWeb in [false, true]) {
+        LicenseRegistry.reset();
+        registerAdditionalLicenses(isWeb: isWeb);
+        final entries = await LicenseRegistry.licenses.toList();
+        final entry = entries.singleWhere(
+          (e) => e.packages.single.startsWith("Strong's Concise Dictionary"),
+        );
+        final text = entry.paragraphs.map((p) => p.text).join('\n');
+        expect(text, contains('public domain'));
+        expect(text, contains('OpenScriptures'));
+      }
       LicenseRegistry.reset();
     },
   );

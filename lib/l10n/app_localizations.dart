@@ -79,17 +79,14 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -2324,7 +2321,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsHighlightStrongsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Underline and colour words the source links to Strong\'s numbers or other word tags. Off by default.'**
+  /// **'Underline and colour words the source links to Strong\'s numbers or other word tags. Long-press or right-click one to look it up. On by default.'**
   String get settingsHighlightStrongsSubtitle;
 
   /// No description provided for @settingsBracketAdditionsTitle.
@@ -3220,6 +3217,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Strong\'s'**
   String get strongsLabel;
+
+  /// No description provided for @strongsWordHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'“{word}”'**
+  String strongsWordHeading(String word);
+
+  /// No description provided for @strongsHebrew.
+  ///
+  /// In en, this message translates to:
+  /// **'Hebrew'**
+  String get strongsHebrew;
+
+  /// No description provided for @strongsGreek.
+  ///
+  /// In en, this message translates to:
+  /// **'Greek'**
+  String get strongsGreek;
+
+  /// No description provided for @strongsDefinition.
+  ///
+  /// In en, this message translates to:
+  /// **'Definition'**
+  String get strongsDefinition;
+
+  /// No description provided for @strongsKjvUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'KJV renderings'**
+  String get strongsKjvUsage;
+
+  /// No description provided for @strongsKjvUsageInline.
+  ///
+  /// In en, this message translates to:
+  /// **'KJV: {usage}'**
+  String strongsKjvUsageInline(String usage);
+
+  /// No description provided for @strongsFindVerses.
+  ///
+  /// In en, this message translates to:
+  /// **'Find all verses'**
+  String get strongsFindVerses;
+
+  /// No description provided for @strongsNoEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'No dictionary entry for {id}.'**
+  String strongsNoEntry(String id);
+
+  /// No description provided for @strongsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The Strong\'s dictionary couldn\'t be loaded.'**
+  String get strongsLoadFailed;
+
+  /// No description provided for @strongsConcordanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verses with {id}'**
+  String strongsConcordanceTitle(String id);
+
+  /// No description provided for @strongsResultsCapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the first {limit} verses.'**
+  String strongsResultsCapped(int limit);
+
+  /// No description provided for @strongsTooltipHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Right-click for details'**
+  String get strongsTooltipHint;
+
+  /// No description provided for @strongsLexiconCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong\'s dictionary text (James Strong, 1890/1894) is in the public domain, prepared for digital use by OpenScriptures, David Troidl, David Instone-Brewer and Ulrik Petersen.'**
+  String get strongsLexiconCredit;
 
   /// No description provided for @settingsBookNamesTitle.
   ///

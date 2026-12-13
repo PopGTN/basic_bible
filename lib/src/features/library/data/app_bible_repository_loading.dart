@@ -283,6 +283,28 @@ extension AppBibleRepositoryLoading on AppBibleRepository {
     );
   }
 
+  /// Verses of [translationId] with a word tagged with Strong's number [id],
+  /// in canonical order, at most [limit]. Empty when the translation has no
+  /// Strong's numbers.
+  Future<List<StrongsVerseHit>> searchStrongs(
+    String translationId,
+    StrongsId id, {
+    int limit = 1000,
+  }) async {
+    final inMemory = peekLoadedTranslation(translationId);
+    if (inMemory != null && _sessionTranslationIds.contains(translationId)) {
+      return searchStrongsInMemory(inMemory, id, limit: limit);
+    }
+    if (!await _isCacheValid(translationId)) {
+      return inMemory == null
+          ? const []
+          : searchStrongsInMemory(inMemory, id, limit: limit);
+    }
+    final path = await _sqlitePathFor(translationId);
+    final translationDb = await _dbManager.open(translationId, path);
+    return translationDb.searchStrongs(id, limit: limit);
+  }
+
   /// Loads from local storage only. Never makes a network request.
   Future<List<BibleBook>> loadBibleForReading(String translationId) =>
       loadLocalBible(translationId);

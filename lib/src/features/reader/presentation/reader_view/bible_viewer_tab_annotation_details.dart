@@ -21,14 +21,10 @@ class _VerseDetailsSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final boldDivineName = ref.watch(boldDivineNameProvider);
-    final boldWordsOfJesus = ref.watch(boldWordsOfJesusProvider);
-    final underlineProperNames = ref.watch(underlineProperNamesProvider);
-    final underlineWordMetadata = ref.watch(underlineWordMetadataProvider);
+    final spanStyle = _SpanStyle.watch(ref);
     final bracketTranslatorAdditions = ref.watch(
       bracketTranslatorAdditionsProvider,
     );
-    final useSourceBoldStyling = ref.watch(useSourceBoldStylingProvider);
     final showSourceDetails = ref.watch(showSourceDetailsProvider);
     // The verse and the footnote/reference text use the reader font; the
     // rest of the sheet is app UI.
@@ -84,12 +80,8 @@ class _VerseDetailsSheet extends ConsumerWidget {
                   ),
                   children: versePreview.inlineSpans(
                     colors,
-                    boldDivineName: boldDivineName,
-                    boldWordsOfJesus: boldWordsOfJesus,
+                    style: spanStyle,
                     bracketTranslatorAdditions: bracketTranslatorAdditions,
-                    underlineProperNames: underlineProperNames,
-                    underlineWordMetadata: underlineWordMetadata,
-                    useSourceBoldStyling: useSourceBoldStyling,
                   ),
                 ),
               ),
@@ -337,12 +329,8 @@ class _VersePreviewText {
 
   List<InlineSpan> inlineSpans(
     ColorScheme colors, {
-    bool boldDivineName = false,
-    bool boldWordsOfJesus = false,
+    required _SpanStyle style,
     bool bracketTranslatorAdditions = true,
-    bool underlineProperNames = true,
-    bool underlineWordMetadata = false,
-    bool useSourceBoldStyling = true,
   }) {
     final spans = _displaySpans();
     if (spans.isEmpty) {
@@ -359,25 +347,10 @@ class _VersePreviewText {
             span,
             bracketTranslatorAdditions: bracketTranslatorAdditions,
           ),
-          style: TextStyle(
-            color: _spanColor(
-              span.kind,
-              colors,
-              styleWordMetadata: underlineWordMetadata,
-            ),
-            fontStyle: _spanFontStyle(span.kind),
-            fontWeight: _spanFontWeight(
-              span.kind,
-              boldDivineName: boldDivineName,
-              boldWordsOfJesus: boldWordsOfJesus,
-              useSourceBoldStyling: useSourceBoldStyling,
-              styleWordMetadata: underlineWordMetadata,
-            ),
-            decoration: _spanDecoration(
-              span.kind,
-              underlineProperNames: underlineProperNames,
-              underlineWordMetadata: underlineWordMetadata,
-            ),
+          style: style.textStyle(
+            span,
+            base: colors.onSurface,
+            accent: colors.secondary,
           ),
         ),
       );
@@ -497,75 +470,6 @@ class _VersePreviewText {
         .map((value) => value.trim())
         .where((value) => value.isNotEmpty)
         .toList();
-  }
-
-  Color? _spanColor(
-    BibleVerseSpanKind kind,
-    ColorScheme colors, {
-    bool styleWordMetadata = false,
-  }) {
-    switch (kind) {
-      case BibleVerseSpanKind.wordsOfJesus:
-        return Colors.red.shade700;
-      // Strong's-tagged words: accent colour only with "Highlight Strong's Words".
-      case BibleVerseSpanKind.word:
-        return styleWordMetadata ? colors.secondary : colors.onSurface;
-      default:
-        return colors.onSurface;
-    }
-  }
-
-  FontStyle _spanFontStyle(BibleVerseSpanKind kind) {
-    switch (kind) {
-      case BibleVerseSpanKind.translatorAddition:
-      case BibleVerseSpanKind.quote:
-      case BibleVerseSpanKind.poetry:
-      case BibleVerseSpanKind.selah:
-      case BibleVerseSpanKind.emphasis:
-      case BibleVerseSpanKind.italic:
-      case BibleVerseSpanKind.foreignLanguage:
-        return FontStyle.italic;
-      default:
-        return FontStyle.normal;
-    }
-  }
-
-  FontWeight _spanFontWeight(
-    BibleVerseSpanKind kind, {
-    bool boldDivineName = false,
-    bool boldWordsOfJesus = false,
-    bool useSourceBoldStyling = true,
-    bool styleWordMetadata = false,
-  }) {
-    switch (kind) {
-      case BibleVerseSpanKind.wordsOfJesus:
-        return boldWordsOfJesus ? FontWeight.w600 : FontWeight.normal;
-      case BibleVerseSpanKind.divineNameTag:
-        return boldDivineName ? FontWeight.w700 : FontWeight.normal;
-      case BibleVerseSpanKind.acrosticHeading:
-      case BibleVerseSpanKind.bold:
-      case BibleVerseSpanKind.keyword:
-        return useSourceBoldStyling ? FontWeight.w700 : FontWeight.normal;
-      case BibleVerseSpanKind.word:
-        return styleWordMetadata ? FontWeight.w500 : FontWeight.normal;
-      default:
-        return FontWeight.normal;
-    }
-  }
-
-  TextDecoration? _spanDecoration(
-    BibleVerseSpanKind kind, {
-    bool underlineProperNames = true,
-    bool underlineWordMetadata = false,
-  }) {
-    switch (kind) {
-      case BibleVerseSpanKind.word:
-        return underlineWordMetadata ? TextDecoration.underline : null;
-      case BibleVerseSpanKind.properName:
-        return underlineProperNames ? TextDecoration.underline : null;
-      default:
-        return null;
-    }
   }
 }
 

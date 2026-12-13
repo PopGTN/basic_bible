@@ -1239,7 +1239,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsHighlightStrongsTitle => 'Highlight Strong\'s Words';
 
   @override
-  String get settingsHighlightStrongsSubtitle => 'Underline and colour words the source links to Strong\'s numbers or other word tags. Off by default.';
+  String get settingsHighlightStrongsSubtitle => 'Underline and colour words the source links to Strong\'s numbers or other word tags. Long-press or right-click one to look it up. On by default.';
 
   @override
   String get settingsBracketAdditionsTitle => 'Bracket Translator Additions';
@@ -1761,6 +1761,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get strongsLabel => 'Strong\'s';
+
+  @override
+  String strongsWordHeading(String word) {
+    return '“$word”';
+  }
+
+  @override
+  String get strongsHebrew => 'Hebrew';
+
+  @override
+  String get strongsGreek => 'Greek';
+
+  @override
+  String get strongsDefinition => 'Definition';
+
+  @override
+  String get strongsKjvUsage => 'KJV renderings';
+
+  @override
+  String strongsKjvUsageInline(String usage) {
+    return 'KJV: $usage';
+  }
+
+  @override
+  String get strongsFindVerses => 'Find all verses';
+
+  @override
+  String strongsNoEntry(String id) {
+    return 'No dictionary entry for $id.';
+  }
+
+  @override
+  String get strongsLoadFailed => 'The Strong\'s dictionary couldn\'t be loaded.';
+
+  @override
+  String strongsConcordanceTitle(String id) {
+    return 'Verses with $id';
+  }
+
+  @override
+  String strongsResultsCapped(int limit) {
+    return 'Showing the first $limit verses.';
+  }
+
+  @override
+  String get strongsTooltipHint => 'Right-click for details';
+
+  @override
+  String get strongsLexiconCredit => 'Strong\'s dictionary text (James Strong, 1890/1894) is in the public domain, prepared for digital use by OpenScriptures, David Troidl, David Instone-Brewer and Ulrik Petersen.';
 
   @override
   String get settingsBookNamesTitle => 'Book names';

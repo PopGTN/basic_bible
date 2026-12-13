@@ -1,4 +1,5 @@
 import 'package:basic_bible/src/features/library/data/annotation_marker_normalizer.dart';
+import 'package:basic_bible/src/features/strongs/models/strongs_models.dart';
 import 'package:drift/drift.dart';
 
 import '../models/bible_models.dart';
@@ -366,6 +367,76 @@ class TranslationDatabase extends _$TranslationDatabase {
           text: row.readTable(tVerses).verseText,
         ),
     ];
+  }
+
+  // -------------------------------------------------------------------------
+  // Strong's concordance
+  // -------------------------------------------------------------------------
+
+  /// Verses with a word tagged with Strong's number [id], in canonical
+  /// order, at most [limit].
+  ///
+  /// The number is matched in the stored spans JSON. Translations write it
+  /// padded (`H0430`, the KJV and ASV) or not (`H430`), under the key
+  /// `strongs` (USFX, OSIS) or `strong` (USFM), so every form is tried. The
+  /// SQL match is deliberately loose (`H430` also matches inside `H4300`):
+  /// each row is confirmed from its parsed spans, which also gives the words
+  /// to highlight. Rows are read a page at a time, so a very common number
+  /// (H853 is in about 7,000 verses) stops reading once [limit] is reached.
+  Future<List<StrongsVerseHit>> searchStrongs(
+    StrongsId id, {
+    int limit = 1000,
+  }) async {
+    const pageSize = 400;
+    Expression<bool>? where;
+    for (final key in const ['strongs', 'strong']) {
+      for (final form in {id.key, id.padded}) {
+        // A value may hold several numbers ("H430 H1"), so the number is
+        // matched anywhere in the value, not as the whole value.
+        final clause = tVerses.spans.like('%"$key":"%$form%"%');
+        where = where == null ? clause : where | clause;
+      }
+    }
+
+    final hits = <StrongsVerseHit>[];
+    for (var offset = 0; hits.length < limit; offset += pageSize) {
+      final rows =
+          await (select(tVerses).join([
+                  innerJoin(
+                    tChapters,
+                    tChapters.id.equalsExp(tVerses.chapterId),
+                  ),
+                  innerJoin(tBooks, tBooks.id.equalsExp(tChapters.bookId)),
+                ])
+                ..where(where!)
+                ..orderBy([
+                  OrderingTerm(expression: tBooks.bookNumber),
+                  OrderingTerm(expression: tChapters.number),
+                  OrderingTerm(expression: tVerses.number),
+                ])
+                ..limit(pageSize, offset: offset))
+              .get();
+
+      for (final row in rows) {
+        final verse = row.readTable(tVerses);
+        final words = strongsWordsFor(verse.spans ?? const [], id);
+        if (words.isEmpty) continue;
+        hits.add(
+          StrongsVerseHit(
+            hit: BibleSearchHit(
+              bookId: row.readTable(tBooks).id,
+              chapter: row.readTable(tChapters).number,
+              verse: verse.number,
+              text: verse.verseText,
+            ),
+            words: words,
+          ),
+        );
+        if (hits.length >= limit) break;
+      }
+      if (rows.length < pageSize) break;
+    }
+    return hits;
   }
 
   // -------------------------------------------------------------------------

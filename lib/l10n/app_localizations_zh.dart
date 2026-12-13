@@ -1236,7 +1236,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsHighlightStrongsTitle => '高亮显示斯特朗词汇';
 
   @override
-  String get settingsHighlightStrongsSubtitle => '为原文关联了斯特朗编号或其他词汇标签的词加下划线并着色。默认关闭。';
+  String get settingsHighlightStrongsSubtitle => '为原文关联了斯特朗编号或其他词汇标签的词加下划线并着色。长按或右键单击即可查词。默认开启。';
 
   @override
   String get settingsBracketAdditionsTitle => '用方括号标出译者添加的词';
@@ -1754,6 +1754,55 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get strongsLabel => '斯特朗编号';
+
+  @override
+  String strongsWordHeading(String word) {
+    return '“$word”';
+  }
+
+  @override
+  String get strongsHebrew => '希伯来语';
+
+  @override
+  String get strongsGreek => '希腊语';
+
+  @override
+  String get strongsDefinition => '释义';
+
+  @override
+  String get strongsKjvUsage => 'KJV 中的译法';
+
+  @override
+  String strongsKjvUsageInline(String usage) {
+    return 'KJV：$usage';
+  }
+
+  @override
+  String get strongsFindVerses => '查找所有经文';
+
+  @override
+  String strongsNoEntry(String id) {
+    return '词典中没有 $id 的条目。';
+  }
+
+  @override
+  String get strongsLoadFailed => '无法加载斯特朗词典。';
+
+  @override
+  String strongsConcordanceTitle(String id) {
+    return '含 $id 的经文';
+  }
+
+  @override
+  String strongsResultsCapped(int limit) {
+    return '仅显示前 $limit 节经文。';
+  }
+
+  @override
+  String get strongsTooltipHint => '右键单击查看详情';
+
+  @override
+  String get strongsLexiconCredit => '斯特朗词典文本（James Strong，1890/1894）属于公有领域，由 OpenScriptures、David Troidl、David Instone-Brewer 和 Ulrik Petersen 整理为数字版本。';
 
   @override
   String get settingsBookNamesTitle => '书卷名称';

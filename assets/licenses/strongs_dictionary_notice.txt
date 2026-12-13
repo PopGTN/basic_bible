@@ -1,0 +1,16 @@
+Strong's Concise Dictionary of the Words in the Hebrew Bible and the Greek
+Testament, by James Strong, S.T.D., LL.D. (Strong's Exhaustive Concordance of
+the Bible, 1890; Hebrew dictionary Hunt & Eaton, 1894).
+
+The text is in the public domain. The electronic editions used for the
+dictionary bundled in this app (assets/strongs/strongs_lexicon.json.gz) are
+the OpenScriptures e-texts, https://github.com/openscriptures/strongs:
+
+  Hebrew: from a source by David Instone-Brewer (www.2LetterLookup.com),
+          edited, with Unicode transliteration, by David Troidl.
+  Greek:  XML version prepared in 2006 by Ulrik Petersen (http://ulrikp.org).
+
+Only the Strong's text (word, transliteration, pronunciation, derivation,
+definition and King James Version renderings) is used. The Brown-Driver-Briggs
+and other lexical glosses that some editions add to the Hebrew entries are not
+included.
