@@ -652,7 +652,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get documentModeTitle => 'Mode document';
 
   @override
-  String get showNotesAcrossTranslationsTitle => 'Afficher les notes dans les autres traductions';
+  String get showNotesAcrossTranslationsTitle => 'Afficher les notes des autres traductions';
 
   @override
   String get allSettingsAction => 'Tous les paramètres';

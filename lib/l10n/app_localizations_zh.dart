@@ -651,7 +651,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get documentModeTitle => '文档模式';
 
   @override
-  String get showNotesAcrossTranslationsTitle => '在其他译本中显示笔记';
+  String get showNotesAcrossTranslationsTitle => '显示来自其他译本的笔记';
 
   @override
   String get allSettingsAction => '所有设置';

@@ -1247,7 +1247,7 @@ abstract class AppLocalizations {
   /// No description provided for @showNotesAcrossTranslationsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Show Notes On Other Translations'**
+  /// **'Show Notes From Other Translations'**
   String get showNotesAcrossTranslationsTitle;
 
   /// No description provided for @allSettingsAction.
