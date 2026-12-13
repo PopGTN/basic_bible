@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:basic_bible/l10n/app_localizations.dart';
 import 'package:basic_bible/src/features/annotations/application/view_models/annotation_preferences_view_models.dart';
+import 'package:basic_bible/src/features/settings/application/view_models/reader_display_preferences_view_models.dart';
 import 'package:basic_bible/src/features/settings/application/view_models/reader_font_view_models.dart';
 import 'package:basic_bible/src/features/settings/presentation/reader_font_screen.dart';
 import 'package:basic_bible/src/features/home/application/view_models/home_navigation_view_model.dart';
@@ -180,6 +181,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 showNotesAcrossTranslations: ref.watch(
                   showNotesAcrossTranslationsProvider,
                 ),
+                highlightStrongsWords: ref.watch(underlineWordMetadataProvider),
                 onDecreaseFont: () => _stepFontSize(-2),
                 onIncreaseFont: () => _stepFontSize(2),
                 onLineSpacingSelected: LineSpacingService.instance.setSpacing,
@@ -203,6 +205,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 onShowNotesAcrossTranslationsChanged: (value) {
                   ref
                       .read(showNotesAcrossTranslationsProvider.notifier)
+                      .setEnabled(value);
+                },
+                onHighlightStrongsWordsChanged: (value) {
+                  ref
+                      .read(underlineWordMetadataProvider.notifier)
                       .setEnabled(value);
                 },
                 fontName: readerFontDisplayName(
@@ -457,19 +464,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           onSelected: (action) =>
               _handleBibleViewerMenuAction(context, ref, action),
           itemBuilder: (context) => [
-            PopupMenuItem(
-              value: _BibleViewerMenuAction.relatedContent,
-              child: Row(
-                children: [
-                  Icon(Icons.library_books_outlined, color: colors.onSurface),
-                  const SizedBox(width: 12),
-                  Text(
-                    AppLocalizations.of(context)!.relatedContentAction,
-                    style: TextStyle(color: colors.onSurface),
-                  ),
-                ],
+            if (_showRelatedContent)
+              PopupMenuItem(
+                value: _BibleViewerMenuAction.relatedContent,
+                child: Row(
+                  children: [
+                    Icon(Icons.library_books_outlined, color: colors.onSurface),
+                    const SizedBox(width: 12),
+                    Text(
+                      AppLocalizations.of(context)!.relatedContentAction,
+                      style: TextStyle(color: colors.onSurface),
+                    ),
+                  ],
+                ),
               ),
-            ),
             PopupMenuItem(
               value: _BibleViewerMenuAction.fontsAndSettings,
               child: Row(
@@ -546,6 +554,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
 enum _BibleViewerMenuAction { relatedContent, fontsAndSettings }
 
+/// "Related Content" in the reader's menu only opens a coming-soon page, so
+/// it is hidden until the feature exists. Set to true to show it again.
+const bool _showRelatedContent = false;
+
 class _BibleViewerSettingsSheet extends StatelessWidget {
   const _BibleViewerSettingsSheet({
     required this.scrollController,
@@ -553,6 +565,7 @@ class _BibleViewerSettingsSheet extends StatelessWidget {
     required this.layoutMode,
     required this.continuousScrolling,
     required this.showNotesAcrossTranslations,
+    required this.highlightStrongsWords,
     required this.onDecreaseFont,
     required this.onIncreaseFont,
     required this.onLineSpacingSelected,
@@ -560,6 +573,7 @@ class _BibleViewerSettingsSheet extends StatelessWidget {
     required this.onLayoutSelected,
     required this.onContinuousScrollingChanged,
     required this.onShowNotesAcrossTranslationsChanged,
+    required this.onHighlightStrongsWordsChanged,
     required this.fontName,
     required this.onOpenFontSettings,
     required this.onOpenAllSettings,
@@ -570,6 +584,10 @@ class _BibleViewerSettingsSheet extends StatelessWidget {
   final ReaderLayoutMode layoutMode;
   final bool continuousScrolling;
   final bool showNotesAcrossTranslations;
+
+  /// "Highlight Strong's Words", also in Settings: tagged words are
+  /// underlined and coloured, showing which can be looked up.
+  final bool highlightStrongsWords;
   final VoidCallback onDecreaseFont;
   final VoidCallback onIncreaseFont;
   final ValueChanged<LineSpacing> onLineSpacingSelected;
@@ -577,6 +595,7 @@ class _BibleViewerSettingsSheet extends StatelessWidget {
   final ValueChanged<ReaderLayoutMode> onLayoutSelected;
   final ValueChanged<bool> onContinuousScrollingChanged;
   final ValueChanged<bool> onShowNotesAcrossTranslationsChanged;
+  final ValueChanged<bool> onHighlightStrongsWordsChanged;
   final String fontName;
   final VoidCallback onOpenFontSettings;
   final VoidCallback onOpenAllSettings;
@@ -704,6 +723,15 @@ class _BibleViewerSettingsSheet extends StatelessWidget {
                     )!.showNotesAcrossTranslationsTitle,
                     value: showNotesAcrossTranslations,
                     onChanged: onShowNotesAcrossTranslationsChanged,
+                  ),
+                  Divider(
+                    height: 1,
+                    color: colors.outlineVariant.withValues(alpha: 0.7),
+                  ),
+                  _ToggleSettingsRow(
+                    title: l10n.settingsHighlightStrongsTitle,
+                    value: highlightStrongsWords,
+                    onChanged: onHighlightStrongsWordsChanged,
                   ),
                 ],
               ),
