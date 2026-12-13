@@ -228,14 +228,11 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
             ),
             WidgetSpan(
               alignment: PlaceholderAlignment.middle,
-              child: Padding(
-                padding: const EdgeInsets.only(right: 4),
-                child: _buildDocumentInlineVerseSelector(
-                  context,
-                  bookId,
-                  chapterNumber,
-                  verse,
-                ),
+              child: _buildDocumentInlineVerseSelector(
+                context,
+                bookId,
+                chapterNumber,
+                verse,
               ),
             ),
             ..._buildDocumentVerseTextSpans(
@@ -250,37 +247,38 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
             ))
               WidgetSpan(
                 alignment: PlaceholderAlignment.middle,
-                child: Padding(
+                child: _buildDocumentNoteButton(
+                  context,
+                  bookId,
+                  chapterNumber,
+                  verse,
                   padding: const EdgeInsets.only(left: 6, right: 2),
-                  child: _VerseNoteButton(
-                    compact: true,
-                    onPressed: () => _showPersonalNotesSheet(
-                      context,
-                      bookId: bookId,
-                      chapterNumber: chapterNumber,
-                      verse: verse,
-                      verseAnnotations: _annotationsForVerse(
-                        bookId,
-                        chapterNumber,
-                        verse,
-                      ),
-                    ),
-                  ),
                 ),
               ),
             if (_hasParserNotes(verse))
               WidgetSpan(
                 alignment: PlaceholderAlignment.middle,
-                child: Padding(
+                child: _buildDocumentAnnotationButton(
+                  context,
+                  bookId,
+                  chapterNumber,
+                  verse,
                   padding: const EdgeInsets.only(left: 6, right: 2),
-                  child: _VerseAnnotationButton(
-                    compact: true,
-                    onPressed: () =>
-                        _showVerseDetailsSheet(context, chapterNumber, verse),
-                  ),
                 ),
               ),
-            const TextSpan(text: ' '),
+            // The space after a verse carries that verse's highlight, so a
+            // highlighted run stays lit up to the next verse number (#43).
+            TextSpan(
+              text: ' ',
+              style: TextStyle(
+                backgroundColor: _docVerseRenderState(
+                  context,
+                  bookId,
+                  chapterNumber,
+                  verse,
+                ).inlineBackground,
+              ),
+            ),
           ],
           const TextSpan(text: ' '),
         ],
@@ -324,14 +322,11 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
                     children: [
                       WidgetSpan(
                         alignment: PlaceholderAlignment.middle,
-                        child: Padding(
-                          padding: const EdgeInsets.only(right: 4),
-                          child: _buildDocumentInlineVerseSelector(
-                            context,
-                            bookId,
-                            chapterNumber,
-                            verse,
-                          ),
+                        child: _buildDocumentInlineVerseSelector(
+                          context,
+                          bookId,
+                          chapterNumber,
+                          verse,
                         ),
                       ),
                       ..._buildDocumentVerseTextSpans(
@@ -346,37 +341,23 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
                       ))
                         WidgetSpan(
                           alignment: PlaceholderAlignment.middle,
-                          child: Padding(
+                          child: _buildDocumentNoteButton(
+                            context,
+                            bookId,
+                            chapterNumber,
+                            verse,
                             padding: const EdgeInsets.only(left: 6),
-                            child: _VerseNoteButton(
-                              compact: true,
-                              onPressed: () => _showPersonalNotesSheet(
-                                context,
-                                bookId: bookId,
-                                chapterNumber: chapterNumber,
-                                verse: verse,
-                                verseAnnotations: _annotationsForVerse(
-                                  bookId,
-                                  chapterNumber,
-                                  verse,
-                                ),
-                              ),
-                            ),
                           ),
                         ),
                       if (_hasParserNotes(verse))
                         WidgetSpan(
                           alignment: PlaceholderAlignment.middle,
-                          child: Padding(
+                          child: _buildDocumentAnnotationButton(
+                            context,
+                            bookId,
+                            chapterNumber,
+                            verse,
                             padding: const EdgeInsets.only(left: 6),
-                            child: _VerseAnnotationButton(
-                              compact: true,
-                              onPressed: () => _showVerseDetailsSheet(
-                                context,
-                                chapterNumber,
-                                verse,
-                              ),
-                            ),
                           ),
                         ),
                     ],
@@ -450,6 +431,66 @@ extension _BibleTextViewStateDocument on _BibleTextViewState {
       applySelectionTint: false,
       recognizer: _verseTapRecognizer(bookId, chapterNumber, verse),
       tapsHandledByParagraph: verseTaps,
+    );
+  }
+
+  /// A verse's inline note button in document text, with its padding
+  /// painted in the verse highlight so it does not sit in highlighted
+  /// text as an unlit box (#43). The button's own box is transparent over
+  /// the container when highlighted, so the translucent highlight colour
+  /// is only applied once.
+  Widget _buildDocumentNoteButton(
+    BuildContext context,
+    String bookId,
+    int chapterNumber,
+    BibleVerse verse, {
+    required EdgeInsets padding,
+  }) {
+    final background = _docVerseRenderState(
+      context,
+      bookId,
+      chapterNumber,
+      verse,
+    ).inlineBackground;
+    return Container(
+      padding: padding,
+      color: background,
+      child: _VerseNoteButton(
+        compact: true,
+        backgroundColor: background == null ? null : Colors.transparent,
+        onPressed: () => _showPersonalNotesSheet(
+          context,
+          bookId: bookId,
+          chapterNumber: chapterNumber,
+          verse: verse,
+          verseAnnotations: _annotationsForVerse(bookId, chapterNumber, verse),
+        ),
+      ),
+    );
+  }
+
+  /// A verse's inline footnote button. See [_buildDocumentNoteButton].
+  Widget _buildDocumentAnnotationButton(
+    BuildContext context,
+    String bookId,
+    int chapterNumber,
+    BibleVerse verse, {
+    required EdgeInsets padding,
+  }) {
+    final background = _docVerseRenderState(
+      context,
+      bookId,
+      chapterNumber,
+      verse,
+    ).inlineBackground;
+    return Container(
+      padding: padding,
+      color: background,
+      child: _VerseAnnotationButton(
+        compact: true,
+        backgroundColor: background == null ? null : Colors.transparent,
+        onPressed: () => _showVerseDetailsSheet(context, chapterNumber, verse),
+      ),
     );
   }
 
