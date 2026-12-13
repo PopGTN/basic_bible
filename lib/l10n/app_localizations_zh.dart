@@ -1257,7 +1257,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSourceDetailsTitle => '显示原文详情';
 
   @override
-  String get settingsSourceDetailsSubtitle => '在经文详情页中显示斯特朗编号、词元、词形变化和引文说话者等研读信息。默认关闭。';
+  String get settingsSourceDetailsSubtitle => '在经文详情页中显示词元、词形变化和引文说话者等研读信息。默认关闭。';
 
   @override
   String get settingsVerseSelectorTitle => '启用经文选择器';
@@ -1754,9 +1754,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get introductionLabel => '简介';
-
-  @override
-  String get strongsLabel => '斯特朗编号';
 
   @override
   String strongsWordHeading(String word) {

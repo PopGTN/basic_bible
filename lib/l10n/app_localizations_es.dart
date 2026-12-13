@@ -1260,7 +1260,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsSourceDetailsTitle => 'Mostrar detalles de la fuente';
 
   @override
-  String get settingsSourceDetailsSubtitle => 'Mostrar en la hoja de detalles del versículo datos de estudio como números de Strong, lemas, morfología y hablantes de las citas. Desactivado por defecto.';
+  String get settingsSourceDetailsSubtitle => 'Mostrar en la hoja de detalles del versículo datos de estudio como lemas, morfología y hablantes de las citas. Desactivado por defecto.';
 
   @override
   String get settingsVerseSelectorTitle => 'Activar el selector de versículos';
@@ -1761,9 +1761,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get introductionLabel => 'Introducción';
-
-  @override
-  String get strongsLabel => 'Strong';
 
   @override
   String strongsWordHeading(String word) {

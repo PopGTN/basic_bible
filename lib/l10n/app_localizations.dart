@@ -2363,7 +2363,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSourceDetailsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Show study metadata such as Strong\'s numbers, lemmas, morphology, and quote speakers in the verse details sheet. Off by default.'**
+  /// **'Show study metadata such as lemmas, morphology, and quote speakers in the verse details sheet. Off by default.'**
   String get settingsSourceDetailsSubtitle;
 
   /// No description provided for @settingsVerseSelectorTitle.
@@ -3217,12 +3217,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Introduction'**
   String get introductionLabel;
-
-  /// No description provided for @strongsLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Strong\'s'**
-  String get strongsLabel;
 
   /// No description provided for @strongsWordHeading.
   ///

@@ -1260,7 +1260,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSourceDetailsTitle => 'Show Source Details';
 
   @override
-  String get settingsSourceDetailsSubtitle => 'Show study metadata such as Strong\'s numbers, lemmas, morphology, and quote speakers in the verse details sheet. Off by default.';
+  String get settingsSourceDetailsSubtitle => 'Show study metadata such as lemmas, morphology, and quote speakers in the verse details sheet. Off by default.';
 
   @override
   String get settingsVerseSelectorTitle => 'Enable Verse Selector';
@@ -1761,9 +1761,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get introductionLabel => 'Introduction';
-
-  @override
-  String get strongsLabel => 'Strong\'s';
 
   @override
   String strongsWordHeading(String word) {

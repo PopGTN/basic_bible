@@ -704,7 +704,7 @@
   "settingsSourceBoldTitle": "Use Source Bold Styling",
   "settingsSourceBoldSubtitle": "Respect bold-style emphasis from the source format for tags such as keywords and explicit bold spans.",
   "settingsSourceDetailsTitle": "Show Source Details",
-  "settingsSourceDetailsSubtitle": "Show study metadata such as Strong's numbers, lemmas, morphology, and quote speakers in the verse details sheet. Off by default.",
+  "settingsSourceDetailsSubtitle": "Show study metadata such as lemmas, morphology, and quote speakers in the verse details sheet. Off by default.",
   "settingsVerseSelectorTitle": "Enable Verse Selector",
   "settingsVerseSelectorSubtitle": "Allow the reference picker to drill into verse selection instead of only picking chapters. Off by default.",
   "settingsNotesSection": "Notes",
@@ -1018,7 +1018,6 @@
     }
   },
   "introductionLabel": "Introduction",
-  "strongsLabel": "Strong's",
   "strongsWordHeading": "“{word}”",
   "@strongsWordHeading": {
     "placeholders": {

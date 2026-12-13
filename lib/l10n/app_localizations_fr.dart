@@ -1260,7 +1260,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsSourceDetailsTitle => 'Afficher les détails de la source';
 
   @override
-  String get settingsSourceDetailsSubtitle => 'Afficher dans la fiche du verset les données d\'étude comme les numéros de Strong, les lemmes, la morphologie et les locuteurs des citations. Désactivé par défaut.';
+  String get settingsSourceDetailsSubtitle => 'Afficher dans la fiche du verset les données d\'étude comme les lemmes, la morphologie et les locuteurs des citations. Désactivé par défaut.';
 
   @override
   String get settingsVerseSelectorTitle => 'Activer le sélecteur de versets';
@@ -1761,9 +1761,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get introductionLabel => 'Introduction';
-
-  @override
-  String get strongsLabel => 'Strong';
 
   @override
   String strongsWordHeading(String word) {

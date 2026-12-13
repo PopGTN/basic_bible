@@ -143,40 +143,34 @@ class _ReferenceTarget {
   final BibleReferenceRange? range;
 }
 
+/// The verse's study metadata shown under "Source details". Strong's numbers
+/// are not listed: a long press or right-click on a word opens its entry.
 class _VerseMetadataSummary {
   const _VerseMetadataSummary({
     this.quoteSpeakers = const [],
-    this.strongs = const [],
     this.lemmas = const [],
     this.morphologies = const [],
   });
 
   final List<String> quoteSpeakers;
-  final List<String> strongs;
   final List<String> lemmas;
   final List<String> morphologies;
 
   bool get hasContent =>
-      quoteSpeakers.isNotEmpty ||
-      strongs.isNotEmpty ||
-      lemmas.isNotEmpty ||
-      morphologies.isNotEmpty;
+      quoteSpeakers.isNotEmpty || lemmas.isNotEmpty || morphologies.isNotEmpty;
 
   factory _VerseMetadataSummary.fromVerse(BibleVerse verse) {
     final quoteSpeakers = <String>{};
-    final strongs = <String>{};
     final lemmas = <String>{};
     final morphologies = <String>{};
 
     for (final span in verse.spans) {
       final metadata = span.metadata;
       final quoteWho = metadata['quoteWho']?.trim();
-      final strong = metadata['strongs']?.trim();
       final lemma = metadata['lemma']?.trim();
       final morph = metadata['morph']?.trim();
 
       if (quoteWho != null && quoteWho.isNotEmpty) quoteSpeakers.add(quoteWho);
-      if (strong != null && strong.isNotEmpty) strongs.add(strong);
       if (lemma != null && lemma.isNotEmpty) lemmas.add(lemma);
       if (morph != null && morph.isNotEmpty) morphologies.add(morph);
     }
@@ -185,7 +179,6 @@ class _VerseMetadataSummary {
 
     return _VerseMetadataSummary(
       quoteSpeakers: sorted(quoteSpeakers),
-      strongs: sorted(strongs),
       lemmas: sorted(lemmas),
       morphologies: sorted(morphologies),
     );
@@ -226,12 +219,6 @@ class _VerseMetadataSection extends StatelessWidget {
               label: AppLocalizations.of(context)!.quoteSpeakerLabel,
               values: summary.quoteSpeakers,
               icon: Icons.record_voice_over_outlined,
-            ),
-          if (summary.strongs.isNotEmpty)
-            _VerseMetadataGroup(
-              label: AppLocalizations.of(context)!.strongsLabel,
-              values: summary.strongs,
-              icon: Icons.tag_outlined,
             ),
           if (summary.lemmas.isNotEmpty)
             _VerseMetadataGroup(

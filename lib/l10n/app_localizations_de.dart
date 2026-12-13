@@ -1260,7 +1260,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsSourceDetailsTitle => 'Quelldetails anzeigen';
 
   @override
-  String get settingsSourceDetailsSubtitle => 'Studiendaten wie Strong-Nummern, Lemmata, Morphologie und Sprecher von Zitaten im Versdetailblatt anzeigen. Standardmäßig aus.';
+  String get settingsSourceDetailsSubtitle => 'Studiendaten wie Lemmata, Morphologie und Sprecher von Zitaten im Versdetailblatt anzeigen. Standardmäßig aus.';
 
   @override
   String get settingsVerseSelectorTitle => 'Verswähler aktivieren';
@@ -1761,9 +1761,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get introductionLabel => 'Einleitung';
-
-  @override
-  String get strongsLabel => 'Strong';
 
   @override
   String strongsWordHeading(String word) {

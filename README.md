@@ -128,7 +128,7 @@ The goal is to support **every meaningful feature** each format can express — 
 | Cross-ref origin (`<xo>`) | ✅ Supported — preserved as origin metadata in the app |
 | Quote attribution (`<q who="...">`) | ✅ Supported — preserved in verse metadata and surfaced in source details |
 | Poetry / quote lines (`<q level="...">`) | ✅ Supported — quote level and poetry structure drive reader layout |
-| Strong's word metadata (`<w s="...">`) | ✅ Supported — preserved in span metadata, surfaced in source details, underlined/coloured in the reader (`Highlight Strong's Words`, on by default), and looked up by long press / right-click / hover in the bundled Strong's dictionary |
+| Strong's word metadata (`<w s="...">`) | ✅ Supported — preserved in span metadata, underlined/coloured in the reader (`Highlight Strong's Words`, on by default), and looked up by long press / right-click / hover in the bundled Strong's dictionary |
 | Word morphology (`<w m="...">`) and lemma (`<w l="...">`) | ✅ Supported — preserved in span metadata and surfaced in source details |
 | Book heading (`<h>`) | ✅ |
 | TOC labels (`<toc>`) | ✅ |

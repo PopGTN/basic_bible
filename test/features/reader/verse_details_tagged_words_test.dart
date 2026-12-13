@@ -1,7 +1,9 @@
-// The verse details sheet styles a verse's tagged words the way the reader
-// does: with "Highlight Strong's Words" (on by default) each tagged word is
-// underlined on its own, so neighbouring words don't run together into one
-// long underline.
+// The verse details sheet and a verse's Strong's-tagged words:
+// - with "Highlight Strong's Words" (on by default) each tagged word is
+//   underlined on its own, as in the reader, so neighbouring words don't run
+//   together into one long underline;
+// - "Source details" doesn't list Strong's numbers (a long press or
+//   right-click on a word opens its entry); lemmas and morphology stay.
 
 import 'package:basic_bible/l10n/app_localizations.dart';
 import 'package:basic_bible/src/features/annotations/application/view_models/annotation_data_view_models.dart';
@@ -15,11 +17,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-BibleVerseSpan _word(String text, String strongs) => BibleVerseSpan(
-  text: text,
-  kind: BibleVerseSpanKind.word,
-  metadata: {'strongs': strongs},
-);
+BibleVerseSpan _word(String text, String strongs, {String? lemma}) =>
+    BibleVerseSpan(
+      text: text,
+      kind: BibleVerseSpanKind.word,
+      metadata: {'strongs': strongs, 'lemma': ?lemma},
+    );
 
 final _chapter = BibleChapter(
   number: 1,
@@ -39,17 +42,40 @@ final _chapter = BibleChapter(
   ],
 );
 
-Future<void> _pumpReader(WidgetTester tester) async {
+/// The same verse, with a lemma on its first tagged word.
+final _chapterWithLemma = BibleChapter(
+  number: 1,
+  verses: [
+    BibleVerse(
+      number: 1,
+      text: 'In the beginning God',
+      spans: [
+        const BibleVerseSpan(text: 'In the'),
+        _word('beginning', 'H7225', lemma: 'reshith'),
+        _word('God', 'H0430'),
+      ],
+      footnotes: const [BibleFootnote(text: 'Or, first', marker: 'a')],
+    ),
+  ],
+);
+
+Future<void> _pumpReader(
+  WidgetTester tester, {
+  BibleChapter? chapter,
+  Map<String, Object> prefs = const {},
+}) async {
+  final shown = chapter ?? _chapter;
   SharedPreferences.setMockInitialValues({
     'bible_translation': 'kjv',
     'bible_book': 'GEN',
     'bible_chapter': 1,
+    ...prefs,
   });
-  final prefs = await SharedPreferences.getInstance();
+  final sharedPreferences = await SharedPreferences.getInstance();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        sharedPreferencesProvider.overrideWithValue(prefs),
+        sharedPreferencesProvider.overrideWithValue(sharedPreferences),
         readableBibleBooksProvider.overrideWithValue(
           AsyncValue.data([
             BibleBook(
@@ -57,11 +83,11 @@ Future<void> _pumpReader(WidgetTester tester) async {
               name: 'Genesis',
               shortName: 'GEN',
               bookNumber: 1,
-              chapters: [_chapter],
+              chapters: [shown],
             ),
           ]),
         ),
-        currentChapterProvider.overrideWith((ref) async => _chapter),
+        currentChapterProvider.overrideWith((ref) async => shown),
         userAnnotationsProvider.overrideWith((ref) => Stream.value(const [])),
         availableTranslationsProvider.overrideWith((ref) async => const []),
       ],
@@ -118,5 +144,42 @@ void main() {
       spans.firstWhere((span) => span.text == 'In the').style?.decoration,
       isNull,
     );
+  });
+
+  group('source details', () {
+    const sourceDetailsOn = {'reader_show_source_details': true};
+
+    Future<void> openDetails(WidgetTester tester) async {
+      await tester.tap(find.byIcon(Icons.notes_outlined).first);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('lists the lemma but not the Strong\'s numbers', (
+      tester,
+    ) async {
+      await _pumpReader(
+        tester,
+        chapter: _chapterWithLemma,
+        prefs: sourceDetailsOn,
+      );
+      await openDetails(tester);
+
+      expect(find.text('Source details'), findsOneWidget);
+      expect(find.text('reshith'), findsOneWidget);
+      expect(find.text("Strong's"), findsNothing);
+      expect(find.text('H7225'), findsNothing);
+      expect(find.text('H0430'), findsNothing);
+    });
+
+    testWidgets('is left out when the verse only has Strong\'s numbers', (
+      tester,
+    ) async {
+      await _pumpReader(tester, prefs: sourceDetailsOn);
+      await openDetails(tester);
+
+      expect(find.text('Or, first'), findsOneWidget, reason: 'sheet is open');
+      expect(find.text('Source details'), findsNothing);
+      expect(find.text('H7225'), findsNothing);
+    });
   });
 }
