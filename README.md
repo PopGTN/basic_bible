@@ -290,3 +290,7 @@ The current high-value work is still:
 - audio support
 - daily-verse and habit features
 
+
+## License and Trademarks
+
+The code is licensed under the [Apache License 2.0](LICENSE). The name "Basic Bible" and the app icon are not covered by that license. If you publish a modified version, give it its own name and icon. See [TRADEMARKS.md](TRADEMARKS.md) and [NOTICE](NOTICE).
