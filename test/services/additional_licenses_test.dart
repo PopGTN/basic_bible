@@ -15,13 +15,14 @@ void main() {
     }
   });
 
-  test('the Basic Bible notice is listed everywhere, sql.js on web only',
+  test('the Basic Bible and Strong notices are listed everywhere, sql.js on web only',
       () async {
     LicenseRegistry.reset();
     registerAdditionalLicenses(isWeb: false);
     final native = await LicenseRegistry.licenses.toList();
     expect(native.map((e) => e.packages.single).toList(), [
       'Basic Bible (created by PopGTN)',
+      "Strong's Concise Dictionary (James Strong)",
     ]);
     final notice = native.single.paragraphs.map((p) => p.text).join('\n');
     expect(notice, contains('PopGTN'));
@@ -32,6 +33,7 @@ void main() {
     final web = await LicenseRegistry.licenses.toList();
     expect(web.map((e) => e.packages.single).toList(), [
       'Basic Bible (created by PopGTN)',
+      "Strong's Concise Dictionary (James Strong)",
       'sql.js',
     ]);
     final sql = web.last.paragraphs.map((p) => p.text).join('\n');

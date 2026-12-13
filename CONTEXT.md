@@ -186,6 +186,15 @@ Use `TODO_STATUS.md` beside this file as the execution tracker:
   off by default). That one switch controls their underline, accent colour, and
   medium weight in both the reader and the verse details sheet.
 
+- Strong's lookup lives in `lib/src/features/strongs/`. `StrongsId.tryParse`
+  normalises every number format (`H0430`, `H430`, `strong:H430`; USFM stores
+  it under `strong`, USFX under `strongs`). The dictionary is a bundled gzipped
+  JSON asset, public domain, rebuilt with `tool/strongs/build_strongs_lexicon.py`
+  (only Strong's own text; the BDB glosses in the Hebrew XML are deliberately
+  left out). The concordance is a LIKE over the stored `spans` JSON, confirmed
+  from the parsed spans. Verse taps still select the verse; word-level lookup
+  is through the `Strong's words` chips in the verse details sheet.
+
 ### Split view
 - Split view (#84) runs a second `BibleViewerTab` (the same reader widget, not a copy) inside a child Riverpod scope, `splitPaneContainerProvider` in `reader/application/view_models/split_view_view_models.dart`. The pane gets its own translation, chapter and verse selection; settings, fonts and notes storage are shared.
 - Riverpod 3.0.3 does not give the child scope its own copy of a derived provider the main reader already used, so derived providers are listed explicitly in `_derivedReaderProviders`. `test/features/reader/split_view_scoping_guard_test.dart` fails if one is missing.

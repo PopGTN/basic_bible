@@ -32,6 +32,12 @@ const List<AdditionalLicense> kAdditionalLicenses = [
     packages: ['Basic Bible (created by PopGTN)'],
     assetPath: 'assets/licenses/basic_bible_notice.txt',
   ),
+  // The bundled Strong's dictionary (assets/strongs). The text is public
+  // domain; the notice credits the people who digitised it.
+  AdditionalLicense(
+    packages: ["Strong's Concise Dictionary (James Strong)"],
+    assetPath: 'assets/licenses/strongs_dictionary_notice.txt',
+  ),
   // SQLite compiled to WebAssembly; web/index.html loads it from cdnjs for
   // drift's web database. SQLite itself is public domain.
   AdditionalLicense(

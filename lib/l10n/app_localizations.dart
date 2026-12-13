@@ -3221,6 +3221,78 @@ abstract class AppLocalizations {
   /// **'Strong\'s'**
   String get strongsLabel;
 
+  /// No description provided for @strongsHebrew.
+  ///
+  /// In en, this message translates to:
+  /// **'Hebrew'**
+  String get strongsHebrew;
+
+  /// No description provided for @strongsGreek.
+  ///
+  /// In en, this message translates to:
+  /// **'Greek'**
+  String get strongsGreek;
+
+  /// No description provided for @strongsPronunciation.
+  ///
+  /// In en, this message translates to:
+  /// **'Pronunciation'**
+  String get strongsPronunciation;
+
+  /// No description provided for @strongsOrigin.
+  ///
+  /// In en, this message translates to:
+  /// **'Origin'**
+  String get strongsOrigin;
+
+  /// No description provided for @strongsDefinition.
+  ///
+  /// In en, this message translates to:
+  /// **'Definition'**
+  String get strongsDefinition;
+
+  /// No description provided for @strongsKjvUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'KJV renderings'**
+  String get strongsKjvUsage;
+
+  /// No description provided for @strongsFindVerses.
+  ///
+  /// In en, this message translates to:
+  /// **'Find all verses'**
+  String get strongsFindVerses;
+
+  /// No description provided for @strongsWordsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong\'s words'**
+  String get strongsWordsTitle;
+
+  /// No description provided for @strongsWordsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a word to look it up.'**
+  String get strongsWordsHint;
+
+  /// No description provided for @strongsLexiconCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong\'s dictionary text (James Strong, 1890/1894) is in the public domain, prepared for digital use by OpenScriptures, David Troidl, David Instone-Brewer and Ulrik Petersen.'**
+  String get strongsLexiconCredit;
+
+  /// No description provided for @strongsNoEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'No dictionary entry for {id}.'**
+  String strongsNoEntry(String id);
+
+  /// No description provided for @strongsConcordanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verses with Strong {id}'**
+  String strongsConcordanceTitle(String id);
+
   /// No description provided for @settingsBookNamesTitle.
   ///
   /// In en, this message translates to:

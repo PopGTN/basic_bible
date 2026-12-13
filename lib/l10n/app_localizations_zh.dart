@@ -1756,6 +1756,46 @@ class AppLocalizationsZh extends AppLocalizations {
   String get strongsLabel => '斯特朗编号';
 
   @override
+  String get strongsHebrew => '希伯来文';
+
+  @override
+  String get strongsGreek => '希腊文';
+
+  @override
+  String get strongsPronunciation => '读音';
+
+  @override
+  String get strongsOrigin => '词源';
+
+  @override
+  String get strongsDefinition => '释义';
+
+  @override
+  String get strongsKjvUsage => 'KJV 译法';
+
+  @override
+  String get strongsFindVerses => '查找所有经节';
+
+  @override
+  String get strongsWordsTitle => '斯特朗词汇';
+
+  @override
+  String get strongsWordsHint => '点按词语即可查询。';
+
+  @override
+  String get strongsLexiconCredit => '斯特朗词典文本（James Strong，1890/1894）属于公有领域，由 OpenScriptures、David Troidl、David Instone-Brewer 和 Ulrik Petersen 整理为电子版。';
+
+  @override
+  String strongsNoEntry(String id) {
+    return '没有 $id 的词典条目。';
+  }
+
+  @override
+  String strongsConcordanceTitle(String id) {
+    return '含斯特朗编号 $id 的经节';
+  }
+
+  @override
   String get settingsBookNamesTitle => '书卷名称';
 
   @override

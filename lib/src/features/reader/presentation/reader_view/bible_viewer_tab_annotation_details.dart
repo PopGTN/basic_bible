@@ -38,6 +38,7 @@ class _VerseDetailsSheet extends ConsumerWidget {
       annotationEntries: annotationEntries,
     );
     final metadataSummary = _VerseMetadataSummary.fromVerse(verse);
+    final strongsWords = StrongsWord.fromVerse(verse);
 
     return SafeArea(
       child: Padding(
@@ -93,6 +94,10 @@ class _VerseDetailsSheet extends ConsumerWidget {
                   ),
                 ),
               ),
+              if (strongsWords.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                _StrongsWordsSection(words: strongsWords),
+              ],
               if (showSourceDetails && metadataSummary.hasContent) ...[
                 const SizedBox(height: 14),
                 _VerseMetadataSection(summary: metadataSummary),
@@ -196,6 +201,54 @@ class _VerseMetadataSummary {
       strongs: sorted(strongs),
       lemmas: sorted(lemmas),
       morphologies: sorted(morphologies),
+    );
+  }
+}
+
+/// The verse's Strong's-tagged words as chips; a tap opens the dictionary
+/// entry, from which every verse using the number can be listed.
+class _StrongsWordsSection extends StatelessWidget {
+  const _StrongsWordsSection({required this.words});
+
+  final List<StrongsWord> words;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final t = AppLocalizations.of(context)!;
+    final seen = <String>{};
+    final chips = <Widget>[];
+    for (final word in words) {
+      for (final id in word.ids) {
+        if (!seen.add('${word.text}|${id.key}')) continue;
+        chips.add(
+          ActionChip(
+            visualDensity: VisualDensity.compact,
+            label: Text('${word.text}  ${id.key}'),
+            onPressed: () => showStrongsSheet(context, id),
+          ),
+        );
+      }
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          t.strongsWordsTitle,
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          t.strongsWordsHint,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(spacing: 6, runSpacing: 0, children: chips),
+      ],
     );
   }
 }

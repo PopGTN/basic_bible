@@ -1763,6 +1763,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get strongsLabel => 'Strong\'s';
 
   @override
+  String get strongsHebrew => 'Hebrew';
+
+  @override
+  String get strongsGreek => 'Greek';
+
+  @override
+  String get strongsPronunciation => 'Pronunciation';
+
+  @override
+  String get strongsOrigin => 'Origin';
+
+  @override
+  String get strongsDefinition => 'Definition';
+
+  @override
+  String get strongsKjvUsage => 'KJV renderings';
+
+  @override
+  String get strongsFindVerses => 'Find all verses';
+
+  @override
+  String get strongsWordsTitle => 'Strong\'s words';
+
+  @override
+  String get strongsWordsHint => 'Tap a word to look it up.';
+
+  @override
+  String get strongsLexiconCredit => 'Strong\'s dictionary text (James Strong, 1890/1894) is in the public domain, prepared for digital use by OpenScriptures, David Troidl, David Instone-Brewer and Ulrik Petersen.';
+
+  @override
+  String strongsNoEntry(String id) {
+    return 'No dictionary entry for $id.';
+  }
+
+  @override
+  String strongsConcordanceTitle(String id) {
+    return 'Verses with Strong $id';
+  }
+
+  @override
   String get settingsBookNamesTitle => 'Book names';
 
   @override

@@ -94,6 +94,9 @@ flutter:
     - "assets/bible/eng-kjv2006_usfx.xml.gz"
     - "assets/bible/kjv.sqlite.gz"
     - "assets/bible/asv.sqlite.gz"
+    # Strong's Concise Dictionary (Hebrew and Greek), built by
+    # tool/strongs/build_strongs_lexicon.py. Public-domain text.
+    - "assets/strongs/strongs_lexicon.json.gz"
     # Bundled hymnals, built by tool/hymnals/build_hymnal.dart (never edit
     # by hand). Only built .json.gz files live here; raw sources stay in tool/.
     - "assets/hymnals/"

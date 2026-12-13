@@ -1763,6 +1763,46 @@ class AppLocalizationsFr extends AppLocalizations {
   String get strongsLabel => 'Strong';
 
   @override
+  String get strongsHebrew => 'Hébreu';
+
+  @override
+  String get strongsGreek => 'Grec';
+
+  @override
+  String get strongsPronunciation => 'Prononciation';
+
+  @override
+  String get strongsOrigin => 'Origine';
+
+  @override
+  String get strongsDefinition => 'Définition';
+
+  @override
+  String get strongsKjvUsage => 'Traductions dans la KJV';
+
+  @override
+  String get strongsFindVerses => 'Trouver tous les versets';
+
+  @override
+  String get strongsWordsTitle => 'Mots Strong';
+
+  @override
+  String get strongsWordsHint => 'Touchez un mot pour le consulter.';
+
+  @override
+  String get strongsLexiconCredit => 'Le texte du dictionnaire de Strong (James Strong, 1890/1894) est dans le domaine public ; il a été préparé pour l\'usage numérique par OpenScriptures, David Troidl, David Instone-Brewer et Ulrik Petersen.';
+
+  @override
+  String strongsNoEntry(String id) {
+    return 'Aucune entrée de dictionnaire pour $id.';
+  }
+
+  @override
+  String strongsConcordanceTitle(String id) {
+    return 'Versets avec Strong $id';
+  }
+
+  @override
   String get settingsBookNamesTitle => 'Noms des livres';
 
   @override

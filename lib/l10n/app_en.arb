@@ -1018,6 +1018,32 @@
   },
   "introductionLabel": "Introduction",
   "strongsLabel": "Strong's",
+  "strongsHebrew": "Hebrew",
+  "strongsGreek": "Greek",
+  "strongsPronunciation": "Pronunciation",
+  "strongsOrigin": "Origin",
+  "strongsDefinition": "Definition",
+  "strongsKjvUsage": "KJV renderings",
+  "strongsFindVerses": "Find all verses",
+  "strongsWordsTitle": "Strong's words",
+  "strongsWordsHint": "Tap a word to look it up.",
+  "strongsLexiconCredit": "Strong's dictionary text (James Strong, 1890/1894) is in the public domain, prepared for digital use by OpenScriptures, David Troidl, David Instone-Brewer and Ulrik Petersen.",
+  "strongsNoEntry": "No dictionary entry for {id}.",
+  "@strongsNoEntry": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "strongsConcordanceTitle": "Verses with Strong {id}",
+  "@strongsConcordanceTitle": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "settingsBookNamesTitle": "Book names",
   "settingsBookNamesSubtitle": "Choose where the names of the Bible books come from.",
   "bookNamesFromTranslation": "From the translation",

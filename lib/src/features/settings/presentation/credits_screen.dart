@@ -1,3 +1,4 @@
+import 'package:basic_bible/l10n/app_localizations.dart';
 import 'package:basic_bible/src/app_info.dart';
 import 'package:basic_bible/src/utils/readable_colors.dart';
 import 'package:basic_bible/src/widgets/app_about.dart';
@@ -45,13 +46,25 @@ class CreditsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          const _Credit(Icons.menu_book, 'The Bible reader, in verse-list and document views'),
+          const _Credit(
+            Icons.menu_book,
+            'The Bible reader, in verse-list and document views',
+          ),
           const _Credit(Icons.edit_note, 'Notes, highlights and labels'),
-          const _Credit(Icons.download, 'The translation catalog and downloads'),
-          const _Credit(Icons.vertical_split, 'The split-view reader and Bible search'),
+          const _Credit(
+            Icons.download,
+            'The translation catalog and downloads',
+          ),
+          const _Credit(
+            Icons.vertical_split,
+            'The split-view reader and Bible search',
+          ),
           const _Credit(Icons.cloud_sync, 'Google Drive sync for notes'),
           const _Credit(Icons.link, 'Links that open a verse in the reader'),
-          const _Credit(Icons.code, 'The Bible parser for USFX, OSIS, Zefania and USFM texts'),
+          const _Credit(
+            Icons.code,
+            'The Bible parser for USFX, OSIS, Zefania and USFM texts',
+          ),
           const SizedBox(height: 12),
           Text(
             'Find his work',
@@ -78,6 +91,25 @@ class CreditsScreen extends StatelessWidget {
             icon: Icons.library_books_outlined,
             title: 'Translation data (bible-data)',
             url: 'https://github.com/PopGTN/bible-data',
+          ),
+          const Divider(height: 32),
+          Text(
+            "Strong's dictionary",
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            AppLocalizations.of(context)!.strongsLexiconCredit,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+          _LinkTile(
+            icon: Icons.menu_book_outlined,
+            title: 'OpenScriptures Strong\'s dictionaries',
+            url: 'https://github.com/openscriptures/strongs',
           ),
           const Divider(height: 32),
           Text(
@@ -137,11 +169,7 @@ class _Credit extends StatelessWidget {
 }
 
 class _LinkTile extends StatelessWidget {
-  const _LinkTile({
-    required this.icon,
-    required this.title,
-    required this.url,
-  });
+  const _LinkTile({required this.icon, required this.title, required this.url});
 
   final IconData icon;
   final String title;
