@@ -117,6 +117,17 @@ class StrongsEntry extends Equatable {
     return glosses.isEmpty ? null : glosses.join(' · ');
   }
 
+  /// The word's gloss without a sense, for naming the entry in a reference:
+  /// the first sense's gloss up to its colon ("to do/make: do" gives
+  /// "to do/make"). Null when STEPBible has no senses for it.
+  String? get shortGloss {
+    if (senses.isEmpty) return null;
+    final gloss = senses.first.gloss;
+    final colon = gloss.indexOf(':');
+    final head = (colon > 0 ? gloss.substring(0, colon) : gloss).trim();
+    return head.isEmpty ? null : head;
+  }
+
   /// [origin] and [definition] joined, as they read in the printed
   /// dictionary. Strong's Greek entries often start the meaning in the origin
   /// ("of uncertain affinity; a deity, ..."), so they are shown together.
@@ -309,6 +320,19 @@ List<StrongsTextPart> strongsTextParts(String text) {
     parts.add(StrongsTextPart.text(text.substring(cursor)));
   }
   return parts;
+}
+
+/// How a reference to [id] reads inside an entry: the number, then the word
+/// it names, e.g. `H7218 rôʼsh “head”`, so the reader sees what it refers
+/// to without opening it. [entry] is the referenced entry, when the
+/// dictionary has one; without it the label is just the number.
+String strongsReferenceLabel(StrongsId id, StrongsEntry? entry) {
+  if (entry == null) return id.key;
+  return [
+    id.key,
+    if (entry.transliteration.isNotEmpty) entry.transliteration,
+    if (entry.shortGloss case final gloss?) '“$gloss”',
+  ].join(' ');
 }
 
 /// [text] with `{H433}` references written as plain `H433`.

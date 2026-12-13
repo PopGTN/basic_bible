@@ -332,6 +332,48 @@ void main() {
     });
   });
 
+  group('references', () {
+    StrongsEntry entry(String transliteration, List<String> glosses) =>
+        StrongsEntry(
+          id: const StrongsId(true, 7218),
+          word: 'רֹאשׁ',
+          transliteration: transliteration,
+          pronunciation: '',
+          senses: [for (final g in glosses) StrongsSense(gloss: g)],
+        );
+    const id = StrongsId(true, 7218);
+
+    test('name the word: number, transliteration, gloss', () {
+      expect(
+        strongsReferenceLabel(id, entry('rôʼsh', ['head', 'head: top'])),
+        'H7218 rôʼsh “head”',
+      );
+    });
+
+    test('use the gloss before its sense', () {
+      expect(
+        strongsReferenceLabel(
+          const StrongsId(false, 4160),
+          entry('poiéō', ['to do/make: do', 'to do/make: make']),
+        ),
+        'G4160 poiéō “to do/make”',
+      );
+    });
+
+    test('fall back to what is known', () {
+      expect(strongsReferenceLabel(id, entry('rôʼsh', [])), 'H7218 rôʼsh');
+      expect(strongsReferenceLabel(id, null), 'H7218');
+    });
+
+    test('the bundled data names H7218 as in the sheet', () {
+      final lexicon = _bundled();
+      expect(
+        strongsReferenceLabel(id, lexicon.lookup(id)),
+        'H7218 rôʼsh “head”',
+      );
+    });
+  });
+
   group('strongsMarkupRuns', () {
     test('splits bold and italic runs', () {
       expect(strongsMarkupRuns('<b>ἀγάπη</b>, -ης <i>LAE</i> love'), const [

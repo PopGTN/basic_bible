@@ -4,6 +4,7 @@ import 'package:basic_bible/src/features/strongs/application/view_models/strongs
 import 'package:basic_bible/src/features/strongs/models/strongs_models.dart';
 import 'package:basic_bible/src/features/strongs/presentation/strongs_concordance_screen.dart';
 import 'package:basic_bible/src/widgets/horizontal_mouse_scroll_list.dart';
+import 'package:flutter/gestures.dart' show TapGestureRecognizer;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -300,6 +301,9 @@ class StrongsEntryView extends ConsumerWidget {
     final t = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final entry = ref.watch(strongsEntryProvider(id));
+    // Loaded by the time the entry is; names the entries a definition
+    // refers to.
+    final lexicon = ref.watch(strongsLexiconProvider).asData?.value;
 
     return entry.when(
       loading: () => const SizedBox(
@@ -362,12 +366,14 @@ class StrongsEntryView extends ConsumerWidget {
                 title: t.strongsDefinition,
                 text: definition,
                 onReferenceTap: openOther,
+                lookup: lexicon?.lookup,
               ),
             if (kjvUsage != null)
               _Section(
                 title: t.strongsKjvUsage,
                 text: kjvUsage,
                 onReferenceTap: openOther,
+                lookup: lexicon?.lookup,
               ),
             const SizedBox(height: 16),
             SizedBox(
@@ -528,57 +534,111 @@ class StrongsNumberBadge extends StatelessWidget {
   }
 }
 
-class _Section extends StatelessWidget {
+/// A titled part of an entry. References to other entries (`{H7218}` in the
+/// data) read as links naming the word, "H7218 rôʼsh “head”", and open that
+/// entry when tapped. They are text spans, not widgets, so they wrap with
+/// the sentence and screen readers announce each as a link.
+class _Section extends StatefulWidget {
   const _Section({
     required this.title,
     required this.text,
     required this.onReferenceTap,
+    this.lookup,
   });
 
   final String title;
   final String text;
   final ValueChanged<StrongsId> onReferenceTap;
 
+  /// Finds a referenced entry, to name it. Without it, or for a number the
+  /// dictionary lacks, the link is just the number.
+  final StrongsEntry? Function(StrongsId)? lookup;
+
+  @override
+  State<_Section> createState() => _SectionState();
+}
+
+class _SectionState extends State<_Section> {
+  late List<StrongsTextPart> _parts;
+  // One per reference in [_parts], in order.
+  final List<TapGestureRecognizer> _recognizers = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _prepare();
+  }
+
+  @override
+  void didUpdateWidget(_Section oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.text != widget.text) _prepare();
+  }
+
+  void _prepare() {
+    _disposeRecognizers();
+    _parts = strongsTextParts(widget.text);
+    for (final part in _parts) {
+      if (part.reference case final reference?) {
+        _recognizers.add(
+          TapGestureRecognizer()
+            ..onTap = () => widget.onReferenceTap(reference),
+        );
+      }
+    }
+  }
+
+  void _disposeRecognizers() {
+    for (final recognizer in _recognizers) {
+      recognizer.dispose();
+    }
+    _recognizers.clear();
+  }
+
+  @override
+  void dispose() {
+    _disposeRecognizers();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final linkColor = theme.colorScheme.primary;
+    final linkStyle = TextStyle(
+      color: linkColor,
+      fontWeight: FontWeight.w600,
+      decoration: TextDecoration.underline,
+      decorationColor: linkColor,
+    );
+    final spans = <InlineSpan>[];
+    var links = 0;
+    for (final part in _parts) {
+      final reference = part.reference;
+      if (reference == null) {
+        spans.add(TextSpan(text: part.text));
+      } else {
+        spans.add(
+          TextSpan(
+            text: strongsReferenceLabel(
+              reference,
+              widget.lookup?.call(reference),
+            ),
+            style: linkStyle,
+            recognizer: _recognizers[links++],
+          ),
+        );
+      }
+    }
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _SectionTitle(title),
+          _SectionTitle(widget.title),
           const SizedBox(height: 4),
           Text.rich(
-            TextSpan(
-              children: [
-                for (final part in strongsTextParts(text))
-                  if (part.reference case final reference?)
-                    // A link to another entry, e.g. "plural of H433".
-                    WidgetSpan(
-                      alignment: PlaceholderAlignment.baseline,
-                      baseline: TextBaseline.alphabetic,
-                      child: Semantics(
-                        link: true,
-                        child: InkWell(
-                          onTap: () => onReferenceTap(reference),
-                          child: Text(
-                            reference.key,
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              color: linkColor,
-                              fontWeight: FontWeight.w700,
-                              decoration: TextDecoration.underline,
-                              decorationColor: linkColor,
-                            ),
-                          ),
-                        ),
-                      ),
-                    )
-                  else
-                    TextSpan(text: part.text),
-              ],
-            ),
+            TextSpan(children: spans),
             style: theme.textTheme.bodyLarge,
           ),
         ],

@@ -64,6 +64,9 @@ final _senses = <String, dynamic>{
     ['first: beginning'],
     ['first: best'],
   ],
+  'H433': [
+    ['god'],
+  ],
   'G25': [
     [
       'to love',
@@ -541,17 +544,43 @@ void main() {
     expect(find.text("Strong's definition"), findsOneWidget);
   });
 
-  testWidgets('a reference inside an entry opens that entry', (tester) async {
+  testWidgets('a reference inside an entry names the word and opens it', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
     await _pumpReader(tester, ReaderLayoutMode.verseList);
 
     await tester.longPressAt(_centerOf(tester, 'God'));
     await tester.pumpAndSettle();
-    // "plural of H433"
-    await tester.tap(find.text('H433'));
+    // "plural of {H433};": the link says which word it is.
+    expect(
+      find.textContaining('plural of H433 ʼĕlôwahh “god”;'),
+      findsOneWidget,
+    );
+    // A reference to a number the dictionary lacks stays a plain number.
+    await tester.tap(find.text('beginning  H7225'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('from the same as H7218;'), findsOneWidget);
+    await tester.tap(find.text('God  H430'));
+    await tester.pumpAndSettle();
+
+    // Screen readers get it as one link with a tap action.
+    expect(
+      find.semantics.byPredicate(
+        (node) =>
+            node.label == 'H433 ʼĕlôwahh “god”' &&
+            node.flagsCollection.isLink &&
+            node.getSemanticsData().hasAction(SemanticsAction.tap),
+      ),
+      findsOne,
+    );
+
+    await tester.tapOnText(find.textRange.ofSubstring('H433 ʼĕlôwahh “god”'));
     await tester.pumpAndSettle();
 
     expect(find.text('H433 · Hebrew'), findsOneWidget);
     expect(find.text('ʼĕlôwahh'), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('Find all verses lists the verses and opens one', (tester) async {

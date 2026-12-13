@@ -282,7 +282,9 @@ already built, so those frames cost almost nothing.
   Abbott-Smith's meanings for Greek) for each number at
   `assets/strongs/stepbible_brief_lexicon.json.gz` (CC BY 4.0). Both are
   loaded together on first use, off the UI thread, and each entry carries
-  its STEPBible senses (`StrongsEntry.senses`). Rebuild them with
+  its STEPBible senses (`StrongsEntry.senses`). References between
+  entries (`{H7218}` in the data) show as links naming the word,
+  "H7218 rôʼsh “head”" (`strongsReferenceLabel`). Rebuild them with
   `tool/strongs/build_strongs_lexicon.py` and
   `tool/strongs/build_stepbible_lexicon.py`.
 - `ReaderInlineTarget` is a sealed class with one subtype today,
