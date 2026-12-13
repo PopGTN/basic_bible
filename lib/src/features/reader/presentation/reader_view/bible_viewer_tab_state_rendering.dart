@@ -568,8 +568,11 @@ extension _BibleTextViewStateRendering on _BibleTextViewState {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: RichText(
-                  text: TextSpan(
+                // Taps select the verse through the card's InkWell; the
+                // paragraph handles long press / right-click on Strong's words.
+                child: _ReaderParagraphText.build(
+                  lookup: _inlineLookup,
+                  (spans) => TextSpan(
                     style: TextStyle(
                       fontFamily: _readerFontFamily(context),
                       fontSize: widget.fontSize,
@@ -587,6 +590,8 @@ extension _BibleTextViewStateRendering on _BibleTextViewState {
                       ),
                       ..._buildVerseContentSpans(
                         context,
+                        bookId,
+                        chapterNumber,
                         verse,
                         bodyColor: bodyColor,
                         isSelectedVerse: isSelected,
@@ -594,6 +599,7 @@ extension _BibleTextViewStateRendering on _BibleTextViewState {
                         // Document mode owns the inline text highlighting style.
                         backgroundColor: null,
                         applySelectionTint: false,
+                        paragraph: spans,
                       ),
                     ],
                   ),

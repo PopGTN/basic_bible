@@ -1,5 +1,6 @@
 import 'package:basic_bible/l10n/app_localizations.dart';
 import 'package:basic_bible/src/models/bible_models.dart';
+import 'package:basic_bible/src/widgets/rights_sheet_parts.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -75,7 +76,7 @@ class TranslationRightsSheet extends StatelessWidget {
             ],
             const SizedBox(height: 8),
             if (rights == null)
-              _Section(
+              RightsSheetSection(
                 label: t.translationRightsLicenseLabel,
                 child: Text(
                   translation.sourceType == BibleSourceType.import
@@ -85,37 +86,37 @@ class TranslationRightsSheet extends StatelessWidget {
               )
             else ...[
               if (license.isNotEmpty)
-                _Section(
+                RightsSheetSection(
                   label: t.translationRightsLicenseLabel,
                   child: Text(license, style: textTheme.titleMedium),
                 ),
               if (rights.copyrightNotice.isNotEmpty)
-                _Section(
+                RightsSheetSection(
                   label: t.translationRightsNoticeLabel,
                   child: SelectableText(rights.copyrightNotice),
                 ),
               if (!rights.allowDownload)
-                _Section(
+                RightsSheetSection(
                   label: t.translationRightsPermissionsLabel,
                   child: Text(t.translationRightsDownloadNotPermitted),
                 ),
               const SizedBox(height: 8),
               if (rights.licenseUrl case final url?)
-                _LinkTile(
+                RightsLinkTile(
                   icon: Icons.gavel_outlined,
                   label: t.translationRightsViewLicense,
                   url: url,
                   onOpen: _open,
                 ),
               if (rights.sourceUrl case final url?)
-                _LinkTile(
+                RightsLinkTile(
                   icon: Icons.public,
                   label: t.translationRightsSourceLabel,
                   url: url,
                   onOpen: _open,
                 ),
               if (rights.notesUrl case final url?)
-                _LinkTile(
+                RightsLinkTile(
                   icon: Icons.description_outlined,
                   label: t.translationRightsNotesAction,
                   url: url,
@@ -125,64 +126,6 @@ class TranslationRightsSheet extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _Section extends StatelessWidget {
-  const _Section({required this.label, required this.child});
-
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.only(top: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: textTheme.labelLarge?.copyWith(
-              color: Theme.of(context).colorScheme.primary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          child,
-        ],
-      ),
-    );
-  }
-}
-
-class _LinkTile extends StatelessWidget {
-  const _LinkTile({
-    required this.icon,
-    required this.label,
-    required this.url,
-    required this.onOpen,
-  });
-
-  final IconData icon;
-  final String label;
-  final String url;
-  final Future<void> Function(String url) onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(icon),
-      title: Text(label),
-      subtitle: Text(
-        Uri.tryParse(url)?.host ?? url,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      trailing: const Icon(Icons.open_in_new, size: 18),
-      onTap: () => onOpen(url),
     );
   }
 }

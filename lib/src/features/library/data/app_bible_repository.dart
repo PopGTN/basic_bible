@@ -14,6 +14,7 @@ import 'package:basic_bible/src/features/library/data/bible_source_parser.dart';
 import 'package:basic_bible/src/features/library/data/bible_translation_catalog.dart';
 import 'package:basic_bible/src/features/library/data/in_flight_requests.dart';
 import 'package:basic_bible/src/features/library/data/remote_translation_catalog_service.dart';
+import 'package:basic_bible/src/features/strongs/models/strongs_models.dart';
 import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:basic_bible/src/services/app_database.dart';
 import 'package:basic_bible/src/services/translation_database_executor.dart';

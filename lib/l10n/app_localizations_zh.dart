@@ -559,6 +559,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get linkedVersesTitle => '关联经文';
 
   @override
+  String get showMoreAction => '展开';
+
+  @override
   String get showLessAction => '收起';
 
   @override
@@ -1236,7 +1239,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsHighlightStrongsTitle => '高亮显示斯特朗词汇';
 
   @override
-  String get settingsHighlightStrongsSubtitle => '为原文关联了斯特朗编号或其他词汇标签的词加下划线并着色。默认关闭。';
+  String get settingsHighlightStrongsSubtitle => '为原文关联了斯特朗编号或其他词汇标签的词加下划线并着色。长按或右键单击即可查词。默认开启。';
 
   @override
   String get settingsBracketAdditionsTitle => '用方括号标出译者添加的词';
@@ -1754,6 +1757,82 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get strongsLabel => '斯特朗编号';
+
+  @override
+  String strongsWordHeading(String word) {
+    return '“$word”';
+  }
+
+  @override
+  String get strongsHebrew => '希伯来语';
+
+  @override
+  String get strongsGreek => '希腊语';
+
+  @override
+  String get strongsVerseWordsTitle => '本节经文中的词';
+
+  @override
+  String get strongsMeaning => '词义';
+
+  @override
+  String get strongsDefinition => '斯特朗释义';
+
+  @override
+  String get strongsKjvUsage => 'KJV 中的译法';
+
+  @override
+  String strongsKjvUsageInline(String usage) {
+    return 'KJV：$usage';
+  }
+
+  @override
+  String get strongsFindVerses => '查找所有经文';
+
+  @override
+  String strongsNoEntry(String id) {
+    return '词典中没有 $id 的条目。';
+  }
+
+  @override
+  String get strongsLoadFailed => '无法加载斯特朗词典。';
+
+  @override
+  String strongsConcordanceTitle(String id) {
+    return '含 $id 的经文';
+  }
+
+  @override
+  String strongsResultsCapped(int limit) {
+    return '仅显示前 $limit 节经文。';
+  }
+
+  @override
+  String get strongsTooltipHint => '右键单击查看详情';
+
+  @override
+  String get strongsSourcesButton => '斯特朗 · STEPBible';
+
+  @override
+  String get strongsSourcesTitle => '词典来源';
+
+  @override
+  String get strongsSourceStrongsLabel => '斯特朗词典';
+
+  @override
+  String get strongsSourceStrongsBody => 'James Strong《圣经详尽经文汇编》（Exhaustive Concordance of the Bible，1890；希伯来文词典 1894）中的希伯来文和希腊文词典。由 OpenScriptures、David Troidl、David Instone-Brewer 和 Ulrik Petersen 整理为数字版本。';
+
+  @override
+  String get strongsSourceStepLabel => '词义：STEPBible';
+
+  @override
+  String get strongsSourceStepBody => '简义和希腊文词义来自 STEPBible.org，基于剑桥 Tyndale House 的成果。希腊文词义取自 G. Abbott-Smith 的 Manual Greek Lexicon of the New Testament（1922）。已为本应用改编；修改内容列在开源许可中。';
+
+  @override
+  String get strongsSourceDataLink => '数据来源';
+
+  @override
+  String get strongsSourcesLicensesSubtitle => '完整声明，包括为本应用所做的修改';
 
   @override
   String get settingsBookNamesTitle => '书卷名称';

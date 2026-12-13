@@ -560,6 +560,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get linkedVersesTitle => 'Versets liés';
 
   @override
+  String get showMoreAction => 'Afficher plus';
+
+  @override
   String get showLessAction => 'Afficher moins';
 
   @override
@@ -1239,7 +1242,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsHighlightStrongsTitle => 'Surligner les mots Strong';
 
   @override
-  String get settingsHighlightStrongsSubtitle => 'Souligner et colorer les mots que la source relie à des numéros de Strong ou à d\'autres étiquettes de mots. Désactivé par défaut.';
+  String get settingsHighlightStrongsSubtitle => 'Souligner et colorer les mots que la source relie à des numéros de Strong ou à d\'autres étiquettes de mots. Appui long ou clic droit pour le consulter. Activé par défaut.';
 
   @override
   String get settingsBracketAdditionsTitle => 'Mettre les ajouts des traducteurs entre crochets';
@@ -1761,6 +1764,82 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get strongsLabel => 'Strong';
+
+  @override
+  String strongsWordHeading(String word) {
+    return '« $word »';
+  }
+
+  @override
+  String get strongsHebrew => 'Hébreu';
+
+  @override
+  String get strongsGreek => 'Grec';
+
+  @override
+  String get strongsVerseWordsTitle => 'Mots de ce verset';
+
+  @override
+  String get strongsMeaning => 'Sens';
+
+  @override
+  String get strongsDefinition => 'Définition de Strong';
+
+  @override
+  String get strongsKjvUsage => 'Traductions dans la KJV';
+
+  @override
+  String strongsKjvUsageInline(String usage) {
+    return 'KJV : $usage';
+  }
+
+  @override
+  String get strongsFindVerses => 'Trouver tous les versets';
+
+  @override
+  String strongsNoEntry(String id) {
+    return 'Aucune entrée du dictionnaire pour $id.';
+  }
+
+  @override
+  String get strongsLoadFailed => 'Impossible de charger le dictionnaire de Strong.';
+
+  @override
+  String strongsConcordanceTitle(String id) {
+    return 'Versets avec $id';
+  }
+
+  @override
+  String strongsResultsCapped(int limit) {
+    return 'Affichage des $limit premiers versets.';
+  }
+
+  @override
+  String get strongsTooltipHint => 'Clic droit pour les détails';
+
+  @override
+  String get strongsSourcesButton => 'Strong · STEPBible';
+
+  @override
+  String get strongsSourcesTitle => 'Sources du dictionnaire';
+
+  @override
+  String get strongsSourceStrongsLabel => 'Dictionnaire de Strong';
+
+  @override
+  String get strongsSourceStrongsBody => 'Les dictionnaires hébreu et grec de l\'Exhaustive Concordance of the Bible de James Strong (1890 ; dictionnaire hébreu de 1894). Texte numérique préparé par OpenScriptures, David Troidl, David Instone-Brewer et Ulrik Petersen.';
+
+  @override
+  String get strongsSourceStepLabel => 'Sens : STEPBible';
+
+  @override
+  String get strongsSourceStepBody => 'Gloses et sens grecs de STEPBible.org, d\'après les travaux de Tyndale House Cambridge. Les sens grecs proviennent du Manual Greek Lexicon of the New Testament de G. Abbott-Smith (1922). Adapté pour cette application ; les modifications figurent dans les licences open source.';
+
+  @override
+  String get strongsSourceDataLink => 'Source des données';
+
+  @override
+  String get strongsSourcesLicensesSubtitle => 'Mentions complètes, y compris les modifications apportées pour cette application';
 
   @override
   String get settingsBookNamesTitle => 'Noms des livres';

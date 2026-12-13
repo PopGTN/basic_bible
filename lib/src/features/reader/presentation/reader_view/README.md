@@ -27,6 +27,19 @@ How the reader loads and works, start to finish: `docs/READER_HOW_IT_WORKS.md`.
   - Document-mode paragraph and poetry rendering.
 - `bible_viewer_tab_state_annotations.dart`
   - Parser-note sheets, span rendering helpers, inline annotation markers.
+- `bible_viewer_tab_span_style.dart`
+  - `_SpanStyle`: colours, weights and underlines of verse spans from the
+    display settings, shared by the reader and the verse details sheet.
+- `bible_viewer_tab_reader_paragraph.dart`
+  - `_ReaderParagraphText`: the verse-text `RichText` of both layouts. Routes
+    a press on a span to the verse's tap or to a Strong's word's long press /
+    right-click, without recognizers on the spans.
+- `bible_viewer_tab_state_inline_lookup.dart`
+  - What a looked-up word shows: the Strong's tooltip and sheet.
+- `reader_inline_lookup.dart` (its own library)
+  - `ReaderInlineLookup`: hover tooltip timing and opening sheets for any
+    `ReaderInlineTarget` (Strong's words today, footnote markers later), and
+    `ReaderInlineTooltipLayer`, which draws the tooltip.
 
 ## Performance Rules
 
@@ -71,8 +84,10 @@ must not do it:
   rebuilds its items whenever its height changes (every frame of the bars
   animating), and they must come back unchanged instead of being rebuilt.
   Both guarded by `test/features/reader/verse_selection_rebuild_test.dart`.
-- Document text doesn't put the verse's tap recognizer on its spans: the
-  paragraph or poetry line handles taps itself (`_DocumentParagraphText`).
+- Verse text doesn't put recognizers on its spans: the paragraph, poetry
+  line or verse card handles presses itself (`_ReaderParagraphText`), both
+  the verse's tap (document mode) and a Strong's word's long press /
+  right-click.
   Flutter gives every span with a recognizer its own accessibility node, and
   KJV verses are a span per word, so KJV Luke 1's long paragraph was ~1,800
   nodes. With an accessibility service on (TalkBack, or a password manager

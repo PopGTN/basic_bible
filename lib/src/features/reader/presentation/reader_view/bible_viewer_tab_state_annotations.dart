@@ -226,22 +226,29 @@ extension _BibleTextViewStateAnnotations on _BibleTextViewState {
     return text;
   }
 
+  /// The text spans of [verse] for the reader.
+  ///
+  /// With [paragraph], the spans are recorded there for [_ReaderParagraphText]
+  /// instead of carrying recognizers (see there for why): with [recognizer],
+  /// each text span is recorded as the verse's (document mode), and each
+  /// Strong's-tagged word as a lookup target (long press / right-click).
+  /// Tagged words also get mouse-hover callbacks for their tooltip.
   List<InlineSpan> _buildVerseContentSpans(
     BuildContext context,
+    String bookId,
+    int chapterNumber,
     BibleVerse verse, {
     Color? bodyColor,
     bool isSelectedVerse = false,
     Color? backgroundColor,
     bool applySelectionTint = true,
     TapGestureRecognizer? recognizer,
-    Map<InlineSpan, TapGestureRecognizer>? tapsHandledByParagraph,
+    _ParagraphSpans? paragraph,
   }) {
-    // With [tapsHandledByParagraph], the verse's text spans don't carry
-    // [recognizer] themselves: they are recorded in the map and the paragraph
-    // (_DocumentParagraphText) hands their taps to it. See there for why.
-    final onParagraph = recognizer != null && tapsHandledByParagraph != null;
-    TextSpan tappable(TextSpan span) {
-      if (onParagraph) tapsHandledByParagraph[span] = recognizer;
+    final onParagraph = recognizer != null && paragraph != null;
+    TextSpan record(TextSpan span, {ReaderInlineTarget? target}) {
+      if (onParagraph) paragraph.verseTaps[span] = recognizer;
+      if (target != null) paragraph?.inlineTargets[span] = target;
       return span;
     }
 
@@ -255,7 +262,7 @@ extension _BibleTextViewStateAnnotations on _BibleTextViewState {
         : backgroundColor;
     if (spans.isEmpty) {
       return [
-        tappable(
+        record(
           TextSpan(
             text: verse.text,
             recognizer: onParagraph ? null : recognizer,
@@ -270,51 +277,60 @@ extension _BibleTextViewStateAnnotations on _BibleTextViewState {
     }
 
     final baseColor = bodyColor ?? Theme.of(context).textTheme.bodyLarge?.color;
-    final secondaryColor = Theme.of(context).colorScheme.secondary;
-    final boldDivineName = ref.watch(boldDivineNameProvider);
-    final boldWordsOfJesus = ref.watch(boldWordsOfJesusProvider);
-    final underlineProperNames = ref.watch(underlineProperNamesProvider);
-    final underlineWordMetadata = ref.watch(underlineWordMetadataProvider);
+    final accentColor = Theme.of(context).colorScheme.secondary;
+    final spanStyle = _SpanStyle.watch(ref);
     final bracketTranslatorAdditions = ref.watch(
       bracketTranslatorAdditionsProvider,
     );
-    final useSourceBoldStyling = ref.watch(useSourceBoldStylingProvider);
+    final reference = _verseReference(bookId, chapterNumber, verse);
 
     final inlineSpans = <InlineSpan>[];
 
-    for (final span in spans) {
-      inlineSpans.add(
-        tappable(
-          TextSpan(
-            text: _spanText(
-              span,
-              bracketTranslatorAdditions: bracketTranslatorAdditions,
-            ),
-            recognizer: onParagraph ? null : recognizer,
-            mouseCursor: onParagraph ? SystemMouseCursors.click : null,
-            style: TextStyle(
-              color: _spanColor(
-                span.kind,
-                baseColor,
-                secondaryColor,
-                styleWordMetadata: underlineWordMetadata,
-              ),
-              fontStyle: _spanFontStyle(span.kind),
-              fontWeight: _spanFontWeight(
-                span.kind,
-                boldDivineName: boldDivineName,
-                boldWordsOfJesus: boldWordsOfJesus,
-                useSourceBoldStyling: useSourceBoldStyling,
-                styleWordMetadata: underlineWordMetadata,
-              ),
-              decoration: _spanDecoration(
-                span.kind,
-                underlineProperNames: underlineProperNames,
-                underlineWordMetadata: underlineWordMetadata,
-              ),
-              backgroundColor: effectiveBackgroundColor,
+    for (final (index, span) in spans.indexed) {
+      final target = StrongsWordTarget.forSpan(reference, span);
+      final hover = target == null
+          ? null
+          : _inlineLookup.handlersFor((
+              bookId,
+              chapterNumber,
+              verse.number,
+              index,
+            ), target);
+      final text = _spanText(
+        span,
+        bracketTranslatorAdditions: bracketTranslatorAdditions,
+      );
+      // The space before a tagged word is a plain span of its own: not
+      // underlined, and not part of the word's hover or long press.
+      final (space, word) = _SpanStyle.splitLeadingSpace(
+        text,
+        tagged: target != null || _SpanStyle.isTaggedWord(span),
+      );
+      if (space.isNotEmpty) {
+        inlineSpans.add(
+          record(
+            TextSpan(
+              text: space,
+              recognizer: onParagraph ? null : recognizer,
+              mouseCursor: onParagraph ? SystemMouseCursors.click : null,
+              style: TextStyle(backgroundColor: effectiveBackgroundColor),
             ),
           ),
+        );
+      }
+      inlineSpans.add(
+        record(
+          TextSpan(
+            text: word,
+            recognizer: onParagraph ? null : recognizer,
+            mouseCursor: onParagraph ? SystemMouseCursors.click : null,
+            onEnter: hover?.onEnter,
+            onExit: hover?.onExit,
+            style: spanStyle
+                .textStyle(span, base: baseColor, accent: accentColor)
+                .copyWith(backgroundColor: effectiveBackgroundColor),
+          ),
+          target: target,
         ),
       );
       inlineSpans.addAll(_buildInlineAnnotationMarkers(context, span));
@@ -414,80 +430,5 @@ extension _BibleTextViewStateAnnotations on _BibleTextViewState {
         .map((value) => value.trim())
         .where((value) => value.isNotEmpty)
         .toList();
-  }
-
-  Color? _spanColor(
-    BibleVerseSpanKind kind,
-    Color? baseColor,
-    Color secondaryColor, {
-    bool styleWordMetadata = false,
-  }) {
-    // Carry the dimming alpha from baseColor so verse-focus fading applies
-    // uniformly to all span kinds, including red-letter and word spans.
-    final alpha = baseColor?.a ?? 1.0;
-    switch (kind) {
-      case BibleVerseSpanKind.wordsOfJesus:
-        return Colors.red.shade700.withValues(alpha: alpha);
-      // Strong's-tagged words: accent colour only with "Highlight Strong's Words".
-      case BibleVerseSpanKind.word:
-        return styleWordMetadata
-            ? secondaryColor.withValues(alpha: alpha)
-            : baseColor;
-      default:
-        return baseColor;
-    }
-  }
-
-  FontStyle _spanFontStyle(BibleVerseSpanKind kind) {
-    switch (kind) {
-      case BibleVerseSpanKind.translatorAddition:
-      case BibleVerseSpanKind.quote:
-      case BibleVerseSpanKind.poetry:
-      case BibleVerseSpanKind.selah:
-      case BibleVerseSpanKind.emphasis:
-      case BibleVerseSpanKind.italic:
-      case BibleVerseSpanKind.foreignLanguage:
-        return FontStyle.italic;
-      default:
-        return FontStyle.normal;
-    }
-  }
-
-  FontWeight _spanFontWeight(
-    BibleVerseSpanKind kind, {
-    bool boldDivineName = false,
-    bool boldWordsOfJesus = false,
-    bool useSourceBoldStyling = true,
-    bool styleWordMetadata = false,
-  }) {
-    switch (kind) {
-      case BibleVerseSpanKind.wordsOfJesus:
-        return boldWordsOfJesus ? FontWeight.w600 : FontWeight.normal;
-      case BibleVerseSpanKind.divineNameTag:
-        return boldDivineName ? FontWeight.w700 : FontWeight.normal;
-      case BibleVerseSpanKind.acrosticHeading:
-      case BibleVerseSpanKind.bold:
-      case BibleVerseSpanKind.keyword:
-        return useSourceBoldStyling ? FontWeight.w700 : FontWeight.normal;
-      case BibleVerseSpanKind.word:
-        return styleWordMetadata ? FontWeight.w500 : FontWeight.normal;
-      default:
-        return FontWeight.normal;
-    }
-  }
-
-  TextDecoration? _spanDecoration(
-    BibleVerseSpanKind kind, {
-    bool underlineProperNames = true,
-    bool underlineWordMetadata = false,
-  }) {
-    switch (kind) {
-      case BibleVerseSpanKind.word:
-        return underlineWordMetadata ? TextDecoration.underline : null;
-      case BibleVerseSpanKind.properName:
-        return underlineProperNames ? TextDecoration.underline : null;
-      default:
-        return null;
-    }
   }
 }

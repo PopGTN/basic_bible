@@ -18,16 +18,22 @@ import 'package:basic_bible/src/features/reader/application/view_models/current_
 import 'package:basic_bible/src/features/reader/application/view_models/reader_preferences_view_models.dart';
 import 'package:basic_bible/src/features/reader/application/view_models/reader_session_view_models.dart';
 import 'package:basic_bible/src/features/reader/models/reader_deep_link.dart';
+import 'package:basic_bible/src/features/reader/models/reader_inline_target.dart';
 import 'package:basic_bible/src/features/reader/presentation/reader_scope.dart';
 import 'package:basic_bible/src/features/reader/presentation/reference_picker/chapter_bar.dart';
 import 'package:basic_bible/src/features/reader/presentation/reference_picker/reference_preview_sheet.dart';
 import 'package:basic_bible/src/features/settings/application/view_models/reader_display_preferences_view_models.dart';
 import 'package:basic_bible/src/features/settings/application/view_models/reader_font_view_models.dart';
+import 'package:basic_bible/src/features/strongs/application/view_models/strongs_view_models.dart';
+import 'package:basic_bible/src/features/strongs/models/strongs_models.dart';
+import 'package:basic_bible/src/features/strongs/presentation/strongs_sheet.dart';
+import 'package:basic_bible/src/features/strongs/presentation/strongs_tooltip.dart';
 import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:basic_bible/src/platform/runtime_support.dart';
 import 'package:basic_bible/src/services/font_size_service.dart';
 import 'package:basic_bible/src/services/line_spacing_service.dart';
 import 'package:basic_bible/src/features/reader/presentation/reader_view/reader_font_scope.dart';
+import 'package:basic_bible/src/features/reader/presentation/reader_view/reader_inline_lookup.dart';
 import 'package:basic_bible/src/features/reader/presentation/reader_view/reader_scroll_behavior.dart';
 import 'package:basic_bible/src/features/reader/presentation/reader_view/translation_rights_footer.dart';
 import 'package:basic_bible/src/utils/reference_range_parser.dart';
@@ -38,6 +44,7 @@ import 'package:flutter/gestures.dart'
     show
         HitTestEntry,
         HitTestTarget,
+        LongPressGestureRecognizer,
         PointerDownEvent,
         PointerEvent,
         PointerScrollEvent,
@@ -62,12 +69,18 @@ import 'package:shimmer/shimmer.dart';
 // - *_state_rendering.dart:     verse-list + continuous rendering flow
 // - *_state_document.dart:      document-mode rendering details
 // - *_state_annotations.dart:   parser-note sheets + inline span helpers
+// - *_state_inline_lookup.dart: Strong's word tooltip + sheet (long press /
+//                               right-click / hover), see reader_inline_lookup
+// - *_reader_paragraph.dart:    the verse-text RichText that routes presses
+// - *_span_style.dart:          span colours/weights/underlines from settings
 // - *_sections.dart:            support types and shared layout helpers
 part 'bible_viewer_tab_sections.dart';
 part 'bible_viewer_tab_shell_snapshot.dart';
+part 'bible_viewer_tab_span_style.dart';
 part 'bible_viewer_tab_annotation_controls.dart';
 part 'bible_viewer_tab_annotation_details.dart';
 part 'bible_viewer_tab_document_widgets.dart';
+part 'bible_viewer_tab_reader_paragraph.dart';
 part 'bible_viewer_tab_personal_notes.dart';
 part 'bible_viewer_tab_text_view.dart';
 part 'bible_viewer_tab_state_selection.dart';
@@ -75,6 +88,7 @@ part 'bible_viewer_tab_state_core.dart';
 part 'bible_viewer_tab_state_rendering.dart';
 part 'bible_viewer_tab_state_document.dart';
 part 'bible_viewer_tab_state_annotations.dart';
+part 'bible_viewer_tab_state_inline_lookup.dart';
 
 class BibleViewerTab extends ConsumerStatefulWidget {
   final VoidCallback showBottomNav;

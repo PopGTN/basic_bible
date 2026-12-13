@@ -22,6 +22,7 @@ const _paneRoots = {
 const _rootOnly = {
   'readerLinkOpenerProvider', // deep links always open in the main reader
   'bibleSearchResultsProvider', // a family: riverpod scopes those itself
+  'strongsConcordanceProvider', // likewise a family
   'splitPaneContainerProvider', // split view's own machinery
   'splitViewEnabledProvider',
   'syncChangeTrackerProvider', // syncs the main reader's position only

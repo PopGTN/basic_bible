@@ -50,7 +50,8 @@ flutter run --profile -d linux --dart-define-from-file=dart_defines.json
   - text size and line spacing (Compact / Normal / Relaxed / Loose)
   - reader font: System Default, bundled fonts in `assets/fonts/`, imported `.ttf`/`.otf` files, or fonts installed on the device
   - words of Jesus in red, optionally bold
-  - `Highlight Strong's Words` (off by default): underlines and colours words the source links to Strong's numbers
+  - `Highlight Strong's Words` (on by default): underlines and colours words the source links to Strong's numbers
+- Look up a word's Strong's number: long-press it (or right-click it with a mouse) for the Hebrew or Greek word, its transliteration, a modern meaning (STEPBible's glosses, and Abbott-Smith's lexicon for Greek), Strong's definition and KJV renderings, offline. Resting the mouse on a word shows a short tooltip, and `Find all verses` lists every verse with that number (also: type `H430` in Bible search). Works in any translation whose file tags its words (KJV, ASV, WEB, BSB, the Greek texts and more); outside the KJV the tags were matched automatically and can be wrong.
 - Render partial rich Bible formatting from supported files, including:
   - words of Jesus
   - footnotes
@@ -127,7 +128,7 @@ The goal is to support **every meaningful feature** each format can express — 
 | Cross-ref origin (`<xo>`) | ✅ Supported — preserved as origin metadata in the app |
 | Quote attribution (`<q who="...">`) | ✅ Supported — preserved in verse metadata and surfaced in source details |
 | Poetry / quote lines (`<q level="...">`) | ✅ Supported — quote level and poetry structure drive reader layout |
-| Strong's word metadata (`<w s="...">`) | ✅ Supported — preserved in span metadata, surfaced in source details, and optionally underlined/coloured in the reader (`Highlight Strong's Words`, off by default) |
+| Strong's word metadata (`<w s="...">`) | ✅ Supported — preserved in span metadata, surfaced in source details, underlined/coloured in the reader (`Highlight Strong's Words`, on by default), and looked up by long press / right-click / hover in the bundled Strong's dictionary |
 | Word morphology (`<w m="...">`) and lemma (`<w l="...">`) | ✅ Supported — preserved in span metadata and surfaced in source details |
 | Book heading (`<h>`) | ✅ |
 | TOC labels (`<toc>`) | ✅ |

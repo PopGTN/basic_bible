@@ -86,7 +86,9 @@ class UnderlineProperNamesNotifier extends _ReaderDisplayPreferenceNotifier {
 
 class UnderlineWordMetadataNotifier extends _ReaderDisplayPreferenceNotifier {
   UnderlineWordMetadataNotifier(SharedPreferences prefs)
-    : super(prefs, 'reader_underline_word_metadata', false);
+    // On by default: tagged words show which words can be looked up (long
+    // press / right-click). Anyone who turned it off keeps it off.
+    : super(prefs, 'reader_underline_word_metadata', true);
 }
 
 class BracketTranslatorAdditionsNotifier

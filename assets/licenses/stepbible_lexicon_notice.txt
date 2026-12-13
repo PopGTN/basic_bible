@@ -1,0 +1,29 @@
+STEPBible Data: TBESH (Translators Brief lexicon of Extended Strongs for
+Hebrew) and TBESG (Translators Brief lexicon of Extended Strongs for Greek).
+
+Data created by www.STEPBible.org based on work at Tyndale House Cambridge,
+licensed under the Creative Commons Attribution 4.0 International licence
+(CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+
+Source: https://STEPBible.github.io/STEPBible-Data
+(this app's copy was built from STEPBible-Data revision 5de0a47, 2 November
+2026, by tool/strongs/build_stepbible_lexicon.py).
+
+The Greek meanings are STEPBible's edition of G. Abbott-Smith, A Manual Greek
+Lexicon of the New Testament (1922), with a few entries from Middle Liddell or
+STEPBible scholars. The glosses were written by Tyndale House scholars.
+
+Changes made for this app (assets/strongs/stepbible_brief_lexicon.json.gz):
+  * Only the glosses are included for Hebrew. TBESH's Hebrew meanings are
+    based on the Abridged BDB by Online Bible (c) Larry Pierce, which TBESH
+    says may not be used without Online Bible's permission, so they are left
+    out.
+  * Only Strong's own numbers are kept (H1-H8674, G1-G5624). Extended
+    numbers (such as H1121a) are listed under their Strong's number, and
+    entries that only name a word as part of a compound name are left out.
+    Duplicate senses are kept once.
+  * In the Greek meanings, Bible references are plain text ("Jhn 13:35"
+    instead of a link to "Jhn.13:35"), editorial notes are put in
+    [brackets], the outline markers "__" and the source markers "(AS)" and
+    "(ML)" are removed, other markup is removed with its text kept (bold and
+    italic are kept), and whitespace is tidied.

@@ -161,6 +161,7 @@ extension _BibleTextViewStateCore on _BibleTextViewState {
       recognizer.dispose();
     }
     _verseTapRecognizers.clear();
+    _inlineLookup.resetHandlers();
   }
 
   GlobalKey _verseKey(String bookId, int chapterNumber, int verseNumber) =>

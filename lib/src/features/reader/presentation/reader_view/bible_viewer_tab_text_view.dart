@@ -76,6 +76,12 @@ class _BibleTextViewState extends ConsumerState<_BibleTextView> {
       {};
   final Map<String, TapGestureRecognizer> _verseTapRecognizers =
       <String, TapGestureRecognizer>{};
+  // Hover tooltips and long-press / right-click sheets for Strong's words
+  // (bible_viewer_tab_state_inline_lookup.dart).
+  late final ReaderInlineLookup _inlineLookup = ReaderInlineLookup(
+    onOpen: _openInlineTarget,
+    onPrepare: _prepareInlineTarget,
+  );
   final ItemScrollController _continuousItemScrollController =
       ItemScrollController();
   final ItemPositionsListener _continuousItemPositionsListener =
@@ -277,6 +283,7 @@ class _BibleTextViewState extends ConsumerState<_BibleTextView> {
     _continuousController.dispose();
     _scrollController.dispose();
     _resetVerseTapRecognizers();
+    _inlineLookup.dispose();
     super.dispose();
   }
 
@@ -289,51 +296,64 @@ class _BibleTextViewState extends ConsumerState<_BibleTextView> {
     // Selection reaches the verses through _SelectedVersesScope, not
     // through this view's build: a tap rebuilds only the verses it changes.
     return _SelectedVersesScope(
-      // Listener catches mouse-wheel scroll (PointerScrollEvent) on desktop,
-      // which does not set dragDetails on ScrollStartNotification.
-      child: Listener(
-        onPointerDown: (event) {
-          // A tap inside an emphasised verse keeps the emphasis (it selects
-          // that verse); a tap anywhere else clears it. When no verse box is
-          // known (paragraph mode anchors are zero-sized), only scrolling
-          // clears it.
-          final focusedVerseRects = _focusedVerseHitRects();
-          if (focusedVerseRects.isNotEmpty &&
-              !focusedVerseRects.any((rect) => rect.contains(event.position))) {
+      child: ReaderInlineTooltipLayer(
+        lookup: _inlineLookup,
+        tooltipBuilder: _buildInlineTooltip,
+        child: _buildTextViewBody(context),
+      ),
+    );
+  }
+
+  Widget _buildTextViewBody(BuildContext context) {
+    // Listener catches mouse-wheel scroll (PointerScrollEvent) on desktop,
+    // which does not set dragDetails on ScrollStartNotification.
+    return Listener(
+      onPointerDown: (event) {
+        _inlineLookup.hide();
+        // A tap inside an emphasised verse keeps the emphasis (it selects
+        // that verse); a tap anywhere else clears it. When no verse box is
+        // known (paragraph mode anchors are zero-sized), only scrolling
+        // clears it.
+        final focusedVerseRects = _focusedVerseHitRects();
+        if (focusedVerseRects.isNotEmpty &&
+            !focusedVerseRects.any((rect) => rect.contains(event.position))) {
+          _dismissSelectedVerseFocus();
+        }
+      },
+      onPointerSignal: (event) {
+        if (event is PointerScrollEvent) {
+          _inlineLookup.hide();
+          _dismissSelectedVerseFocus();
+        }
+      },
+      child: NotificationListener<ScrollStartNotification>(
+        onNotification: (notification) {
+          _inlineLookup.hide();
+          if (notification.dragDetails != null) {
+            // Keep the selected-verse focus treatment only until the user starts
+            // interacting with the scroll view. Programmatic scrolling from a
+            // verse jump should not immediately clear the visual focus.
             _dismissSelectedVerseFocus();
           }
+          return false;
         },
-        onPointerSignal: (event) {
-          if (event is PointerScrollEvent) _dismissSelectedVerseFocus();
-        },
-        child: NotificationListener<ScrollStartNotification>(
-          onNotification: (notification) {
-            if (notification.dragDetails != null) {
-              // Keep the selected-verse focus treatment only until the user starts
-              // interacting with the scroll view. Programmatic scrolling from a
-              // verse jump should not immediately clear the visual focus.
-              _dismissSelectedVerseFocus();
-            }
-            return false;
-          },
-          child: widget.continuousScrolling
-              ? NotificationListener<ScrollNotification>(
-                  onNotification: (notification) {
-                    // Forward to the shell so the top bar and tab bar auto-hide
-                    // on scroll here too — previously only single-chapter mode
-                    // forwarded these, so continuous mode never hid the bars.
-                    if (!_suppressChromeScrollEvents) {
-                      widget.onScrollNotification(notification);
-                    }
-                    if (notification is ScrollUpdateNotification) {
-                      _queueVisibleChapterSync(context);
-                    }
-                    return false;
-                  },
-                  child: _buildContinuousReadingView(context),
-                )
-              : _buildSingleChapterView(context),
-        ),
+        child: widget.continuousScrolling
+            ? NotificationListener<ScrollNotification>(
+                onNotification: (notification) {
+                  // Forward to the shell so the top bar and tab bar auto-hide
+                  // on scroll here too — previously only single-chapter mode
+                  // forwarded these, so continuous mode never hid the bars.
+                  if (!_suppressChromeScrollEvents) {
+                    widget.onScrollNotification(notification);
+                  }
+                  if (notification is ScrollUpdateNotification) {
+                    _queueVisibleChapterSync(context);
+                  }
+                  return false;
+                },
+                child: _buildContinuousReadingView(context),
+              )
+            : _buildSingleChapterView(context),
       ),
     );
   }
