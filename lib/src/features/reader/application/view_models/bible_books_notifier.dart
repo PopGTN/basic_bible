@@ -4,7 +4,9 @@ import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
-/// Full-load notifier: holds all verses for every book *on request*.
+/// Full-load notifier: holds the translation's books *on request*. For a
+/// session-only read that is every verse; an installed translation is only
+/// kept as its shell, its verses staying in its database.
 ///
 /// The reader renders from the shell provider plus per-chapter hydration, so
 /// nothing watches this state. It is used as the command object for

@@ -12,7 +12,7 @@ import 'package:basic_bible/src/features/strongs/presentation/strongs_tooltip.da
 import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-StrongsLexicon _bundled() => StrongsLexicon.fromGzipBytes(
+MemoryStrongsLexicon _bundled() => MemoryStrongsLexicon.fromGzipBytes(
   File(kStrongsLexiconAsset).readAsBytesSync(),
   senses: File(kStepBibleLexiconAsset).readAsBytesSync(),
 );
@@ -167,21 +167,25 @@ void main() {
   group('bundled dictionary', () {
     final lexicon = _bundled();
 
-    test('has every Hebrew and Greek entry', () {
+    test('has every Hebrew and Greek entry', () async {
       for (var n = 1; n <= 8674; n++) {
-        expect(lexicon.lookup(StrongsId(true, n)), isNotNull, reason: 'H$n');
+        expect(
+          await lexicon.lookup(StrongsId(true, n)),
+          isNotNull,
+          reason: 'H$n',
+        );
       }
       var greek = 0;
       for (var n = 1; n <= 5624; n++) {
-        if (lexicon.lookup(StrongsId(false, n)) != null) greek++;
+        if (await lexicon.lookup(StrongsId(false, n)) != null) greek++;
       }
       // Strong's numbering leaves gaps (2717, 3203-3302).
       expect(greek, 5523);
       expect(lexicon.length, 8674 + 5523);
     });
 
-    test('H430 is Elohim', () {
-      final entry = lexicon.lookup(const StrongsId(true, 430))!;
+    test('H430 is Elohim', () async {
+      final entry = (await lexicon.lookup(const StrongsId(true, 430)))!;
       expect(entry.word, isNotEmpty);
       expect(entry.transliteration, contains('lôhîym'));
       expect(entry.origin, contains('{H433}'));
@@ -189,8 +193,8 @@ void main() {
       expect(entry.partOfSpeech, 'n-m');
     });
 
-    test('G2316 reads as one definition, origin first', () {
-      final entry = lexicon.lookup(const StrongsId(false, 2316))!;
+    test('G2316 reads as one definition, origin first', () async {
+      final entry = (await lexicon.lookup(const StrongsId(false, 2316)))!;
       // Strong's Greek starts the meaning in the derivation.
       expect(
         entry.fullDefinition,
@@ -199,16 +203,16 @@ void main() {
       expect(entry.fullDefinition, contains('magistrate'));
     });
 
-    test('there is no entry for a number Strong left unused', () {
-      expect(lexicon.lookup(const StrongsId(false, 3250)), isNull);
+    test('there is no entry for a number Strong left unused', () async {
+      expect(await lexicon.lookup(const StrongsId(false, 3250)), isNull);
     });
   });
 
   group('bundled STEPBible senses', () {
     final lexicon = _bundled();
 
-    test('H7225 has a gloss for each sense, and no Hebrew meaning', () {
-      final entry = lexicon.lookup(const StrongsId(true, 7225))!;
+    test('H7225 has a gloss for each sense, and no Hebrew meaning', () async {
+      final entry = (await lexicon.lookup(const StrongsId(true, 7225)))!;
       expect(entry.senses.map((s) => s.gloss), [
         'first: beginning',
         'first: best',
@@ -216,8 +220,8 @@ void main() {
       expect(entry.glossSummary, 'first: beginning · first: best');
     });
 
-    test('G26 has Abbott-Smith\'s meaning with its bold kept', () {
-      final entry = lexicon.lookup(const StrongsId(false, 26))!;
+    test('G26 has Abbott-Smith\'s meaning with its bold kept', () async {
+      final entry = (await lexicon.lookup(const StrongsId(false, 26)))!;
       expect(entry.senses.single.gloss, 'love');
       final meaning = entry.senses.single.meaning!;
       // The headword in bold, then the meaning.
@@ -228,9 +232,9 @@ void main() {
       expect(meaning, isNot(contains('(AS)')));
     });
 
-    test('meanings keep only bold and italic markup, balanced', () {
+    test('meanings keep only bold and italic markup, balanced', () async {
       for (var n = 1; n <= 5624; n++) {
-        final entry = lexicon.lookup(StrongsId(false, n));
+        final entry = await lexicon.lookup(StrongsId(false, n));
         for (final sense in entry?.senses ?? const <StrongsSense>[]) {
           final meaning = sense.meaning;
           if (meaning == null) continue;
@@ -250,17 +254,20 @@ void main() {
       }
     });
 
-    test('no Hebrew meanings are bundled (Online Bible\'s Abridged BDB)', () {
-      var withGloss = 0;
-      for (var n = 1; n <= 8674; n++) {
-        final senses = lexicon.lookup(StrongsId(true, n))!.senses;
-        if (senses.isNotEmpty) withGloss++;
-        for (final sense in senses) {
-          expect(sense.meaning, isNull, reason: 'H$n');
+    test(
+      'no Hebrew meanings are bundled (Online Bible\'s Abridged BDB)',
+      () async {
+        var withGloss = 0;
+        for (var n = 1; n <= 8674; n++) {
+          final senses = (await lexicon.lookup(StrongsId(true, n)))!.senses;
+          if (senses.isNotEmpty) withGloss++;
+          for (final sense in senses) {
+            expect(sense.meaning, isNull, reason: 'H$n');
+          }
         }
-      }
-      expect(withGloss, greaterThan(8600));
-    });
+        expect(withGloss, greaterThan(8600));
+      },
+    );
 
     test('every key is a Strong\'s number, every value a sense list', () {
       final json =
@@ -365,10 +372,10 @@ void main() {
       expect(strongsReferenceLabel(id, null), 'H7218');
     });
 
-    test('the bundled data names H7218 as in the sheet', () {
+    test('the bundled data names H7218 as in the sheet', () async {
       final lexicon = _bundled();
       expect(
-        strongsReferenceLabel(id, lexicon.lookup(id)),
+        strongsReferenceLabel(id, await lexicon.lookup(id)),
         'H7218 rôʼsh “head”',
       );
     });

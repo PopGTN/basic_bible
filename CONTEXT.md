@@ -189,8 +189,12 @@ Use `TODO_STATUS.md` beside this file as the execution tracker:
   `assets/strongs/stepbible_brief_lexicon.json.gz` (CC BY 4.0,
   `tool/strongs/build_stepbible_lexicon.py`: modern glosses for Hebrew and
   Greek, Abbott-Smith meanings for Greek; TBESH's Hebrew meanings are Online
-  Bible's copyrighted Abridged BDB and are deliberately left out). Both load
-  on first use off the UI thread. `Find all verses` / `H430` in Bible search use
+  Bible's copyrighted Abridged BDB and are deliberately left out). On first
+  use both are copied, off the UI thread, into a database of their own
+  (`StrongsDatabaseLexicon`: `strongs.sqlite`, IndexedDB `basic_bible_strongs`
+  on web), again only when the bundled files change; each lookup reads one
+  row, so the dictionary is not held in memory (decoded into Dart maps it
+  took about 18 MB). `Find all verses` / `H430` in Bible search use
   `TranslationDatabase.searchStrongs`. Lookups work for every translation
   whose file tags words; only the KJV's tags are hand-made, other eBible
   texts were aligned automatically and contain mistakes.

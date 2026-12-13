@@ -123,7 +123,7 @@ class AppBibleRepository {
 
   Future<BibleTranslation> importBibleFromFile(String filePath) async {
     final result = await _importService.importBibleFromFile(filePath);
-    _rememberLoadedTranslation(result.translation.id, result.books);
+    await _rememberInstalledTranslation(result.translation.id);
     return result.translation;
   }
 
@@ -131,7 +131,7 @@ class AppBibleRepository {
     BibleImportRequest request,
   ) async {
     final result = await _importService.importPreparedBible(request);
-    _rememberLoadedTranslation(result.translation.id, result.books);
+    await _rememberInstalledTranslation(result.translation.id);
     return result.translation;
   }
 
@@ -412,6 +412,27 @@ class AppBibleRepository {
       _currentBooks = const [];
     }
     _storedTranslationsDirty = true;
+  }
+
+  /// Remembers a translation that is installed in its SQLite database by its
+  /// shell only (books and chapters, no verses), as the bundled KJV always
+  /// was: the database is the cache, and the reader reads one chapter at a
+  /// time through [loadChapterVerses]. Keeping every verse after a download,
+  /// an import or a re-parse held the whole Bible in memory for the rest of
+  /// the run (about 180 MB for the KJV with its Strong's tags), up to two
+  /// translations at once. Session-only reads have no database, so they are
+  /// still remembered with their full text.
+  ///
+  /// Returns the shell, or an empty list (nothing remembered) when the
+  /// database has no books.
+  Future<List<BibleBook>> _rememberInstalledTranslation(
+    String translationId,
+  ) async {
+    final path = await _sqlitePathFor(translationId);
+    final translationDb = await _dbManager.open(translationId, path);
+    final shell = await translationDb.getBooksShell();
+    if (shell.isEmpty) return const [];
+    return _rememberLoadedTranslation(translationId, shell);
   }
 
   List<BibleBook> _rememberLoadedTranslation(

@@ -33,7 +33,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-final _lexicon = StrongsLexicon({
+final _lexicon = MemoryStrongsLexicon({
   'H7225': {
     'w': 'רֵאשִׁית',
     't': 'rêʼshîyth',
@@ -371,8 +371,10 @@ void main() {
         expect(find.text('Right-click for details'), findsOneWidget);
         expect(find.textContaining('KJV: beginning, chief'), findsOneWidget);
 
-        // Straight to the next word: the tooltip follows at once.
+        // Straight to the next word: the tooltip follows at once (one more
+        // frame: its entry is read from the dictionary).
         await mouse.moveTo(_centerOf(tester, 'God'));
+        await tester.pump();
         await tester.pump();
         expect(find.text('ʼĕlôhîym'), findsOneWidget);
         expect(find.text('rêʼshîyth'), findsNothing);

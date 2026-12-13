@@ -103,7 +103,11 @@ current chapter in the shell. If it has no verses yet, it calls
 `repository.loadChapterVerses(translation, book, chapter)`, which tries:
 
 1. a small cache of recently read chapters (12 per translation);
-2. the full translation in memory, if it was loaded;
+2. the full translation in memory, which only a session-only read has (it
+   has no database). An installed translation, whether bundled, downloaded or
+   imported, is kept in memory as its shell only, so its verses always come
+   from step 1 or 3. Keeping every verse after a download or import held the
+   whole Bible in memory (about 180 MB for the KJV with Strong's tags);
 3. one query to the translation's SQLite database (`getChapter`).
 
 While the shell is still loading, this provider returns `null`, and the screen
@@ -280,11 +284,17 @@ already built, so those frames cost almost nothing.
 - The dictionary (Strong's, public domain) is bundled at
   `assets/strongs/strongs_lexicon.json.gz`, with STEPBible's glosses (and
   Abbott-Smith's meanings for Greek) for each number at
-  `assets/strongs/stepbible_brief_lexicon.json.gz` (CC BY 4.0). Both are
-  loaded together on first use, off the UI thread, and each entry carries
-  its STEPBible senses (`StrongsEntry.senses`). References between
+  `assets/strongs/stepbible_brief_lexicon.json.gz` (CC BY 4.0). On first
+  use both are copied, off the UI thread, into a SQLite database of their
+  own (`StrongsDatabaseLexicon` in `strongs/data/strongs_lexicon.dart`; again
+  only when the bundled files change, recognised by their gzip trailers).
+  A lookup reads one row, `strongsEntryProvider(id)`, so the dictionary is
+  not held in memory (decoded into Dart maps it took about 18 MB); each
+  entry carries its STEPBible senses (`StrongsEntry.senses`). Resting the
+  mouse on a word starts reading its entries. References between
   entries (`{H7218}` in the data) show as links naming the word,
-  "H7218 rôʼsh “head”" (`strongsReferenceLabel`). Rebuild them with
+  "H7218 rôʼsh “head”" (`strongsReferenceLabel`), each referenced entry read
+  through its own `strongsEntryProvider`. Rebuild the files with
   `tool/strongs/build_strongs_lexicon.py` and
   `tool/strongs/build_stepbible_lexicon.py`.
 - `ReaderInlineTarget` is a sealed class with one subtype today,

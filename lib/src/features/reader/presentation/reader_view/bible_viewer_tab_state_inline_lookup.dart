@@ -23,11 +23,14 @@ extension _BibleTextViewStateInlineLookup on _BibleTextViewState {
   }
 
   /// Starts loading what [target]'s tooltip needs while the mouse rests on
-  /// it: the Strong's dictionary is only loaded once someone looks a word up.
+  /// it: the Strong's dictionary is only opened once someone looks a word
+  /// up, and then only the word's own entries are read.
   void _prepareInlineTarget(ReaderInlineTarget target) {
     switch (target) {
       case StrongsWordTarget():
-        ref.read(strongsLexiconProvider);
+        for (final id in target.ids) {
+          ref.read(strongsEntryProvider(id));
+        }
     }
   }
 

@@ -317,9 +317,6 @@ class StrongsEntryView extends ConsumerWidget {
     final t = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final entry = ref.watch(strongsEntryProvider(id));
-    // Loaded by the time the entry is; names the entries a definition
-    // refers to.
-    final lexicon = ref.watch(strongsLexiconProvider).asData?.value;
 
     return entry.when(
       loading: () => const SizedBox(
@@ -339,6 +336,20 @@ class StrongsEntryView extends ConsumerWidget {
         }
         final definition = entry.fullDefinition;
         final kjvUsage = entry.kjvUsage;
+        // The entries the text refers to ({H433}), each read on its own, so
+        // a reference can name its word ("H433 ʼĕlôwahh “god”"); until it
+        // arrives the reference shows just its number.
+        final named = {
+          for (final text in [definition, kjvUsage])
+            if (text != null)
+              for (final part in strongsTextParts(text))
+                if (part.reference case final reference?)
+                  reference: ref
+                      .watch(strongsEntryProvider(reference))
+                      .asData
+                      ?.value,
+        };
+        StrongsEntry? lookup(StrongsId other) => named[other];
         void openOther(StrongsId other) =>
             showStrongsEntrySheet(context, other);
         return Column(
@@ -382,14 +393,14 @@ class StrongsEntryView extends ConsumerWidget {
                 title: t.strongsDefinition,
                 text: definition,
                 onReferenceTap: openOther,
-                lookup: lexicon?.lookup,
+                lookup: lookup,
               ),
             if (kjvUsage != null)
               _Section(
                 title: t.strongsKjvUsage,
                 text: kjvUsage,
                 onReferenceTap: openOther,
-                lookup: lexicon?.lookup,
+                lookup: lookup,
               ),
             const SizedBox(height: 16),
             SizedBox(
