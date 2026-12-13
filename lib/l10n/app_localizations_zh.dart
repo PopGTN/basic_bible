@@ -559,6 +559,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get linkedVersesTitle => '关联经文';
 
   @override
+  String get showMoreAction => '展开';
+
+  @override
   String get showLessAction => '收起';
 
   @override
@@ -1770,7 +1773,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get strongsVerseWordsTitle => '本节经文中的词';
 
   @override
-  String get strongsDefinition => '释义';
+  String get strongsMeaning => '词义';
+
+  @override
+  String get strongsDefinition => '斯特朗释义';
 
   @override
   String get strongsKjvUsage => 'KJV 中的译法';
@@ -1805,7 +1811,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get strongsTooltipHint => '右键单击查看详情';
 
   @override
-  String get strongsLexiconCredit => '斯特朗词典文本（James Strong，1890/1894）属于公有领域，由 OpenScriptures、David Troidl、David Instone-Brewer 和 Ulrik Petersen 整理为数字版本。';
+  String get strongsLexiconCredit => '斯特朗词典文本（James Strong，1890/1894）属于公有领域，由 OpenScriptures、David Troidl、David Instone-Brewer 和 Ulrik Petersen 整理为数字版本。词义：STEPBible.org，基于剑桥 Tyndale House 的成果（CC BY 4.0），STEPBible.github.io/STEPBible-Data；希腊文词义取自 Abbott-Smith 的 Manual Greek Lexicon。';
 
   @override
   String get settingsBookNamesTitle => '书卷名称';

@@ -6,6 +6,8 @@ import 'package:basic_bible/src/features/reader/presentation/search/bible_search
 import 'package:basic_bible/src/features/strongs/application/view_models/strongs_view_models.dart';
 import 'package:basic_bible/src/features/strongs/models/strongs_models.dart';
 import 'package:basic_bible/src/features/strongs/presentation/strongs_sheet.dart';
+import 'package:basic_bible/src/features/strongs/presentation/strongs_tooltip.dart'
+    show shortenStrongsText;
 import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:basic_bible/src/utils/reference_utils.dart';
 import 'package:flutter/material.dart';
@@ -89,7 +91,11 @@ class StrongsConcordanceBody extends ConsumerWidget {
                 title: Text(
                   entry == null
                       ? id.key
-                      : '${entry.word}  ${entry.transliteration}',
+                      : [
+                          '${entry.word}  ${entry.transliteration}',
+                          if (entry.glossSummary case final gloss?)
+                            shortenStrongsText(gloss, 60),
+                        ].join('  ·  '),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),

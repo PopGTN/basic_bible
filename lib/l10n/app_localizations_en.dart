@@ -560,6 +560,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get linkedVersesTitle => 'Linked Verses';
 
   @override
+  String get showMoreAction => 'Show more';
+
+  @override
   String get showLessAction => 'Show less';
 
   @override
@@ -1777,7 +1780,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get strongsVerseWordsTitle => 'Words in this verse';
 
   @override
-  String get strongsDefinition => 'Definition';
+  String get strongsMeaning => 'Meaning';
+
+  @override
+  String get strongsDefinition => 'Strong\'s definition';
 
   @override
   String get strongsKjvUsage => 'KJV renderings';
@@ -1812,7 +1818,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get strongsTooltipHint => 'Right-click for details';
 
   @override
-  String get strongsLexiconCredit => 'Strong\'s dictionary text (James Strong, 1890/1894) is in the public domain, prepared for digital use by OpenScriptures, David Troidl, David Instone-Brewer and Ulrik Petersen.';
+  String get strongsLexiconCredit => 'Strong\'s dictionary text (James Strong, 1890/1894) is in the public domain, prepared for digital use by OpenScriptures, David Troidl, David Instone-Brewer and Ulrik Petersen. Meanings: STEPBible.org, based on work at Tyndale House Cambridge (CC BY 4.0), STEPBible.github.io/STEPBible-Data; Greek meanings from Abbott-Smith\'s Manual Greek Lexicon.';
 
   @override
   String get settingsBookNamesTitle => 'Book names';

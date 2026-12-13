@@ -1,7 +1,10 @@
 // Strong's numbers as Bible files write them, and the bundled dictionary.
 // Partly ported from Atrion's fork (Atrion/basic_bible, 503abe3).
 
+import 'dart:convert';
 import 'dart:io';
+
+import 'package:archive/archive.dart' show GZipDecoder;
 
 import 'package:basic_bible/src/features/strongs/data/strongs_lexicon.dart';
 import 'package:basic_bible/src/features/strongs/models/strongs_models.dart';
@@ -9,8 +12,10 @@ import 'package:basic_bible/src/features/strongs/presentation/strongs_tooltip.da
 import 'package:basic_bible/src/models/bible_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-StrongsLexicon _bundled() =>
-    StrongsLexicon.fromGzipBytes(File(kStrongsLexiconAsset).readAsBytesSync());
+StrongsLexicon _bundled() => StrongsLexicon.fromGzipBytes(
+  File(kStrongsLexiconAsset).readAsBytesSync(),
+  senses: File(kStepBibleLexiconAsset).readAsBytesSync(),
+);
 
 BibleVerseSpan _word(
   String text,
@@ -196,6 +201,161 @@ void main() {
 
     test('there is no entry for a number Strong left unused', () {
       expect(lexicon.lookup(const StrongsId(false, 3250)), isNull);
+    });
+  });
+
+  group('bundled STEPBible senses', () {
+    final lexicon = _bundled();
+
+    test('H7225 has a gloss for each sense, and no Hebrew meaning', () {
+      final entry = lexicon.lookup(const StrongsId(true, 7225))!;
+      expect(entry.senses.map((s) => s.gloss), [
+        'first: beginning',
+        'first: best',
+      ]);
+      expect(entry.glossSummary, 'first: beginning · first: best');
+    });
+
+    test('G26 has Abbott-Smith\'s meaning with its bold kept', () {
+      final entry = lexicon.lookup(const StrongsId(false, 26))!;
+      expect(entry.senses.single.gloss, 'love');
+      final meaning = entry.senses.single.meaning!;
+      // The headword in bold, then the meaning.
+      expect(meaning, startsWith('<b>'));
+      expect(meaning, contains('<b>love, goodwill, esteem</b>'));
+      expect(meaning, contains('Jhn 13:35'));
+      expect(meaning, isNot(contains('<ref')));
+      expect(meaning, isNot(contains('(AS)')));
+    });
+
+    test('meanings keep only bold and italic markup, balanced', () {
+      for (var n = 1; n <= 5624; n++) {
+        final entry = lexicon.lookup(StrongsId(false, n));
+        for (final sense in entry?.senses ?? const <StrongsSense>[]) {
+          final meaning = sense.meaning;
+          if (meaning == null) continue;
+          expect(
+            RegExp(r'<(?!/?[bi]>)[^>]*>').hasMatch(meaning),
+            isFalse,
+            reason: 'G$n',
+          );
+          for (final tag in ['b', 'i']) {
+            expect(
+              '<$tag>'.allMatches(meaning).length,
+              '</$tag>'.allMatches(meaning).length,
+              reason: 'G$n <$tag>',
+            );
+          }
+        }
+      }
+    });
+
+    test('no Hebrew meanings are bundled (Online Bible\'s Abridged BDB)', () {
+      var withGloss = 0;
+      for (var n = 1; n <= 8674; n++) {
+        final senses = lexicon.lookup(StrongsId(true, n))!.senses;
+        if (senses.isNotEmpty) withGloss++;
+        for (final sense in senses) {
+          expect(sense.meaning, isNull, reason: 'H$n');
+        }
+      }
+      expect(withGloss, greaterThan(8600));
+    });
+
+    test('every key is a Strong\'s number, every value a sense list', () {
+      final json =
+          jsonDecode(
+                utf8.decode(
+                  const GZipDecoder().decodeBytes(
+                    File(kStepBibleLexiconAsset).readAsBytesSync(),
+                  ),
+                ),
+              )
+              as Map<String, dynamic>;
+      expect(json.length, greaterThan(14000));
+      for (final MapEntry(:key, :value) in json.entries) {
+        final id = StrongsId.tryParse(key);
+        expect(id?.key, key, reason: key);
+        expect(value, isA<List<dynamic>>(), reason: key);
+        for (final sense in value as List<dynamic>) {
+          expect(StrongsSense.fromJson(sense), isNotNull, reason: key);
+        }
+      }
+    });
+  });
+
+  group('StrongsSense', () {
+    test('reads [gloss] and [gloss, meaning]', () {
+      expect(
+        StrongsSense.fromJson(['love']),
+        const StrongsSense(gloss: 'love'),
+      );
+      expect(
+        StrongsSense.fromJson(['love', ' <b>ἀγάπη</b> ']),
+        const StrongsSense(gloss: 'love', meaning: '<b>ἀγάπη</b>'),
+      );
+      expect(
+        StrongsSense.fromJson(['love', '']),
+        const StrongsSense(gloss: 'love'),
+      );
+    });
+
+    test('ignores anything else', () {
+      expect(StrongsSense.fromJson(null), isNull);
+      expect(StrongsSense.fromJson('love'), isNull);
+      expect(StrongsSense.fromJson(const []), isNull);
+      expect(StrongsSense.fromJson(['  ']), isNull);
+      expect(StrongsSense.fromJson([1, 'x']), isNull);
+    });
+
+    test('the gloss summary lists each gloss once', () {
+      const entry = StrongsEntry(
+        id: StrongsId(false, 2264),
+        word: 'Ἡρώδης',
+        transliteration: 'Hērōdēs',
+        pronunciation: '',
+        senses: [
+          StrongsSense(gloss: 'Herod'),
+          StrongsSense(gloss: 'Herod'),
+        ],
+      );
+      expect(entry.glossSummary, 'Herod');
+      expect(
+        const StrongsEntry(
+          id: StrongsId(false, 1),
+          word: 'Α',
+          transliteration: 'A',
+          pronunciation: '',
+        ).glossSummary,
+        isNull,
+      );
+    });
+  });
+
+  group('strongsMarkupRuns', () {
+    test('splits bold and italic runs', () {
+      expect(strongsMarkupRuns('<b>ἀγάπη</b>, -ης <i>LAE</i> love'), const [
+        StrongsStyledRun('ἀγάπη', bold: true),
+        StrongsStyledRun(', -ης '),
+        StrongsStyledRun('LAE', italic: true),
+        StrongsStyledRun(' love'),
+      ]);
+    });
+
+    test('nests, and a missing closing tag runs to the end', () {
+      expect(strongsMarkupRuns('<b>a <i>b</i></b> c <i>d'), const [
+        StrongsStyledRun('a ', bold: true),
+        StrongsStyledRun('b', bold: true, italic: true),
+        StrongsStyledRun(' c '),
+        StrongsStyledRun('d', italic: true),
+      ]);
+    });
+
+    test('other angle brackets are text', () {
+      expect(strongsMarkupRuns('a < b > c'), const [
+        StrongsStyledRun('a < b > c'),
+      ]);
+      expect(strongsMarkupPlainText('<b>x</b> < y'), 'x < y');
     });
   });
 

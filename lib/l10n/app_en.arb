@@ -342,6 +342,7 @@
   "notesDateShowSection": "Show",
   "notesDateSortSection": "By date (newest first)",
   "linkedVersesTitle": "Linked Verses",
+  "showMoreAction": "Show more",
   "showLessAction": "Show less",
   "showAllCountAction": "Show all (+{count})",
   "@showAllCountAction": {
@@ -1029,7 +1030,8 @@
   "strongsHebrew": "Hebrew",
   "strongsGreek": "Greek",
   "strongsVerseWordsTitle": "Words in this verse",
-  "strongsDefinition": "Definition",
+  "strongsMeaning": "Meaning",
+  "strongsDefinition": "Strong's definition",
   "strongsKjvUsage": "KJV renderings",
   "strongsKjvUsageInline": "KJV: {usage}",
   "@strongsKjvUsageInline": {
@@ -1066,7 +1068,7 @@
     }
   },
   "strongsTooltipHint": "Right-click for details",
-  "strongsLexiconCredit": "Strong's dictionary text (James Strong, 1890/1894) is in the public domain, prepared for digital use by OpenScriptures, David Troidl, David Instone-Brewer and Ulrik Petersen.",
+  "strongsLexiconCredit": "Strong's dictionary text (James Strong, 1890/1894) is in the public domain, prepared for digital use by OpenScriptures, David Troidl, David Instone-Brewer and Ulrik Petersen. Meanings: STEPBible.org, based on work at Tyndale House Cambridge (CC BY 4.0), STEPBible.github.io/STEPBible-Data; Greek meanings from Abbott-Smith's Manual Greek Lexicon.",
   "settingsBookNamesTitle": "Book names",
   "settingsBookNamesSubtitle": "Choose where the names of the Bible books come from.",
   "bookNamesFromTranslation": "From the translation",

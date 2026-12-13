@@ -560,6 +560,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get linkedVersesTitle => 'Verknüpfte Verse';
 
   @override
+  String get showMoreAction => 'Mehr anzeigen';
+
+  @override
   String get showLessAction => 'Weniger anzeigen';
 
   @override
@@ -1777,7 +1780,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get strongsVerseWordsTitle => 'Wörter in diesem Vers';
 
   @override
-  String get strongsDefinition => 'Definition';
+  String get strongsMeaning => 'Bedeutung';
+
+  @override
+  String get strongsDefinition => 'Definition nach Strong';
 
   @override
   String get strongsKjvUsage => 'Übersetzungen in der KJV';
@@ -1812,7 +1818,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get strongsTooltipHint => 'Rechtsklick für Details';
 
   @override
-  String get strongsLexiconCredit => 'Der Text des Strong-Wörterbuchs (James Strong, 1890/1894) ist gemeinfrei; digital aufbereitet von OpenScriptures, David Troidl, David Instone-Brewer und Ulrik Petersen.';
+  String get strongsLexiconCredit => 'Der Text des Strong-Wörterbuchs (James Strong, 1890/1894) ist gemeinfrei; digital aufbereitet von OpenScriptures, David Troidl, David Instone-Brewer und Ulrik Petersen. Bedeutungen: STEPBible.org, auf Grundlage der Arbeit von Tyndale House Cambridge (CC BY 4.0), STEPBible.github.io/STEPBible-Data; griechische Bedeutungen aus Abbott-Smiths Manual Greek Lexicon.';
 
   @override
   String get settingsBookNamesTitle => 'Buchnamen';

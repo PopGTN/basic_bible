@@ -184,8 +184,13 @@ Use `TODO_STATUS.md` beside this file as the execution tracker:
   `ReaderInlineLookup` (`reader_view/reader_inline_lookup.dart`), built for
   more `ReaderInlineTarget` kinds later (footnote markers). The bundled
   dictionary is `assets/strongs/strongs_lexicon.json.gz` (public domain,
-  OpenScriptures e-texts, `tool/strongs/build_strongs_lexicon.py`), loaded on
-  first use off the UI thread. `Find all verses` / `H430` in Bible search use
+  OpenScriptures e-texts, `tool/strongs/build_strongs_lexicon.py`), with
+  STEPBible's senses for each number merged in from
+  `assets/strongs/stepbible_brief_lexicon.json.gz` (CC BY 4.0,
+  `tool/strongs/build_stepbible_lexicon.py`: modern glosses for Hebrew and
+  Greek, Abbott-Smith meanings for Greek; TBESH's Hebrew meanings are Online
+  Bible's copyrighted Abridged BDB and are deliberately left out). Both load
+  on first use off the UI thread. `Find all verses` / `H430` in Bible search use
   `TranslationDatabase.searchStrongs`. Lookups work for every translation
   whose file tags words; only the KJV's tags are hand-made, other eBible
   texts were aligned automatically and contain mistakes.

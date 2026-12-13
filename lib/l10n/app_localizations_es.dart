@@ -560,6 +560,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get linkedVersesTitle => 'Versículos vinculados';
 
   @override
+  String get showMoreAction => 'Mostrar más';
+
+  @override
   String get showLessAction => 'Mostrar menos';
 
   @override
@@ -1777,7 +1780,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get strongsVerseWordsTitle => 'Palabras de este versículo';
 
   @override
-  String get strongsDefinition => 'Definición';
+  String get strongsMeaning => 'Significado';
+
+  @override
+  String get strongsDefinition => 'Definición de Strong';
 
   @override
   String get strongsKjvUsage => 'Traducciones en la KJV';
@@ -1812,7 +1818,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get strongsTooltipHint => 'Clic derecho para ver detalles';
 
   @override
-  String get strongsLexiconCredit => 'El texto del diccionario de Strong (James Strong, 1890/1894) es de dominio público; preparado para uso digital por OpenScriptures, David Troidl, David Instone-Brewer y Ulrik Petersen.';
+  String get strongsLexiconCredit => 'El texto del diccionario de Strong (James Strong, 1890/1894) es de dominio público; preparado para uso digital por OpenScriptures, David Troidl, David Instone-Brewer y Ulrik Petersen. Significados: STEPBible.org, basado en el trabajo de Tyndale House Cambridge (CC BY 4.0), STEPBible.github.io/STEPBible-Data; significados griegos del Manual Greek Lexicon de Abbott-Smith.';
 
   @override
   String get settingsBookNamesTitle => 'Nombres de los libros';

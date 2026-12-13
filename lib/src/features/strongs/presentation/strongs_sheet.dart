@@ -287,8 +287,9 @@ class _StrongsVerseWordsStripState extends State<StrongsVerseWordsStrip> {
   }
 }
 
-/// One dictionary entry: the original word, its transliteration, Strong's
-/// definition and KJV renderings, and a button listing every verse with it.
+/// One dictionary entry: the original word, its transliteration, its modern
+/// meaning (STEPBible), Strong's definition and KJV renderings, and a button
+/// listing every verse with it.
 class StrongsEntryView extends ConsumerWidget {
   const StrongsEntryView({super.key, required this.id});
 
@@ -355,6 +356,7 @@ class StrongsEntryView extends ConsumerWidget {
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
+            if (entry.senses.isNotEmpty) StrongsMeaningSection(entry: entry),
             if (definition != null)
               _Section(
                 title: t.strongsDefinition,
@@ -379,6 +381,120 @@ class StrongsEntryView extends ConsumerWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// The "Meaning" part of an entry: STEPBible's glosses (one per sense) and,
+/// for Greek, the lexicon text from Abbott-Smith, folded when it is long.
+class StrongsMeaningSection extends StatelessWidget {
+  const StrongsMeaningSection({super.key, required this.entry});
+
+  final StrongsEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final glosses = <String>[];
+    // Some numbers repeat one meaning under several senses (G2264 lists the
+    // same entry for each Herod); each text is shown once.
+    final meanings = <StrongsSense>[];
+    for (final sense in entry.senses) {
+      if (!glosses.contains(sense.gloss)) glosses.add(sense.gloss);
+      final meaning = sense.meaning;
+      if (meaning != null && meanings.every((m) => m.meaning != meaning)) {
+        meanings.add(sense);
+      }
+    }
+    final glossStyle = theme.textTheme.titleMedium?.copyWith(
+      fontWeight: FontWeight.w600,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _SectionTitle(t.strongsMeaning),
+          const SizedBox(height: 4),
+          if (glosses.length == 1)
+            Text(glosses.single, style: glossStyle)
+          else
+            for (final gloss in glosses) Text('•  $gloss', style: glossStyle),
+          for (final sense in meanings) ...[
+            const SizedBox(height: 8),
+            if (meanings.length > 1)
+              Text(
+                sense.gloss,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            StrongsLexiconText(markup: sense.meaning!),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Lexicon text with its bold and italic, cut to a few lines with a
+/// "Show more" button when it is long (Abbott-Smith's longest entries run to
+/// several screens).
+class StrongsLexiconText extends StatefulWidget {
+  const StrongsLexiconText({super.key, required this.markup});
+
+  final String markup;
+
+  /// Texts longer than this many characters start folded.
+  static const int foldAfterCharacters = 480;
+  static const int foldedLines = 8;
+
+  @override
+  State<StrongsLexiconText> createState() => _StrongsLexiconTextState();
+}
+
+class _StrongsLexiconTextState extends State<StrongsLexiconText> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final foldable =
+        strongsMarkupPlainText(widget.markup).length >
+        StrongsLexiconText.foldAfterCharacters;
+    final folded = foldable && !_expanded;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text.rich(
+          TextSpan(
+            children: [
+              for (final run in strongsMarkupRuns(widget.markup))
+                TextSpan(
+                  text: run.text,
+                  style: TextStyle(
+                    fontWeight: run.bold ? FontWeight.w700 : null,
+                    fontStyle: run.italic ? FontStyle.italic : null,
+                  ),
+                ),
+            ],
+          ),
+          style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
+          maxLines: folded ? StrongsLexiconText.foldedLines : null,
+          overflow: folded ? TextOverflow.ellipsis : null,
+        ),
+        if (foldable)
+          TextButton(
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              visualDensity: VisualDensity.compact,
+            ),
+            onPressed: () => setState(() => _expanded = !_expanded),
+            child: Text(_expanded ? t.showLessAction : t.showMoreAction),
+          ),
+      ],
     );
   }
 }
@@ -432,13 +548,7 @@ class _Section extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          _SectionTitle(title),
           const SizedBox(height: 4),
           Text.rich(
             TextSpan(
@@ -472,6 +582,24 @@ class _Section extends StatelessWidget {
             style: theme.textTheme.bodyLarge,
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(
+      title,
+      style: theme.textTheme.labelLarge?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+        fontWeight: FontWeight.w700,
       ),
     );
   }

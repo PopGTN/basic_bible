@@ -56,4 +56,23 @@ void main() {
       LicenseRegistry.reset();
     },
   );
+
+  test('the STEPBible lexicon credit, link and changes are registered on every '
+      'platform', () async {
+    for (final isWeb in [false, true]) {
+      LicenseRegistry.reset();
+      registerAdditionalLicenses(isWeb: isWeb);
+      final entries = await LicenseRegistry.licenses.toList();
+      final entry = entries.singleWhere(
+        (e) => e.packages.single.startsWith('STEPBible Data'),
+      );
+      final text = entry.paragraphs.map((p) => p.text).join('\n');
+      // What CC BY 4.0 and STEPBible's terms ask for.
+      expect(text, contains('Tyndale House Cambridge'));
+      expect(text, contains('CC BY 4.0'));
+      expect(text, contains('STEPBible.github.io/STEPBible-Data'));
+      expect(text, contains('Changes made for this app'));
+    }
+    LicenseRegistry.reset();
+  });
 }

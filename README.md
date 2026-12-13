@@ -51,7 +51,7 @@ flutter run --profile -d linux --dart-define-from-file=dart_defines.json
   - reader font: System Default, bundled fonts in `assets/fonts/`, imported `.ttf`/`.otf` files, or fonts installed on the device
   - words of Jesus in red, optionally bold
   - `Highlight Strong's Words` (on by default): underlines and colours words the source links to Strong's numbers
-- Look up a word's Strong's number: long-press it (or right-click it with a mouse) for the Hebrew or Greek word, its transliteration, Strong's definition and KJV renderings, offline. Resting the mouse on a word shows a short tooltip, and `Find all verses` lists every verse with that number (also: type `H430` in Bible search). Works in any translation whose file tags its words (KJV, ASV, WEB, BSB, the Greek texts and more); outside the KJV the tags were matched automatically and can be wrong.
+- Look up a word's Strong's number: long-press it (or right-click it with a mouse) for the Hebrew or Greek word, its transliteration, a modern meaning (STEPBible's glosses, and Abbott-Smith's lexicon for Greek), Strong's definition and KJV renderings, offline. Resting the mouse on a word shows a short tooltip, and `Find all verses` lists every verse with that number (also: type `H430` in Bible search). Works in any translation whose file tags its words (KJV, ASV, WEB, BSB, the Greek texts and more); outside the KJV the tags were matched automatically and can be wrong.
 - Render partial rich Bible formatting from supported files, including:
   - words of Jesus
   - footnotes

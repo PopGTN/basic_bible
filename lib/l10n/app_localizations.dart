@@ -1076,6 +1076,12 @@ abstract class AppLocalizations {
   /// **'Linked Verses'**
   String get linkedVersesTitle;
 
+  /// No description provided for @showMoreAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get showMoreAction;
+
   /// No description provided for @showLessAction.
   ///
   /// In en, this message translates to:
@@ -3242,10 +3248,16 @@ abstract class AppLocalizations {
   /// **'Words in this verse'**
   String get strongsVerseWordsTitle;
 
+  /// No description provided for @strongsMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Meaning'**
+  String get strongsMeaning;
+
   /// No description provided for @strongsDefinition.
   ///
   /// In en, this message translates to:
-  /// **'Definition'**
+  /// **'Strong\'s definition'**
   String get strongsDefinition;
 
   /// No description provided for @strongsKjvUsage.
@@ -3299,7 +3311,7 @@ abstract class AppLocalizations {
   /// No description provided for @strongsLexiconCredit.
   ///
   /// In en, this message translates to:
-  /// **'Strong\'s dictionary text (James Strong, 1890/1894) is in the public domain, prepared for digital use by OpenScriptures, David Troidl, David Instone-Brewer and Ulrik Petersen.'**
+  /// **'Strong\'s dictionary text (James Strong, 1890/1894) is in the public domain, prepared for digital use by OpenScriptures, David Troidl, David Instone-Brewer and Ulrik Petersen. Meanings: STEPBible.org, based on work at Tyndale House Cambridge (CC BY 4.0), STEPBible.github.io/STEPBible-Data; Greek meanings from Abbott-Smith\'s Manual Greek Lexicon.'**
   String get strongsLexiconCredit;
 
   /// No description provided for @settingsBookNamesTitle.

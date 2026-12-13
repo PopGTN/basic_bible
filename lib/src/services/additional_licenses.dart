@@ -32,6 +32,12 @@ const List<AdditionalLicense> kAdditionalLicenses = [
     packages: ["Strong's Concise Dictionary (James Strong)"],
     assetPath: 'assets/licenses/strongs_dictionary_notice.txt',
   ),
+  // The bundled STEPBible lexicon data (assets/strongs/), CC BY 4.0: the
+  // licence asks for credit, a link to the source and a note of changes.
+  AdditionalLicense(
+    packages: ['STEPBible Data (Tyndale House, Cambridge)'],
+    assetPath: 'assets/licenses/stepbible_lexicon_notice.txt',
+  ),
   // SQLite compiled to WebAssembly; web/index.html loads it from cdnjs for
   // drift's web database. SQLite itself is public domain.
   AdditionalLicense(

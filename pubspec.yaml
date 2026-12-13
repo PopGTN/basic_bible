@@ -97,6 +97,9 @@ flutter:
     # Strong's Concise Dictionary (Hebrew and Greek), built by
     # tool/strongs/build_strongs_lexicon.py. Public-domain text.
     - "assets/strongs/strongs_lexicon.json.gz"
+    # STEPBible's brief lexicons (glosses; Abbott-Smith meanings for Greek),
+    # built by tool/strongs/build_stepbible_lexicon.py. CC BY 4.0.
+    - "assets/strongs/stepbible_brief_lexicon.json.gz"
     # Bundled hymnals, built by tool/hymnals/build_hymnal.dart (never edit
     # by hand). Only built .json.gz files live here; raw sources stay in tool/.
     - "assets/hymnals/"

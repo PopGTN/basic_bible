@@ -7,8 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The short summary shown while the mouse rests on a Strong's word: the
-/// original word, its number, the start of the definition and the KJV
-/// renderings. The full entry is one right-click away
+/// original word, its number, its modern gloss (STEPBible), the start of
+/// Strong's definition and the KJV renderings. The full entry is one right-click away
 /// ([showStrongsWordSheet]).
 class StrongsTooltipContent extends ConsumerWidget {
   const StrongsTooltipContent({super.key, required this.ids});
@@ -97,10 +97,19 @@ class _TooltipEntry extends StatelessWidget {
             StrongsNumberBadge(id: id),
           ],
         ),
+        if (entry.glossSummary case final gloss?) ...[
+          const SizedBox(height: 4),
+          Text(
+            shortenStrongsText(gloss, 80),
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
         if (definition != null) ...[
           const SizedBox(height: 4),
           Text(
-            shortenStrongsText(strongsPlainText(definition), 150),
+            shortenStrongsText(strongsPlainText(definition), 120),
             style: theme.textTheme.bodySmall,
           ),
         ],

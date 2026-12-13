@@ -56,7 +56,25 @@ final _lexicon = StrongsLexicon({
     'k': 'God, god.',
   },
   'G25': {'w': 'ἀγαπάω', 't': 'agapáō', 'x': 'to love', 'k': '(be-)love(-ed).'},
-});
+}, senses: _senses);
+
+// STEPBible's senses, as tool/strongs/build_stepbible_lexicon.py writes them.
+final _senses = <String, dynamic>{
+  'H7225': [
+    ['first: beginning'],
+    ['first: best'],
+  ],
+  'G25': [
+    [
+      'to love',
+      '<b>ἀγαπάω</b>, -ῶ,\n<b>to love</b>, to feel and exhibit esteem and '
+          'goodwill to a person, to prize and delight in a thing.\n'
+          '${'1. <b>Of human affection</b>: to Christ, Jhn 8:42; to God, '
+                  'Mat 22:37; with accusative of thing(s), Luk 11:43.\n' * 6}'
+          '<i>SYN.</i>: φιλέω.',
+    ],
+  ],
+};
 
 BibleVerseSpan _span(
   String text, {
@@ -270,6 +288,11 @@ void main() {
         expect(find.textContaining('Genesis 1:1'), findsOneWidget);
         expect(find.text('H7225 · Hebrew'), findsOneWidget);
         expect(find.text('רֵאשִׁית'), findsOneWidget);
+        // STEPBible's glosses, one line per sense.
+        expect(find.text('Meaning'), findsOneWidget);
+        expect(find.text('•  first: beginning'), findsOneWidget);
+        expect(find.text('•  first: best'), findsOneWidget);
+        expect(find.text("Strong's definition"), findsOneWidget);
         expect(find.text('Find all verses'), findsOneWidget);
         expect(
           container.read(selectedVersesProvider),
@@ -340,6 +363,7 @@ void main() {
         // One more frame: the dictionary finishes loading on first use.
         await tester.pump();
         expect(find.text('rêʼshîyth'), findsOneWidget);
+        expect(find.text('first: beginning · first: best'), findsOneWidget);
         expect(find.text('Right-click for details'), findsOneWidget);
         expect(find.textContaining('KJV: beginning, chief'), findsOneWidget);
 
@@ -470,6 +494,53 @@ void main() {
     });
   });
 
+  testWidgets('a long Greek meaning starts folded and opens in full', (
+    tester,
+  ) async {
+    await _pumpReader(tester, ReaderLayoutMode.verseList);
+
+    await tester.longPressAt(_centerOf(tester, 'love'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('G25 · Greek'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(StrongsMeaningSection),
+        matching: find.text('to love'),
+      ),
+      findsOneWidget,
+    );
+    final lexiconText = find.descendant(
+      of: find.byType(StrongsLexiconText),
+      matching: find.byType(Text),
+    );
+    Text meaning() => tester.widget<Text>(lexiconText.first);
+    expect(meaning().maxLines, StrongsLexiconText.foldedLines);
+    // Bold and italic come through from the lexicon text.
+    final runs = meaning().textSpan!.toPlainText();
+    expect(runs, startsWith('ἀγαπάω, -ῶ,\nto love, to feel'));
+    expect(runs, isNot(contains('<b>')));
+
+    await tester.ensureVisible(find.text('Show more'));
+    await tester.tap(find.text('Show more'));
+    await tester.pumpAndSettle();
+    expect(meaning().maxLines, isNull);
+    expect(find.text('Show less'), findsOneWidget);
+  });
+
+  testWidgets('an entry without STEPBible senses has no Meaning section', (
+    tester,
+  ) async {
+    await _pumpReader(tester, ReaderLayoutMode.verseList);
+
+    await tester.longPressAt(_centerOf(tester, 'God'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('H430 · Hebrew'), findsOneWidget);
+    expect(find.text('Meaning'), findsNothing);
+    expect(find.text("Strong's definition"), findsOneWidget);
+  });
+
   testWidgets('a reference inside an entry opens that entry', (tester) async {
     await _pumpReader(tester, ReaderLayoutMode.verseList);
 
@@ -487,6 +558,8 @@ void main() {
     final container = await _pumpReader(tester, ReaderLayoutMode.verseList);
 
     await tester.longPressAt(_centerOf(tester, 'beginning'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Find all verses'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Find all verses'));
     await tester.pumpAndSettle();

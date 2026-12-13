@@ -264,7 +264,7 @@ already built, so those frames cost almost nothing.
   word spans, for the same accessibility reason as above.
 - **Mouse hover**: tagged word spans carry `onEnter`/`onExit`, which add no
   accessibility nodes. After 400 ms, a tooltip with the original word, its
-  number and the start of the definition appears next to the mouse
+  number, its gloss and the start of the definition appears next to the mouse
   (`ReaderInlineLookup` and `ReaderInlineTooltipLayer` in
   `reader_view/reader_inline_lookup.dart`, one per reader). The callbacks are
   cached per word, because a span's `onEnter`/`onExit` are part of its
@@ -278,8 +278,13 @@ already built, so those frames cost almost nothing.
   (`TranslationDatabase.searchStrongs`) and moves the reader that opened it.
   Typing `H430` in Bible search shows the same list.
 - The dictionary (Strong's, public domain) is bundled at
-  `assets/strongs/strongs_lexicon.json.gz` and loaded on first use, off the
-  UI thread. Rebuild it with `tool/strongs/build_strongs_lexicon.py`.
+  `assets/strongs/strongs_lexicon.json.gz`, with STEPBible's glosses (and
+  Abbott-Smith's meanings for Greek) for each number at
+  `assets/strongs/stepbible_brief_lexicon.json.gz` (CC BY 4.0). Both are
+  loaded together on first use, off the UI thread, and each entry carries
+  its STEPBible senses (`StrongsEntry.senses`). Rebuild them with
+  `tool/strongs/build_strongs_lexicon.py` and
+  `tool/strongs/build_stepbible_lexicon.py`.
 - `ReaderInlineTarget` is a sealed class with one subtype today,
   `StrongsWordTarget`. Footnote markers are meant to become another subtype,
   using the same tooltip, long press and right-click.

@@ -77,6 +77,7 @@ class StrongsEntry extends Equatable {
     this.origin,
     this.definition,
     this.kjvUsage,
+    this.senses = const [],
   });
 
   final StrongsId id;
@@ -100,6 +101,22 @@ class StrongsEntry extends Equatable {
   /// How the King James Version translates the word.
   final String? kjvUsage;
 
+  /// Modern short meanings from STEPBible's brief lexicons, in the order
+  /// STEPBible lists them; empty when it has none. A Strong's number can
+  /// cover several senses ("first: beginning", "first: best") or, in Hebrew,
+  /// several words that Strong did not tell apart.
+  final List<StrongsSense> senses;
+
+  /// The distinct glosses of [senses], e.g. `first: beginning · first: best`,
+  /// or null when there are none.
+  String? get glossSummary {
+    final glosses = <String>[];
+    for (final sense in senses) {
+      if (!glosses.contains(sense.gloss)) glosses.add(sense.gloss);
+    }
+    return glosses.isEmpty ? null : glosses.join(' · ');
+  }
+
   /// [origin] and [definition] joined, as they read in the printed
   /// dictionary. Strong's Greek entries often start the meaning in the origin
   /// ("of uncertain affinity; a deity, ..."), so they are shown together.
@@ -108,7 +125,13 @@ class StrongsEntry extends Equatable {
     return parts.isEmpty ? null : parts.join(' ');
   }
 
-  factory StrongsEntry.fromJson(StrongsId id, Map<String, dynamic> json) {
+  /// Builds the entry from the Strong's dictionary data ([json]) and the
+  /// STEPBible senses for the same number.
+  factory StrongsEntry.fromJson(
+    StrongsId id,
+    Map<String, dynamic> json, {
+    List<StrongsSense> senses = const [],
+  }) {
     String? text(String key) {
       final value = json[key];
       return value is String && value.isNotEmpty ? value : null;
@@ -123,6 +146,7 @@ class StrongsEntry extends Equatable {
       origin: text('d'),
       definition: text('x'),
       kjvUsage: text('k'),
+      senses: senses,
     );
   }
 
@@ -136,8 +160,94 @@ class StrongsEntry extends Equatable {
     origin,
     definition,
     kjvUsage,
+    senses,
   ];
 }
+
+/// One sense of a Strong's number from STEPBible's brief lexicons (TBESH for
+/// Hebrew, TBESG for Greek): a gloss of a word or two by Tyndale House
+/// scholars and, for Greek, the meaning from Abbott-Smith's lexicon.
+class StrongsSense extends Equatable {
+  const StrongsSense({required this.gloss, this.meaning});
+
+  /// E.g. `love`, `to love`, or `first: beginning`: the word's gloss, then
+  /// after a colon the sense, when the number has several.
+  final String gloss;
+
+  /// Greek only: the lexicon text, with `<b>`, `<i>` and line breaks
+  /// (see [strongsMarkupRuns]). Hebrew meanings are not bundled; see
+  /// `tool/strongs/build_stepbible_lexicon.py`.
+  final String? meaning;
+
+  /// Reads the bundled form: `[gloss]` or `[gloss, meaning]`.
+  static StrongsSense? fromJson(Object? json) {
+    if (json is! List || json.isEmpty || json.first is! String) return null;
+    final gloss = (json.first as String).trim();
+    if (gloss.isEmpty) return null;
+    final meaning = json.length > 1 && json[1] is String
+        ? (json[1] as String).trim()
+        : '';
+    return StrongsSense(
+      gloss: gloss,
+      meaning: meaning.isEmpty ? null : meaning,
+    );
+  }
+
+  @override
+  List<Object?> get props => [gloss, meaning];
+}
+
+/// A run of lexicon text with its style.
+class StrongsStyledRun extends Equatable {
+  const StrongsStyledRun(this.text, {this.bold = false, this.italic = false});
+
+  final String text;
+  final bool bold;
+  final bool italic;
+
+  @override
+  List<Object?> get props => [text, bold, italic];
+}
+
+final RegExp _styleTag = RegExp(r'<(/?)([bi])>');
+
+/// [markup] (a [StrongsSense.meaning]) split into styled runs. Only `<b>` and
+/// `<i>` are tags; anything else is text. A missing closing tag ends at the
+/// end of the text.
+List<StrongsStyledRun> strongsMarkupRuns(String markup) {
+  final runs = <StrongsStyledRun>[];
+  var bold = false;
+  var italic = false;
+  var cursor = 0;
+  void add(int end) {
+    if (end > cursor) {
+      runs.add(
+        StrongsStyledRun(
+          markup.substring(cursor, end),
+          bold: bold,
+          italic: italic,
+        ),
+      );
+    }
+  }
+
+  for (final match in _styleTag.allMatches(markup)) {
+    add(match.start);
+    final on = match.group(1)!.isEmpty;
+    if (match.group(2) == 'b') {
+      bold = on;
+    } else {
+      italic = on;
+    }
+    cursor = match.end;
+  }
+  add(markup.length);
+  return runs;
+}
+
+/// [markup] without its `<b>` and `<i>` tags.
+String strongsMarkupPlainText(String markup) =>
+    markup.replaceAll(_styleTag, '');
 
 /// A word of a verse, as the translation shows it, with the Strong's numbers
 /// the source tags it with.
