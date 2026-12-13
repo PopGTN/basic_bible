@@ -5,10 +5,19 @@ part of 'bible_viewer_tab.dart';
 /// Keeping these small interaction widgets together makes it easier to tune
 /// selection affordances without hunting through the larger sheet/content files.
 class _VerseAnnotationButton extends StatelessWidget {
-  const _VerseAnnotationButton({required this.onPressed, this.compact = false});
+  const _VerseAnnotationButton({
+    required this.onPressed,
+    this.compact = false,
+    this.backgroundColor,
+  });
 
   final VoidCallback onPressed;
   final bool compact;
+
+  /// Colour for the button box, replacing the theme surface. Document
+  /// mode passes the verse highlight (or transparent over a container
+  /// that already paints it) so the button is lit with its verse (#43).
+  final Color? backgroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +38,9 @@ class _VerseAnnotationButton extends StatelessWidget {
               width: compact ? 22 : 30,
               height: compact ? 22 : 30,
               decoration: BoxDecoration(
-                color: colors.surfaceContainerHighest.withValues(alpha: 0.38),
+                color:
+                    backgroundColor ??
+                    colors.surfaceContainerHighest.withValues(alpha: 0.38),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(
@@ -46,10 +57,18 @@ class _VerseAnnotationButton extends StatelessWidget {
 }
 
 class _VerseNoteButton extends StatelessWidget {
-  const _VerseNoteButton({required this.onPressed, this.compact = false});
+  const _VerseNoteButton({
+    required this.onPressed,
+    this.compact = false,
+    this.backgroundColor,
+  });
 
   final VoidCallback onPressed;
   final bool compact;
+
+  /// Colour for the button box, replacing the theme surface. See
+  /// [_VerseAnnotationButton.backgroundColor].
+  final Color? backgroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +89,9 @@ class _VerseNoteButton extends StatelessWidget {
               width: compact ? 22 : 30,
               height: compact ? 22 : 30,
               decoration: BoxDecoration(
-                color: colors.surfaceContainerHighest.withValues(alpha: 0.38),
+                color:
+                    backgroundColor ??
+                    colors.surfaceContainerHighest.withValues(alpha: 0.38),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(
@@ -132,7 +153,11 @@ class _InlineVerseSelector extends StatelessWidget {
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
+          // The extra right padding sits inside this painted box (instead
+          // of an unpainted Padding around the selector in the document
+          // builders) so a highlighted verse's number runs straight into
+          // its text with no unlit gap (#43).
+          padding: const EdgeInsets.only(left: 2, right: 6, top: 1, bottom: 1),
           decoration: BoxDecoration(
             color: backgroundColor,
             borderRadius: BorderRadius.circular(6),

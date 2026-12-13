@@ -333,7 +333,13 @@ extension _BibleTextViewStateAnnotations on _BibleTextViewState {
           target: target,
         ),
       );
-      inlineSpans.addAll(_buildInlineAnnotationMarkers(context, span));
+      inlineSpans.addAll(
+        _buildInlineAnnotationMarkers(
+          context,
+          span,
+          backgroundColor: effectiveBackgroundColor,
+        ),
+      );
     }
 
     return inlineSpans;
@@ -392,8 +398,9 @@ extension _BibleTextViewStateAnnotations on _BibleTextViewState {
 
   List<InlineSpan> _buildInlineAnnotationMarkers(
     BuildContext context,
-    BibleVerseSpan span,
-  ) {
+    BibleVerseSpan span, {
+    Color? backgroundColor,
+  }) {
     final markers = <String>[
       ..._splitAnnotationMarkers(span.metadata['footnoteMarkers']),
       ..._splitAnnotationMarkers(span.metadata['referenceMarkers']),
@@ -407,7 +414,13 @@ extension _BibleTextViewStateAnnotations on _BibleTextViewState {
       for (final marker in markers)
         WidgetSpan(
           alignment: PlaceholderAlignment.top,
-          child: Padding(
+          // Paint the marker's own box with the verse highlight (#43):
+          // the marker is a widget, not a text run, so the span's
+          // backgroundColor would otherwise leave it unlit inside a
+          // highlighted verse. Null in verse-list mode, where the card
+          // behind the text already carries the highlight.
+          child: Container(
+            color: backgroundColor,
             padding: const EdgeInsets.only(left: 1),
             child: Text(
               marker,
