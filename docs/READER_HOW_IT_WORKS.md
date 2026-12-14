@@ -297,6 +297,15 @@ already built, so those frames cost almost nothing.
   through its own `strongsEntryProvider`. Rebuild the files with
   `tool/strongs/build_strongs_lexicon.py` and
   `tool/strongs/build_stepbible_lexicon.py`.
+- In Spanish, French and Chinese the Meaning section is the United Bible
+  Societies' dictionary in that language ("Significado · UBS": each
+  meaning's glosses over its short definition, the first four and "Show
+  more" when there are many); in German it is STEPBible's glosses
+  machine-translated, marked as such. These files are downloaded the first
+  time a word is looked up in the language (`strongsMeaningsReadyProvider`
+  downloads, checks and imports; `strongsEntryProvider` watches it, so the
+  sheet shows English with a "downloading" note and then switches). See
+  `strongs/README.md` in the bible-data repository.
 - `ReaderInlineTarget` is a sealed class with one subtype today,
   `StrongsWordTarget`. Footnote markers are meant to become another subtype,
   using the same tooltip, long press and right-click.

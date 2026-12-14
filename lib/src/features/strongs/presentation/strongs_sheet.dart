@@ -317,6 +317,12 @@ class StrongsEntryView extends ConsumerWidget {
     final t = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final entry = ref.watch(strongsEntryProvider(id));
+    // The meanings in the app's language arrive with their first download;
+    // until then the entry's are English.
+    final language = ref.watch(strongsLanguageProvider);
+    final downloading =
+        ref.watch(strongsMeaningsFileProvider(language)) != null &&
+        ref.watch(strongsMeaningsReadyProvider(language)).isLoading;
 
     return entry.when(
       loading: () => const SizedBox(
@@ -387,7 +393,8 @@ class StrongsEntryView extends ConsumerWidget {
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
-            if (entry.senses.isNotEmpty) StrongsMeaningSection(entry: entry),
+            if (entry.senses.isNotEmpty)
+              StrongsMeaningSection(entry: entry, downloading: downloading),
             if (definition != null)
               _Section(
                 title: t.strongsDefinition,
@@ -418,22 +425,109 @@ class StrongsEntryView extends ConsumerWidget {
   }
 }
 
-/// The "Meaning" part of an entry: STEPBible's glosses (one per sense) and,
-/// for Greek, the lexicon text from Abbott-Smith, folded when it is long.
+/// The "Meaning" part of an entry, in the app's language when it has its
+/// own (see [StrongsMeaningSource]):
+/// - STEPBible: the glosses (one per sense) and, for Greek, the lexicon text
+///   from Abbott-Smith, folded when it is long. Glosses translated by
+///   machine say so.
+/// - UBS: each meaning's glosses with its short definition.
 class StrongsMeaningSection extends StatelessWidget {
-  const StrongsMeaningSection({super.key, required this.entry});
+  const StrongsMeaningSection({
+    super.key,
+    required this.entry,
+    this.downloading = false,
+  });
 
   final StrongsEntry entry;
+
+  /// The meanings in the app's language are being downloaded: [entry]'s
+  /// are English until they arrive.
+  final bool downloading;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
+    final ubs = entry.meaningSource == StrongsMeaningSource.ubs;
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _SectionTitle(
+            t.strongsMeaning,
+            source: ubs ? _ubsName : _stepBibleName,
+          ),
+          if (entry.glossesTranslated)
+            _MeaningNote(
+              icon: const Icon(Icons.translate, size: 14),
+              text: t.strongsMachineTranslated,
+            ),
+          if (downloading)
+            _MeaningNote(
+              icon: const SizedBox.square(
+                dimension: 12,
+                child: CircularProgressIndicator(strokeWidth: 1.5),
+              ),
+              text: t.strongsMeaningsDownloading,
+            ),
+          const SizedBox(height: 4),
+          if (ubs)
+            _UbsMeanings(senses: entry.senses)
+          else
+            _StepBibleMeanings(senses: entry.senses),
+        ],
+      ),
+    );
+  }
+}
+
+/// A small line under the Meaning title: where the text came from, or that
+/// the reader's language is on its way.
+class _MeaningNote extends StatelessWidget {
+  const _MeaningNote({required this.icon, required this.text});
+
+  final Widget icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.onSurfaceVariant;
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Row(
+        children: [
+          IconTheme.merge(
+            data: IconThemeData(color: color),
+            child: icon,
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              text,
+              style: theme.textTheme.labelSmall?.copyWith(color: color),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// STEPBible's glosses, then the Greek lexicon text of each sense.
+class _StepBibleMeanings extends StatelessWidget {
+  const _StepBibleMeanings({required this.senses});
+
+  final List<StrongsSense> senses;
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final glosses = <String>[];
     // Some numbers repeat one meaning under several senses (G2264 lists the
     // same entry for each Herod); each text is shown once.
     final meanings = <StrongsSense>[];
-    for (final sense in entry.senses) {
+    for (final sense in senses) {
       if (!glosses.contains(sense.gloss)) glosses.add(sense.gloss);
       final meaning = sense.meaning;
       if (meaning != null && meanings.every((m) => m.meaning != meaning)) {
@@ -443,30 +537,83 @@ class StrongsMeaningSection extends StatelessWidget {
     final glossStyle = theme.textTheme.titleMedium?.copyWith(
       fontWeight: FontWeight.w600,
     );
-    return Padding(
-      padding: const EdgeInsets.only(top: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _SectionTitle(t.strongsMeaning, source: _stepBibleName),
-          const SizedBox(height: 4),
-          if (glosses.length == 1)
-            Text(glosses.single, style: glossStyle)
-          else
-            for (final gloss in glosses) Text('•  $gloss', style: glossStyle),
-          for (final sense in meanings) ...[
-            const SizedBox(height: 8),
-            if (meanings.length > 1)
-              Text(
-                sense.gloss,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (glosses.length == 1)
+          Text(glosses.single, style: glossStyle)
+        else
+          for (final gloss in glosses) Text('•  $gloss', style: glossStyle),
+        for (final sense in meanings) ...[
+          const SizedBox(height: 8),
+          if (meanings.length > 1)
+            Text(
+              sense.gloss,
+              style: theme.textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.w700,
               ),
-            StrongsLexiconText(markup: sense.meaning!),
-          ],
+            ),
+          StrongsLexiconText(markup: sense.meaning!),
         ],
-      ),
+      ],
+    );
+  }
+}
+
+/// The UBS dictionary's meanings: each one's glosses in bold over its short
+/// definition. Words with many meanings (H1 has ten) start with the first
+/// few and a "Show more" button.
+class _UbsMeanings extends StatefulWidget {
+  const _UbsMeanings({required this.senses});
+
+  final List<StrongsSense> senses;
+
+  /// Shown before "Show more", when there are more than [foldAfter] + 1.
+  static const int foldAfter = 4;
+
+  @override
+  State<_UbsMeanings> createState() => _UbsMeaningsState();
+}
+
+class _UbsMeaningsState extends State<_UbsMeanings> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final senses = widget.senses;
+    final foldable = senses.length > _UbsMeanings.foldAfter + 1;
+    final shown = foldable && !_expanded
+        ? senses.take(_UbsMeanings.foldAfter)
+        : senses;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (index, sense) in shown.indexed) ...[
+          if (index > 0) const SizedBox(height: 10),
+          Text(
+            sense.gloss,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          if (sense.meaning case final definition?)
+            Text(
+              definition,
+              style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
+            ),
+        ],
+        if (foldable)
+          TextButton(
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              visualDensity: VisualDensity.compact,
+            ),
+            onPressed: () => setState(() => _expanded = !_expanded),
+            child: Text(_expanded ? t.showLessAction : t.showMoreAction),
+          ),
+      ],
     );
   }
 }
@@ -677,6 +824,9 @@ class _SectionState extends State<_Section> {
 /// Named where its text is shown, so it is clear the meaning is not
 /// Strong's own. A name, not translated.
 const String _stepBibleName = 'STEPBible';
+
+/// The United Bible Societies, as their dictionaries are credited.
+const String _ubsName = 'UBS';
 
 /// A section heading, with the source of its text after it when that isn't
 /// in the title already ("Meaning · STEPBible").

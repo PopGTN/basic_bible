@@ -38,6 +38,12 @@ const List<AdditionalLicense> kAdditionalLicenses = [
     packages: ['STEPBible Data (Tyndale House, Cambridge)'],
     assetPath: 'assets/licenses/stepbible_lexicon_notice.txt',
   ),
+  // The United Bible Societies' dictionaries, CC BY-SA 4.0: the meanings
+  // downloaded for Spanish, French and Chinese (strongs/ in bible-data).
+  AdditionalLicense(
+    packages: ['UBS Dictionaries (United Bible Societies)'],
+    assetPath: 'assets/licenses/ubs_dictionaries_notice.txt',
+  ),
   // SQLite compiled to WebAssembly; web/index.html loads it from cdnjs for
   // drift's web database. SQLite itself is public domain.
   AdditionalLicense(

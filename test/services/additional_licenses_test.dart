@@ -72,6 +72,28 @@ void main() {
       expect(text, contains('CC BY 4.0'));
       expect(text, contains('STEPBible.github.io/STEPBible-Data'));
       expect(text, contains('Changes made for this app'));
+      expect(text, contains('machine-translated into German'));
+    }
+    LicenseRegistry.reset();
+  });
+
+  test('the UBS dictionaries credit, licence, link and changes are registered '
+      'on every platform', () async {
+    for (final isWeb in [false, true]) {
+      LicenseRegistry.reset();
+      registerAdditionalLicenses(isWeb: isWeb);
+      final entries = await LicenseRegistry.licenses.toList();
+      final entry = entries.singleWhere(
+        (e) => e.packages.single.startsWith('UBS Dictionaries'),
+      );
+      final text = entry.paragraphs.map((p) => p.text).join('\n');
+      // What CC BY-SA 4.0 and the UBS attribution lines ask for.
+      expect(text, contains('© United Bible Societies, 2023'));
+      expect(text, contains('Semantic Dictionary of Biblical Hebrew'));
+      expect(text, contains('Louw, Eugene Albert Nida'));
+      expect(text, contains('CC BY-SA 4.0'));
+      expect(text, contains('github.com/ubsicap/ubs-open-license'));
+      expect(text, contains('Changes made for this app'));
     }
     LicenseRegistry.reset();
   });

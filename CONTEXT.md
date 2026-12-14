@@ -198,6 +198,23 @@ Use `TODO_STATUS.md` beside this file as the execution tracker:
   `TranslationDatabase.searchStrongs`. Lookups work for every translation
   whose file tags words; only the KJV's tags are hand-made, other eBible
   texts were aligned automatically and contain mistakes.
+- Strong's meanings in the app's language (`strongs/data/strongs_meanings.dart`):
+  Spanish, French and Chinese (simplified) get the United Bible Societies'
+  open dictionaries (CC BY-SA 4.0; glosses and a short definition per
+  meaning, `tool/strongs/build_ubs_meanings.py`), German gets STEPBible's
+  glosses machine-translated (`tool/strongs/stepbible_glosses_de.tsv`, built
+  by `tool/strongs/build_translated_glosses.py`; the sheet says so). The
+  files are not bundled: they live in `strongs/` of the public bible-data
+  repository (so this one can be private) and are downloaded from a fixed
+  commit the first time a word is looked up in that language, checked against the size and SHA-256 in
+  `strongs_meanings_manifest.dart` (written by
+  `tool/strongs/write_meanings_manifest.py <bible-data commit>`: commit and
+  push the files to bible-data first, then the manifest here), and imported into the dictionary
+  database (`strongs_local_senses`, `strongs_gloss_translations`). Until a
+  language's file has arrived, and offline, the meanings are STEPBible's
+  English ones (`strongsMeaningsReadyProvider`, tried once per run). English
+  needs no file. The Strong's definition and KJV renderings stay English in
+  every language.
 
 ### Split view
 - Split view (#84) runs a second `BibleViewerTab` (the same reader widget, not a copy) inside a child Riverpod scope, `splitPaneContainerProvider` in `reader/application/view_models/split_view_view_models.dart`. The pane gets its own translation, chapter and verse selection; settings, fonts and notes storage are shared.

@@ -27,3 +27,12 @@ Changes made for this app (assets/strongs/stepbible_brief_lexicon.json.gz):
     [brackets], the outline markers "__" and the source markers "(AS)" and
     "(ML)" are removed, other markup is removed with its text kept (bold and
     italic are kept), and whitespace is tidied.
+
+German glosses (strongs/meanings_de.json.gz in
+https://github.com/PopGTN/bible-data, downloaded by the app when its
+language is German, the first time a word is looked up):
+  * The English glosses above were machine-translated into German for this
+    app (tool/strongs/stepbible_glosses_de.tsv), with the usual German
+    spellings of biblical names. The app marks them "Maschinell aus dem
+    Englischen übersetzt". The Greek meanings stay in English. Like the rest
+    of STEPBible's data, the translated glosses are licensed CC BY 4.0.

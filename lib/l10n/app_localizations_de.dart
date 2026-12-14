@@ -1830,13 +1830,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String get strongsSourceStepLabel => 'Bedeutungen: STEPBible';
 
   @override
-  String get strongsSourceStepBody => 'Kurzbedeutungen und griechische Bedeutungen von STEPBible.org, auf Grundlage der Arbeit von Tyndale House Cambridge. Die griechischen Bedeutungen stammen aus G. Abbott-Smiths Manual Greek Lexicon of the New Testament (1922). Für diese App angepasst; die Änderungen stehen in den Open-Source-Lizenzen.';
+  String get strongsSourceStepBody => 'Kurzbedeutungen und griechische Bedeutungen von STEPBible.org, auf Grundlage der Arbeit von Tyndale House Cambridge. Die Kurzbedeutungen wurden maschinell aus dem Englischen ins Deutsche übersetzt; die griechischen Bedeutungen aus G. Abbott-Smiths Manual Greek Lexicon of the New Testament (1922) sind englisch. Für diese App angepasst; die Änderungen stehen in den Open-Source-Lizenzen.';
 
   @override
   String get strongsSourceDataLink => 'Datenquelle';
 
   @override
   String get strongsSourcesLicensesSubtitle => 'Vollständige Hinweise, einschließlich der Änderungen für diese App';
+
+  @override
+  String get strongsMachineTranslated => 'Maschinell aus dem Englischen übersetzt';
+
+  @override
+  String get strongsMeaningsDownloading => 'Deutsche Bedeutungen werden geladen …';
+
+  @override
+  String get strongsSourceUbsLabel => 'Bedeutungen: Vereinigte Bibelgesellschaften';
+
+  @override
+  String get strongsSourceUbsBody => 'Bedeutungen in der App-Sprache (Kurzbedeutungen und kurze Definitionen) aus den offenen Wörterbüchern der Vereinigten Bibelgesellschaften, beim ersten Nachschlagen eines Wortes heruntergeladen. UBS Dictionary of Biblical Hebrew © United Bible Societies, 2023; bearbeitet nach dem Semantic Dictionary of Biblical Hebrew © 2000–2023 United Bible Societies. UBS Dictionary of New Testament Greek © United Bible Societies, 2023; bearbeitet nach dem Semantic Dictionary of Biblical Greek © 2018–2023 United Bible Societies, das wiederum auf Louw und Nidas Greek-English Lexicon of the New Testament: Based on Semantic Domains © United Bible Societies 1988, 1989 beruht. Für diese App angepasst; die Änderungen stehen in den Open-Source-Lizenzen.';
 
   @override
   String get settingsBookNamesTitle => 'Buchnamen';

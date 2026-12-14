@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart' show GZipDecoder;
+import 'package:basic_bible/src/features/strongs/data/strongs_meanings.dart';
 import 'package:basic_bible/src/features/strongs/data/strongs_store_executor.dart';
 import 'package:basic_bible/src/features/strongs/models/strongs_models.dart';
 import 'package:drift/drift.dart';
@@ -32,8 +33,20 @@ abstract class StrongsLexicon {
       StrongsDatabaseLexicon.open(bundle: bundle);
 
   /// The entry for [id], or null when the dictionary has none (Strong's
-  /// Greek skips some numbers, e.g. G2717).
-  Future<StrongsEntry?> lookup(StrongsId id);
+  /// Greek skips some numbers, e.g. G2717). With [language], its meanings
+  /// are in that language when its meanings file has been imported
+  /// ([importMeanings]); otherwise, and for numbers the file lacks, they
+  /// are STEPBible's English ones.
+  Future<StrongsEntry?> lookup(StrongsId id, {String? language});
+
+  /// The version of [language]'s meanings held ([StrongsMeaningsFile.version]),
+  /// or null when there are none.
+  Future<String?> meaningsVersion(String language);
+
+  /// Stores a downloaded meanings file for [language] as [version],
+  /// replacing what it held for the language. Throws a [FormatException] for
+  /// a file it cannot read, keeping what it had.
+  Future<void> importMeanings(String language, String version, Uint8List gzip);
 
   Future<void> close() async {}
 }
@@ -81,14 +94,44 @@ class StrongsDatabaseLexicon extends StrongsLexicon {
   Future<int> count() => _db.count();
 
   @override
-  Future<StrongsEntry?> lookup(StrongsId id) async {
+  Future<StrongsEntry?> lookup(StrongsId id, {String? language}) async {
     final row = await _db.read(id.key);
     if (row == null) return null;
-    return _entryFromJson(
+    final entry = _entryFromJson(
       id,
       jsonDecode(row.entry),
       row.senses == null ? null : jsonDecode(row.senses!),
     );
+    if (entry == null || language == null) return entry;
+    final ubs = await _db.readLocalSenses(language, id.key);
+    if (ubs != null) {
+      return localizeStrongsEntry(
+        entry,
+        ubsSenses: parseStrongsSenses(jsonDecode(ubs)),
+      );
+    }
+    if (entry.senses.isEmpty) return entry;
+    return localizeStrongsEntry(
+      entry,
+      glossTranslations: await _db.readGlossTranslations(language, {
+        for (final sense in entry.senses) sense.gloss,
+      }),
+    );
+  }
+
+  @override
+  Future<String?> meaningsVersion(String language) =>
+      _db.meaningsVersion(language);
+
+  @override
+  Future<void> importMeanings(
+    String language,
+    String version,
+    Uint8List gzip,
+  ) async {
+    // About 4 MB of JSON for a UBS language: decoded off the UI thread.
+    final data = await compute(StrongsMeaningsData.decode, gzip);
+    await _db.replaceMeanings(language, version, data);
   }
 
   @override
@@ -107,6 +150,9 @@ class MemoryStrongsLexicon extends StrongsLexicon {
   MemoryStrongsLexicon(this._raw, {Map<String, dynamic> senses = const {}})
     : _senses = senses;
 
+  /// Imported meanings files, by language: their version and contents.
+  final Map<String, (String, StrongsMeaningsData)> _meanings = {};
+
   /// Decodes gzipped JSON on the calling thread: Strong's dictionary and,
   /// when given, STEPBible's senses.
   factory MemoryStrongsLexicon.fromGzipBytes(
@@ -123,8 +169,30 @@ class MemoryStrongsLexicon extends StrongsLexicon {
   int get length => _raw.length;
 
   @override
-  Future<StrongsEntry?> lookup(StrongsId id) async =>
-      _entryFromJson(id, _raw[id.key], _senses[id.key]);
+  Future<StrongsEntry?> lookup(StrongsId id, {String? language}) async {
+    final entry = _entryFromJson(id, _raw[id.key], _senses[id.key]);
+    final meanings = language == null ? null : _meanings[language]?.$2;
+    if (entry == null || meanings == null) return entry;
+    final ubs = meanings.ubsSenses[id.key];
+    return localizeStrongsEntry(
+      entry,
+      ubsSenses: ubs == null ? null : parseStrongsSenses(jsonDecode(ubs)),
+      glossTranslations: meanings.glosses,
+    );
+  }
+
+  @override
+  Future<String?> meaningsVersion(String language) async =>
+      _meanings[language]?.$1;
+
+  @override
+  Future<void> importMeanings(
+    String language,
+    String version,
+    Uint8List gzip,
+  ) async {
+    _meanings[language] = (version, StrongsMeaningsData.decode(gzip));
+  }
 }
 
 /// Identifies the bundled files' contents without hashing them: a gzip file
@@ -184,8 +252,10 @@ class _StrongsDatabase extends GeneratedDatabase {
   @override
   Iterable<TableInfo> get allTables => const [];
 
+  /// 2: the downloaded meanings (`strongs_local_senses`,
+  /// `strongs_gloss_translations`).
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -201,8 +271,31 @@ class _StrongsDatabase extends GeneratedDatabase {
         'key TEXT NOT NULL PRIMARY KEY, '
         'value TEXT NOT NULL)',
       );
+      await _createMeaningsTables();
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await _createMeaningsTables();
     },
   );
+
+  /// A language's meanings: the UBS dictionaries' senses by Strong's number,
+  /// or translations of STEPBible's glosses.
+  Future<void> _createMeaningsTables() async {
+    await customStatement(
+      'CREATE TABLE IF NOT EXISTS strongs_local_senses ('
+      'lang TEXT NOT NULL, '
+      'id TEXT NOT NULL, '
+      'senses TEXT NOT NULL, '
+      'PRIMARY KEY (lang, id))',
+    );
+    await customStatement(
+      'CREATE TABLE IF NOT EXISTS strongs_gloss_translations ('
+      'lang TEXT NOT NULL, '
+      'gloss TEXT NOT NULL, '
+      'translation TEXT NOT NULL, '
+      'PRIMARY KEY (lang, gloss))',
+    );
+  }
 
   static const _versionKey = 'assets_version';
 
@@ -235,6 +328,92 @@ class _StrongsDatabase extends GeneratedDatabase {
       entry: row.read<String>('entry'),
       senses: row.readNullable<String>('senses'),
     );
+  }
+
+  static String _meaningsKey(String language) => 'meanings:$language';
+
+  Future<String?> meaningsVersion(String language) async {
+    final row = await customSelect(
+      'SELECT value FROM strongs_meta WHERE key = ?',
+      variables: [Variable.withString(_meaningsKey(language))],
+    ).getSingleOrNull();
+    return row?.read<String>('value');
+  }
+
+  Future<String?> readLocalSenses(String language, String id) async {
+    final row = await customSelect(
+      'SELECT senses FROM strongs_local_senses WHERE lang = ? AND id = ?',
+      variables: [Variable.withString(language), Variable.withString(id)],
+    ).getSingleOrNull();
+    return row?.read<String>('senses');
+  }
+
+  /// The translations [language] has for [glosses].
+  Future<Map<String, String>> readGlossTranslations(
+    String language,
+    Set<String> glosses,
+  ) async {
+    final rows = await customSelect(
+      'SELECT gloss, translation FROM strongs_gloss_translations '
+      'WHERE lang = ? AND gloss IN '
+      '(${List.filled(glosses.length, '?').join(', ')})',
+      variables: [
+        Variable.withString(language),
+        for (final gloss in glosses) Variable.withString(gloss),
+      ],
+    ).get();
+    return {
+      for (final row in rows)
+        row.read<String>('gloss'): row.read<String>('translation'),
+    };
+  }
+
+  /// Replaces [language]'s meanings with [data] and records [version], in
+  /// one transaction, like [replaceEntries].
+  Future<void> replaceMeanings(
+    String language,
+    String version,
+    StrongsMeaningsData data,
+  ) {
+    return transaction(() async {
+      await customStatement('DELETE FROM strongs_local_senses WHERE lang = ?', [
+        language,
+      ]);
+      await customStatement(
+        'DELETE FROM strongs_gloss_translations WHERE lang = ?',
+        [language],
+      );
+      await _insertRows('strongs_local_senses (lang, id, senses)', [
+        for (final MapEntry(:key, :value) in data.ubsSenses.entries)
+          [language, key, value],
+      ]);
+      await _insertRows(
+        'strongs_gloss_translations (lang, gloss, translation)',
+        [
+          for (final MapEntry(:key, :value) in data.glosses.entries)
+            [language, key, value],
+        ],
+      );
+      await customStatement(
+        'INSERT OR REPLACE INTO strongs_meta (key, value) VALUES (?, ?)',
+        [_meaningsKey(language), version],
+      );
+    });
+  }
+
+  /// Inserts three-value [rows] into [table], [_rowsPerInsert] at a time.
+  Future<void> _insertRows(String table, List<List<String>> rows) async {
+    for (var start = 0; start < rows.length; start += _rowsPerInsert) {
+      final chunk = rows.sublist(
+        start,
+        (start + _rowsPerInsert).clamp(0, rows.length),
+      );
+      await customStatement(
+        'INSERT INTO $table VALUES '
+        '${List.filled(chunk.length, '(?, ?, ?)').join(', ')}',
+        [for (final row in chunk) ...row],
+      );
+    }
   }
 
   /// Replaces every entry and records [version], in one transaction: an

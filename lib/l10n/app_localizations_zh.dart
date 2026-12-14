@@ -1808,7 +1808,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get strongsTooltipHint => '右键单击查看详情';
 
   @override
-  String get strongsSourcesButton => '斯特朗 · STEPBible';
+  String get strongsSourcesButton => '斯特朗 · UBS · STEPBible';
 
   @override
   String get strongsSourcesTitle => '词典来源';
@@ -1830,6 +1830,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get strongsSourcesLicensesSubtitle => '完整声明，包括为本应用所做的修改';
+
+  @override
+  String get strongsMachineTranslated => '由英文机器翻译';
+
+  @override
+  String get strongsMeaningsDownloading => '正在下载中文释义……';
+
+  @override
+  String get strongsSourceUbsLabel => '词义：联合圣经公会';
+
+  @override
+  String get strongsSourceUbsBody => '中文释义（简义和简短定义）来自联合圣经公会的开放词典，在您第一次查词时下载。UBS Dictionary of Biblical Hebrew © United Bible Societies, 2023；改编自 Semantic Dictionary of Biblical Hebrew © 2000–2023 United Bible Societies。UBS Dictionary of New Testament Greek © United Bible Societies, 2023；改编自 Semantic Dictionary of Biblical Greek © 2018–2023 United Bible Societies，后者改编自 Louw 和 Nida 的 Greek-English Lexicon of the New Testament: Based on Semantic Domains © United Bible Societies 1988, 1989。已为本应用改编；修改内容列在开源许可中。';
 
   @override
   String get settingsBookNamesTitle => '书卷名称';

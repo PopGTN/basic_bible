@@ -1,0 +1,34 @@
+United Bible Societies open dictionaries: the meanings shown for Hebrew and
+Greek words when the app's language is Spanish, French or Chinese.
+
+UBS Dictionary of Biblical Hebrew © United Bible Societies, 2023. Adapted
+from Semantic Dictionary of Biblical Hebrew © 2000-2023 United Bible
+Societies.
+
+UBS Dictionary of New Testament Greek, © United Bible Societies, 2023.
+Adapted from Semantic Dictionary of Biblical Greek: © United Bible Societies
+2018-2023, which is adapted from Greek-English Lexicon of the New Testament:
+Based on Semantic Domains, Eds. J P Louw, Eugene Albert Nida © United Bible
+Societies 1988, 1989.
+
+Licensed under the Creative Commons Attribution-ShareAlike 4.0 International
+licence (CC BY-SA 4.0), https://creativecommons.org/licenses/by-sa/4.0/
+
+Source: https://github.com/ubsicap/ubs-open-license
+(this app's files were built from revision b5ec693, 2 December 2026, by
+tool/strongs/build_ubs_meanings.py).
+
+Changes made for this app (strongs/meanings_es.json.gz, meanings_fr.json.gz
+and meanings_zh.json.gz in https://github.com/PopGTN/bible-data, downloaded
+by the app for that language the first time a word is looked up):
+  * Only the glosses and the short definition of each meaning are kept, for
+    the Spanish, French and simplified Chinese editions, listed under the
+    Strong's numbers each entry gives. UBS's Aramaic "A" numbers are listed
+    under the same Strong's Hebrew number. Comments, Scripture references,
+    domains, footnotes and other fields are left out.
+  * Links to other entries are replaced by the word they link; footnote,
+    reference, domain and source markers, the "=" before Hebrew definitions
+    and the "◄ ►" markers are removed; "a > b" (a meaning extended from
+    another) is written "a → b"; a few pieces of broken markup are repaired
+    or removed; whitespace is tidied.
+  * These adapted files are licensed under CC BY-SA 4.0, the same licence.

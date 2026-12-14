@@ -1,15 +1,21 @@
 import 'package:basic_bible/l10n/app_localizations.dart';
+import 'package:basic_bible/src/features/strongs/application/view_models/strongs_view_models.dart';
+import 'package:basic_bible/src/features/strongs/data/strongs_meanings.dart';
 import 'package:basic_bible/src/widgets/app_about.dart';
 import 'package:basic_bible/src/widgets/external_link.dart';
 import 'package:basic_bible/src/widgets/rights_sheet_parts.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const String _openScripturesUrl = 'https://github.com/openscriptures/strongs';
 const String _stepBibleUrl = 'https://STEPBible.github.io/STEPBible-Data';
 const String _ccByUrl = 'https://creativecommons.org/licenses/by/4.0/';
+const String _ubsUrl = 'https://github.com/ubsicap/ubs-open-license';
+const String _ccBySaUrl = 'https://creativecommons.org/licenses/by-sa/4.0/';
 
 /// The licence name, as the licence itself writes it.
 const String _ccByName = 'CC BY 4.0';
+const String _ccBySaName = 'CC BY-SA 4.0';
 
 /// Shows where the dictionary's text comes from: the full credit for each
 /// source, links to the data and its licence, and the app's open-source
@@ -25,13 +31,21 @@ Future<void> showStrongsSourcesSheet(BuildContext context) {
 }
 
 /// Laid out like the translation rights sheet, so a dictionary's credits
-/// read the same way as a Bible's.
-class StrongsSourcesSheet extends StatelessWidget {
+/// read the same way as a Bible's. The United Bible Societies are credited
+/// in the languages whose meanings come from their dictionaries.
+class StrongsSourcesSheet extends ConsumerWidget {
   const StrongsSourcesSheet({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context)!;
+    final usesUbs =
+        ref
+            .watch(
+              strongsMeaningsFileProvider(ref.watch(strongsLanguageProvider)),
+            )
+            ?.kind ==
+        StrongsMeaningsKind.ubs;
     final textTheme = Theme.of(context).textTheme;
     Future<void> open(String url) => openExternalLink(context, url);
 
@@ -74,6 +88,27 @@ class StrongsSourcesSheet extends StatelessWidget {
               url: _ccByUrl,
               onOpen: open,
             ),
+            if (usesUbs) ...[
+              RightsSheetSection(
+                label: t.strongsSourceUbsLabel,
+                child: _Credit(
+                  license: _ccBySaName,
+                  text: t.strongsSourceUbsBody,
+                ),
+              ),
+              RightsLinkTile(
+                icon: Icons.public,
+                label: t.strongsSourceDataLink,
+                url: _ubsUrl,
+                onOpen: open,
+              ),
+              RightsLinkTile(
+                icon: Icons.gavel_outlined,
+                label: t.translationRightsViewLicense,
+                url: _ccBySaUrl,
+                onOpen: open,
+              ),
+            ],
             const Divider(height: 24),
             ListTile(
               contentPadding: EdgeInsets.zero,

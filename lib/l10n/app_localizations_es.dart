@@ -1815,7 +1815,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get strongsTooltipHint => 'Clic derecho para ver detalles';
 
   @override
-  String get strongsSourcesButton => 'Strong · STEPBible';
+  String get strongsSourcesButton => 'Strong · UBS · STEPBible';
 
   @override
   String get strongsSourcesTitle => 'Fuentes del diccionario';
@@ -1837,6 +1837,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get strongsSourcesLicensesSubtitle => 'Avisos completos, incluidos los cambios hechos para esta aplicación';
+
+  @override
+  String get strongsMachineTranslated => 'Traducido automáticamente del inglés';
+
+  @override
+  String get strongsMeaningsDownloading => 'Descargando los significados en español…';
+
+  @override
+  String get strongsSourceUbsLabel => 'Significados: Sociedades Bíblicas Unidas';
+
+  @override
+  String get strongsSourceUbsBody => 'Significados en tu idioma (glosas y definiciones breves) de los diccionarios abiertos de las Sociedades Bíblicas Unidas, descargados la primera vez que consultas una palabra. UBS Dictionary of Biblical Hebrew © United Bible Societies, 2023; adaptado del Semantic Dictionary of Biblical Hebrew © 2000–2023 United Bible Societies. UBS Dictionary of New Testament Greek © United Bible Societies, 2023; adaptado del Semantic Dictionary of Biblical Greek © 2018–2023 United Bible Societies, que a su vez adapta el Greek-English Lexicon of the New Testament: Based on Semantic Domains de Louw y Nida © United Bible Societies 1988, 1989. Adaptado para esta aplicación; los cambios figuran en las licencias de código abierto.';
 
   @override
   String get settingsBookNamesTitle => 'Nombres de los libros';

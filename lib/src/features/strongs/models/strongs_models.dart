@@ -66,6 +66,18 @@ class StrongsId extends Equatable {
   String toString() => key;
 }
 
+/// Where the meanings shown for an entry come from.
+enum StrongsMeaningSource {
+  /// STEPBible's brief lexicons: English glosses (and Abbott-Smith's
+  /// meanings for Greek). Their glosses may be translated for the reader
+  /// ([StrongsEntry.glossesTranslated]).
+  stepBible,
+
+  /// The United Bible Societies' dictionaries, in the reader's language:
+  /// glosses and a short definition for each meaning.
+  ubs,
+}
+
 /// One entry of Strong's Concise Dictionary.
 class StrongsEntry extends Equatable {
   const StrongsEntry({
@@ -78,6 +90,8 @@ class StrongsEntry extends Equatable {
     this.definition,
     this.kjvUsage,
     this.senses = const [],
+    this.meaningSource = StrongsMeaningSource.stepBible,
+    this.glossesTranslated = false,
   });
 
   final StrongsId id;
@@ -107,6 +121,14 @@ class StrongsEntry extends Equatable {
   /// several words that Strong did not tell apart.
   final List<StrongsSense> senses;
 
+  /// Where [senses] come from: STEPBible in English, or the reader's
+  /// language (see [localizeStrongsEntry]).
+  final StrongsMeaningSource meaningSource;
+
+  /// STEPBible's glosses, machine-translated into the reader's language
+  /// (the meanings under them stay in English).
+  final bool glossesTranslated;
+
   /// The distinct glosses of [senses], e.g. `first: beginning · first: best`,
   /// or null when there are none.
   String? get glossSummary {
@@ -119,13 +141,17 @@ class StrongsEntry extends Equatable {
 
   /// The word's gloss without a sense, for naming the entry in a reference:
   /// the first sense's gloss up to its colon ("to do/make: do" gives
-  /// "to do/make"). Null when STEPBible has no senses for it.
+  /// "to do/make"), and of several glosses the first ("primer, primero"
+  /// gives "primer"). Null when there are no senses.
   String? get shortGloss {
     if (senses.isEmpty) return null;
-    final gloss = senses.first.gloss;
-    final colon = gloss.indexOf(':');
-    final head = (colon > 0 ? gloss.substring(0, colon) : gloss).trim();
-    return head.isEmpty ? null : head;
+    var gloss = senses.first.gloss;
+    for (final separator in const [':', ',', '、', '；', ';']) {
+      final at = gloss.indexOf(separator);
+      if (at > 0) gloss = gloss.substring(0, at);
+    }
+    gloss = gloss.trim();
+    return gloss.isEmpty ? null : gloss;
   }
 
   /// [origin] and [definition] joined, as they read in the printed
@@ -172,7 +198,28 @@ class StrongsEntry extends Equatable {
     definition,
     kjvUsage,
     senses,
+    meaningSource,
+    glossesTranslated,
   ];
+
+  /// This entry with other [senses] (see [localizeStrongsEntry]).
+  StrongsEntry withMeanings(
+    List<StrongsSense> senses, {
+    required StrongsMeaningSource source,
+    bool glossesTranslated = false,
+  }) => StrongsEntry(
+    id: id,
+    word: word,
+    transliteration: transliteration,
+    pronunciation: pronunciation,
+    partOfSpeech: partOfSpeech,
+    origin: origin,
+    definition: definition,
+    kjvUsage: kjvUsage,
+    senses: senses,
+    meaningSource: source,
+    glossesTranslated: glossesTranslated,
+  );
 }
 
 /// One sense of a Strong's number from STEPBible's brief lexicons (TBESH for
@@ -206,6 +253,39 @@ class StrongsSense extends Equatable {
 
   @override
   List<Object?> get props => [gloss, meaning];
+}
+
+/// [entry] with its meanings in the reader's language, when there are any:
+/// - [ubsSenses], the UBS dictionary's meanings for the entry's number,
+///   replace STEPBible's;
+/// - otherwise [glossTranslations] (English gloss to translated gloss)
+///   translate STEPBible's glosses, keeping their meanings; a gloss without
+///   a translation stays in English.
+/// Without either, or when neither has anything for this entry, [entry] is
+/// returned as it is.
+StrongsEntry localizeStrongsEntry(
+  StrongsEntry entry, {
+  List<StrongsSense>? ubsSenses,
+  Map<String, String>? glossTranslations,
+}) {
+  if (ubsSenses != null && ubsSenses.isNotEmpty) {
+    return entry.withMeanings(ubsSenses, source: StrongsMeaningSource.ubs);
+  }
+  if (glossTranslations == null ||
+      !entry.senses.any((sense) => glossTranslations[sense.gloss] != null)) {
+    return entry;
+  }
+  return entry.withMeanings(
+    [
+      for (final sense in entry.senses)
+        StrongsSense(
+          gloss: glossTranslations[sense.gloss] ?? sense.gloss,
+          meaning: sense.meaning,
+        ),
+    ],
+    source: StrongsMeaningSource.stepBible,
+    glossesTranslated: true,
+  );
 }
 
 /// A run of lexicon text with its style.

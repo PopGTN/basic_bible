@@ -1839,6 +1839,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get strongsSourcesLicensesSubtitle => 'Full notices, including the changes made for this app';
 
   @override
+  String get strongsMachineTranslated => 'Machine-translated from English';
+
+  @override
+  String get strongsMeaningsDownloading => 'Downloading meanings in your language…';
+
+  @override
+  String get strongsSourceUbsLabel => 'Meanings: United Bible Societies';
+
+  @override
+  String get strongsSourceUbsBody => 'Meanings in your language (glosses and short definitions) from the United Bible Societies\' open dictionaries, downloaded the first time you look up a word. UBS Dictionary of Biblical Hebrew © United Bible Societies, 2023; adapted from the Semantic Dictionary of Biblical Hebrew © 2000–2023 United Bible Societies. UBS Dictionary of New Testament Greek © United Bible Societies, 2023; adapted from the Semantic Dictionary of Biblical Greek © 2018–2023 United Bible Societies, itself adapted from Louw and Nida\'s Greek-English Lexicon of the New Testament: Based on Semantic Domains © United Bible Societies 1988, 1989. Adapted for this app; the changes are listed in the open-source licenses.';
+
+  @override
   String get settingsBookNamesTitle => 'Book names';
 
   @override
