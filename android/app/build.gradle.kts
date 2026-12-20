@@ -57,6 +57,16 @@ android {
     }
 
     buildTypes {
+        // Google Play Product Requirement (enforced from February 15, 2027):
+        // apps with over 10 MB of DEX code must reach 25% obfuscation,
+        // optimization and shrinking. R8 does all three. Flutter's Gradle
+        // plugin already turns it on for release; it is set here too so a
+        // Flutter or AGP change can't quietly turn it off. Play reads the
+        // figures from BUNDLE-METADATA/com.android.tools/r8.json in the .aab.
+        getByName("release") {
+            isMinifyEnabled = true
+            isShrinkResources = true
+        }
         // Profile (phone test builds) is signed like release, so the two can
         // replace each other on a device without uninstalling (a key change
         // would wipe on-device notes) and shared links verify for both.
